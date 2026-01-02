@@ -1,0 +1,420 @@
+
+import React, { useState, useEffect } from 'react';
+import { NavBar } from './components/NavBar';
+import { Sidebar } from './components/Sidebar';
+import { RentModal } from './components/RentModal';
+import { User, UserRole, Equipment, RentRequest, RequestStatus } from './types';
+import { mockService } from './services/mockService';
+import { 
+  supabase, 
+  getProfile, 
+  fetchEquipment, 
+  createEquipment, 
+  updateEquipmentInDb, 
+  deleteEquipmentFromDb, 
+  fetchRequests,
+  createRequestInDb,
+  updateRequestStatusInDb,
+  updateRequestInDb
+} from './services/supabase';
+
+// Import Views
+import { LoginView } from './views/LoginView';
+import { CatalogView } from './views/CatalogView';
+import { RequestsView } from './views/RequestsView';
+import { AdminDashboardView } from './views/AdminDashboardView';
+import { AdminEquipmentView } from './views/AdminEquipmentView';
+import { ProfileView } from './views/ProfileView';
+import { CalendarView } from './views/CalendarView';
+
+const ADMIN_EMAILS = [
+  'aidar.karabalayev@firstdelivery.kz',
+  'maxat.iskaliyev@gmail.com'
+];
+
+const App: React.FC = () => {
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [loadingText, setLoadingText] = useState('');
+  const [view, setView] = useState<string>('catalog');
+  
+  // Theme State
+  const [isDarkMode, setIsDarkMode] = useState(true);
+  
+  const [equipmentList, setEquipmentList] = useState<Equipment[]>([]);
+  const [requests, setRequests] = useState<RentRequest[]>([]);
+  
+  const [selectedEquipment, setSelectedEquipment] = useState<Equipment | null>(null);
+  const [editingRequest, setEditingRequest] = useState<RentRequest | null>(null);
+
+  const isSupabaseReady = (supabase as any).supabaseKey && (supabase as any).supabaseKey !== 'MISSING_KEY';
+
+  useEffect(() => {
+    // Check local storage for theme
+    const savedTheme = localStorage.getItem('fd_theme');
+    if (savedTheme) {
+      setIsDarkMode(savedTheme === 'dark');
+    }
+  }, []);
+
+  useEffect(() => {
+    // Apply theme to html element
+    if (isDarkMode) {
+      document.documentElement.classList.add('dark');
+      localStorage.setItem('fd_theme', 'dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+      localStorage.setItem('fd_theme', 'light');
+    }
+  }, [isDarkMode]);
+
+  // Load Public Data (Equipment) immediately
+  const loadEquipment = async () => {
+    try {
+      const dbEquip = await fetchEquipment();
+      if (dbEquip && dbEquip.length > 0) {
+        setEquipmentList(dbEquip);
+      } else {
+        setEquipmentList(mockService.getEquipment());
+      }
+    } catch (e) {
+      console.error("Load equipment error", e);
+      setEquipmentList(mockService.getEquipment());
+    }
+  };
+
+  const loadRequests = async () => {
+      try {
+         const dbRequests = await fetchRequests();
+         setRequests(dbRequests);
+      } catch (e) {
+         console.error("Load requests error", e);
+      }
+  };
+
+  useEffect(() => {
+    // Optimization: Load equipment immediately, it's public
+    loadEquipment();
+
+    const slowLoadTimer = setTimeout(() => {
+      if (loading) setLoadingText('Загрузка данных...');
+    }, 1500);
+
+    const initAuth = async () => {
+      try {
+        if (!isSupabaseReady) {
+          setLoading(false);
+          return;
+        }
+
+        const { data } = await supabase.auth.getSession();
+        if (data?.session) {
+          // If session exists, fetch user AND requests in parallel
+          await Promise.all([
+             fetchUserData(data.session.user),
+             loadRequests()
+          ]);
+        }
+      } catch (err) {
+        console.error("Auth init error", err);
+      } finally {
+        setLoading(false); 
+        clearTimeout(slowLoadTimer);
+      }
+    };
+
+    initAuth();
+
+    // Subscribe to ALL relevant tables to ensure "identical information" across clients
+    const changesChannel = supabase.channel('db-changes')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'equipment' }, () => loadEquipment())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'requests' }, () => loadRequests())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, () => {
+         // Optionally refresh specific user profile if needed, but requests often contain updated names
+      })
+      .subscribe();
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
+      if (session) {
+        setLoading(true);
+        await Promise.all([
+            fetchUserData(session.user),
+            loadRequests(),
+            loadEquipment() // Refresh equipment on login just in case
+        ]);
+        setLoading(false);
+      } else {
+        setUser(null);
+        setRequests([]); // Clear requests on logout
+        setLoading(false);
+      }
+    });
+
+    return () => {
+      subscription.unsubscribe();
+      supabase.removeChannel(changesChannel);
+    };
+  }, []);
+
+  const fetchUserData = async (authUser: any) => {
+    try {
+      const userEmail = (authUser.email || '').toLowerCase().trim();
+      const isActualAdmin = ADMIN_EMAILS.includes(userEmail);
+      let profile = await getProfile(authUser.id);
+
+      if (profile) {
+        // Force update DB role if it doesn't match the hardcoded admin list
+        if (isActualAdmin && profile.role !== UserRole.ADMIN) {
+           supabase.from('profiles').update({ role: UserRole.ADMIN }).eq('id', authUser.id).then(() => {});
+           profile.role = UserRole.ADMIN;
+        }
+        setUser({ ...profile, role: isActualAdmin ? UserRole.ADMIN : UserRole.PARTNER });
+      } else {
+        // Profile missing in DB. Create it.
+        const newProfile = {
+            id: authUser.id,
+            name: authUser.user_metadata?.full_name || authUser.email?.split('@')[0] || 'Пользователь',
+            email: authUser.email,
+            role: isActualAdmin ? UserRole.ADMIN : UserRole.PARTNER,
+            companyName: 'Новый Пользователь',
+            company_name: 'Новый Пользователь',
+            phone: ''
+        };
+
+        // Don't wait for the INSERT to finish to unblock UI if possible, 
+        // but since we need the user object, we must wait, but we optimize by not refetching
+        const { error } = await supabase.from('profiles').upsert(newProfile, { onConflict: 'id' });
+        
+        if (!error) {
+             setUser({
+                id: newProfile.id,
+                name: newProfile.name,
+                email: newProfile.email,
+                role: newProfile.role,
+                companyName: newProfile.companyName,
+                phone: newProfile.phone
+             });
+        }
+      }
+      
+      // Auto-redirect admin to dashboard only on initial load
+      if (isActualAdmin && view === 'catalog' && loading) {
+          setView('admin_dashboard');
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleLogout = async () => {
+    setLoading(true);
+    await supabase.auth.signOut();
+    // setLoading(false) handled in onAuthStateChange
+  };
+
+  const handleUserUpdate = (updatedUser: User) => {
+    setUser(updatedUser);
+  };
+
+  const handleEditRequest = (req: RentRequest) => {
+    const eq = equipmentList.find(e => e.id === req.equipmentId);
+    if (eq) {
+      setEditingRequest(req);
+      setSelectedEquipment(eq);
+    }
+  };
+
+  const handleRentSubmit = async (startDate: Date, endDate: Date, totalPrice: number, details: string) => {
+    if (!user || !selectedEquipment) return;
+    try {
+      if (editingRequest) {
+        await updateRequestInDb(editingRequest.id, {
+          startDate: startDate.toISOString(),
+          endDate: endDate.toISOString(),
+          totalPrice,
+          rentDetails: details
+        });
+      } else {
+        await createRequestInDb({
+          equipmentId: selectedEquipment.id,
+          userId: user.id,
+          startDate: startDate.toISOString(),
+          endDate: endDate.toISOString(),
+          totalPrice,
+          rentDetails: details
+        });
+        setView('my_requests');
+      }
+      
+      setSelectedEquipment(null);
+      setEditingRequest(null);
+      loadRequests();
+    } catch (error) {
+      alert("Ошибка при сохранении заявки");
+    }
+  };
+
+  const handleStatusChange = async (reqId: string, status: RequestStatus) => {
+    try {
+      await updateRequestStatusInDb(reqId, status);
+      loadRequests();
+    } catch (e) {
+      alert("Ошибка обновления статуса");
+    }
+  };
+
+  const handleAvailabilityToggle = async (id: string, currentStatus: boolean) => {
+    const item = equipmentList.find(e => e.id === id);
+    if (item) {
+       await updateEquipmentInDb({ ...item, isAvailable: !currentStatus });
+       loadEquipment();
+    }
+  };
+
+  const handleAddEquipment = async (item: Omit<Equipment, 'id'>) => {
+    try {
+      await createEquipment(item);
+      loadEquipment();
+    } catch (e) {
+      alert("Ошибка при добавлении");
+    }
+  };
+
+  const handleUpdateEquipment = async (item: Equipment) => {
+    try {
+      await updateEquipmentInDb(item);
+      loadEquipment();
+    } catch (e) {
+      alert("Ошибка обновления");
+    }
+  };
+
+  const handleDeleteEquipment = async (id: string) => {
+    if (!window.confirm("Удалить технику?")) return;
+    try {
+      await deleteEquipmentFromDb(id);
+      loadEquipment();
+    } catch (e) {
+      alert("Ошибка при удалении");
+    }
+  };
+
+  const updateAI = async (id: string, text: string) => {
+    const item = equipmentList.find(e => e.id === id);
+    if (item) {
+       await updateEquipmentInDb({ ...item, aiSummary: text });
+       loadEquipment();
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col items-center justify-center gap-4 transition-colors">
+        <div className="w-12 h-12 border-4 border-brand-yellow border-t-transparent rounded-full animate-spin"></div>
+        {loadingText && <p className="text-gray-500 dark:text-gray-400 text-sm animate-pulse">{loadingText}</p>}
+      </div>
+    );
+  }
+
+  if (!user) return <LoginView />;
+
+  return (
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 font-sans text-gray-900 dark:text-gray-100 flex transition-colors duration-300">
+      {/* Desktop Sidebar - Hidden on mobile, visible on lg screens */}
+      <Sidebar 
+        currentView={view} 
+        onNavigate={setView} 
+        isAdmin={user.role === UserRole.ADMIN} 
+        user={user}
+        onLogout={handleLogout}
+        isDarkMode={isDarkMode}
+        onToggleTheme={() => setIsDarkMode(!isDarkMode)}
+      />
+
+      {/* Main Content Area */}
+      <div className="flex-1 flex flex-col min-w-0 lg:pl-[280px]">
+        {/* Responsive Header Container - Only visible on mobile/tablet */}
+        <div className="lg:hidden sticky top-0 z-40 bg-white/80 dark:bg-gray-800/90 backdrop-blur-md border-b border-gray-200 dark:border-gray-700 shadow-sm transition-colors">
+          <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div className="font-black text-xl tracking-tighter text-gray-900 dark:text-white flex items-center gap-3 cursor-pointer" onClick={() => setView(user.role === UserRole.ADMIN ? 'admin_dashboard' : 'catalog')}>
+              <div className="bg-brand-yellow w-10 h-10 rounded-xl flex items-center justify-center text-brand-dark font-black text-sm border-2 border-yellow-400">FD</div>
+              <span className="text-lg">First Delivery</span>
+            </div>
+            
+            <div className="flex items-center gap-3">
+              <a href="https://wa.me/77001711701" target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-full bg-green-500/10 border border-green-500/20 flex items-center justify-center text-green-600 active:bg-green-500 active:text-white transition-colors">
+                 <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                   <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+                 </svg>
+              </a>
+              <button onClick={() => setIsDarkMode(!isDarkMode)} className="w-9 h-9 rounded-full bg-gray-100 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 flex items-center justify-center text-gray-600 dark:text-yellow-400">
+                {isDarkMode ? '☀️' : '🌙'}
+              </button>
+              <button onClick={() => setView('profile')} className="w-9 h-9 rounded-full bg-gray-100 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 flex items-center justify-center">
+                {user.avatarUrl ? (
+                   <img src={user.avatarUrl} className="w-full h-full rounded-full object-cover" alt="Profile" />
+                ) : (
+                   <span className="text-xs font-bold text-gray-500 dark:text-gray-300">{user.name[0]}</span>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Dynamic Content View */}
+        <main className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-12 min-h-screen pb-safe-offset">
+          {view === 'catalog' && (
+            <CatalogView 
+              equipmentList={equipmentList} 
+              userRole={user.role} 
+              onRent={(eq) => setSelectedEquipment(eq)} 
+              onUpdateAI={updateAI} 
+              onDelete={user.role === UserRole.ADMIN ? handleDeleteEquipment : undefined}
+            />
+          )}
+          {view === 'my_requests' && (
+            <RequestsView 
+              requests={requests} 
+              userId={user.id} 
+              onEditRequest={handleEditRequest} 
+            />
+          )}
+          {view === 'admin_dashboard' && <AdminDashboardView requests={requests} onStatusChange={handleStatusChange} />}
+          {view === 'admin_equipment' && (
+            <AdminEquipmentView 
+              equipmentList={equipmentList} 
+              onAddEquipment={handleAddEquipment} 
+              onUpdateEquipment={handleUpdateEquipment}
+              onToggleAvailability={handleAvailabilityToggle}
+              onDeleteEquipment={handleDeleteEquipment}
+            />
+          )}
+          {view === 'profile' && (
+            <ProfileView 
+              user={user} 
+              onLogout={handleLogout} 
+              onUpdateUser={handleUserUpdate} 
+              requests={requests} 
+              equipmentList={equipmentList}
+            />
+          )}
+          {view === 'calendar' && <CalendarView requests={requests} />}
+        </main>
+
+        {/* Mobile Bottom Nav - Visible only on small/medium screens */}
+        <NavBar currentView={view} onNavigate={setView} isAdmin={user.role === UserRole.ADMIN} />
+      </div>
+      
+      {selectedEquipment && (
+        <RentModal 
+          equipment={selectedEquipment} 
+          initialData={editingRequest || undefined}
+          onClose={() => { setSelectedEquipment(null); setEditingRequest(null); }} 
+          onSubmit={handleRentSubmit} 
+        />
+      )}
+    </div>
+  );
+}
+
+export default App;

@@ -1,0 +1,218 @@
+
+import { createClient } from '@supabase/supabase-js';
+import { Equipment, EquipmentType, User, UserRole, RentRequest, RequestStatus, WaybillData } from '../types';
+import { INITIAL_EQUIPMENT } from './mockService';
+
+const supabaseUrl = 'https://nwahyvlvdnhkdspcdkhe.supabase.co';
+const supabaseAnonKey = (typeof process !== 'undefined' && (process.env as any).SUPABASE_ANON_KEY) 
+  || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im53YWh5dmx2ZG5oa2RzcGNka2hlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjcwNzY3OTMsImV4cCI6MjA4MjY1Mjc5M30.2ppnwTUbUZdSJKBqrovC5z1UNFKakxU1dCTFXpyDM5I';
+
+export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+
+// Helper to map DB profile to User type, handling both snake_case and camelCase
+const mapProfile = (data: any): User => ({
+  id: data.id,
+  name: data.name,
+  email: data.email,
+  role: data.role as UserRole,
+  // Handle both companyName (from screenshot) and company_name (standard)
+  companyName: data.companyName || data.company_name,
+  phone: data.phone,
+  // Handle both avatarUrl and avatar_url
+  avatarUrl: data.avatarUrl || data.avatar_url
+});
+
+export const getProfile = async (userId: string): Promise<User | null> => {
+  try {
+    const { data, error } = await supabase.from('profiles').select('*').eq('id', userId).maybeSingle(); 
+    if (error) throw error;
+    if (!data) return null;
+    return mapProfile(data);
+  } catch (err) {
+    // Silent fail for profile fetch, might be anon user or network issue
+    return null;
+  }
+};
+
+export const getAllProfiles = async (): Promise<User[]> => {
+    try {
+        // Fetch ALL profiles including admins so everyone is visible
+        const { data, error } = await supabase.from('profiles').select('*');
+        if (error) throw error;
+        if (!data) return [];
+        return data.map(mapProfile);
+    } catch (e) {
+        console.error("Failed to fetch all profiles", e);
+        return [];
+    }
+}
+
+export const updateProfile = async (userId: string, updates: Partial<User>) => {
+  const dbUpdates: any = { updated_at: new Date().toISOString() };
+  if (updates.name !== undefined) dbUpdates.name = updates.name;
+  
+  // Update both possible column names to be safe, or prefer one if we knew for sure. 
+  // Given the screenshot shows 'companyName', we target that, but fallbacks are good.
+  if (updates.companyName !== undefined) {
+      dbUpdates.companyName = updates.companyName; 
+      dbUpdates.company_name = updates.companyName; // Try both to hit the right one
+  }
+  
+  if (updates.phone !== undefined) dbUpdates.phone = updates.phone;
+  if (updates.email !== undefined) dbUpdates.email = updates.email;
+  
+  if (updates.avatarUrl !== undefined) {
+      dbUpdates.avatarUrl = updates.avatarUrl;
+      dbUpdates.avatar_url = updates.avatarUrl;
+  }
+  
+  await supabase.from('profiles').update(dbUpdates).eq('id', userId);
+};
+
+export const mapEquipment = (dbItem: any): Equipment => {
+  let type = dbItem.type as EquipmentType;
+  
+  // ПРИНУДИТЕЛЬНОЕ ИСПРАВЛЕНИЕ: Если в базе Газель все еще в спецтехнике, переносим в Машины
+  if (dbItem.name && dbItem.name.toLowerCase().includes('газель')) {
+    type = EquipmentType.CARS;
+  }
+
+  return {
+    id: dbItem.id,
+    name: dbItem.name,
+    type: type,
+    description: dbItem.description,
+    pricePerHour: dbItem.price_per_day, 
+    imageUrl: dbItem.image_url,
+    isAvailable: dbItem.is_available,
+    aiSummary: dbItem.ai_summary,
+    lastMaintenanceDate: dbItem.last_maintenance_date,
+    maintenanceHistory: dbItem.maintenance_history || []
+  };
+};
+
+export const fetchEquipment = async (): Promise<Equipment[] | null> => {
+  try {
+    const { data, error } = await supabase
+      .from('equipment')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+    if (!data) return null;
+    return data.map(mapEquipment);
+  } catch (err: any) {
+    console.warn("Supabase fetch error (falling back to mocks):", err.message || JSON.stringify(err));
+    return null;
+  }
+};
+
+export const createEquipment = async (item: Omit<Equipment, 'id'>) => {
+  const { data, error } = await supabase.from('equipment').insert({
+    id: crypto.randomUUID(),
+    name: item.name,
+    type: item.type,
+    description: item.description,
+    price_per_day: item.pricePerHour,
+    image_url: item.imageUrl,
+    is_available: item.isAvailable,
+    last_maintenance_date: item.lastMaintenanceDate,
+    maintenance_history: item.maintenanceHistory || []
+  }).select().single();
+  if (error) throw error;
+  return mapEquipment(data);
+};
+
+export const updateEquipmentInDb = async (item: Equipment) => {
+  await supabase.from('equipment').update({
+    name: item.name,
+    type: item.type,
+    description: item.description,
+    price_per_day: item.pricePerHour,
+    image_url: item.imageUrl,
+    is_available: item.isAvailable,
+    ai_summary: item.aiSummary,
+    last_maintenance_date: item.lastMaintenanceDate,
+    maintenance_history: item.maintenanceHistory
+  }).eq('id', item.id);
+};
+
+export const deleteEquipmentFromDb = async (id: string) => {
+  await supabase.from('equipment').delete().eq('id', id);
+};
+
+export const fetchRequests = async (): Promise<RentRequest[]> => {
+  try {
+    const { data: requests, error } = await supabase.from('requests').select('*').order('created_at', { ascending: false });
+    if (error) throw error;
+    if (!requests || requests.length === 0) return [];
+
+    const userIds = [...new Set(requests.map(r => r.user_id))];
+    const equipmentIds = [...new Set(requests.map(r => r.equipment_id))];
+
+    // OPTIMIZATION: Run fetches in parallel to avoid waterfall
+    const [profilesResult, equipmentResult] = await Promise.all([
+        userIds.length > 0 ? supabase.from('profiles').select('*').in('id', userIds) : Promise.resolve({ data: [] }),
+        equipmentIds.length > 0 ? supabase.from('equipment').select('id, name, type').in('id', equipmentIds) : Promise.resolve({ data: [] })
+    ]);
+
+    const profiles = profilesResult.data || [];
+    const equipment = equipmentResult.data || [];
+
+    const profileMap = new Map<string, any>(profiles.map(p => [p.id, mapProfile(p)]));
+    const equipmentMap = new Map<string, any>(equipment.map(e => [e.id, e]));
+
+    return requests.map(r => {
+      const prof = profileMap.get(r.user_id) as User | undefined;
+      const equip = equipmentMap.get(r.equipment_id);
+      return {
+        id: r.id,
+        equipmentId: r.equipment_id,
+        userId: r.user_id,
+        status: r.status as RequestStatus,
+        startDate: r.start_date,
+        endDate: r.end_date,
+        totalPrice: r.total_price,
+        rentDetails: r.rent_details,
+        equipmentName: equip?.name || 'Техника',
+        equipmentType: equip?.type as EquipmentType || EquipmentType.HEAVY,
+        userName: prof?.companyName || prof?.name || 'Заказчик',
+        waybillData: r.waybill_data // Map JSONB field to TS interface
+      };
+    });
+  } catch (err: any) {
+    console.error("Error fetching requests:", err.message || JSON.stringify(err));
+    return [];
+  }
+};
+
+export const createRequestInDb = async (req: any) => {
+  const { data, error } = await supabase.from('requests').insert({
+    user_id: req.userId,
+    equipment_id: req.equipmentId,
+    status: 'PENDING',
+    start_date: req.startDate,
+    end_date: req.endDate,
+    total_price: req.totalPrice,
+    rent_details: req.rentDetails
+  }).select().single();
+  if (error) throw error;
+  return data;
+};
+
+export const updateRequestInDb = async (id: string, updates: any) => {
+  const dbUpdates: any = {};
+  if (updates.startDate) dbUpdates.start_date = updates.startDate;
+  if (updates.endDate) dbUpdates.end_date = updates.endDate;
+  if (updates.totalPrice) dbUpdates.total_price = updates.totalPrice;
+  if (updates.rentDetails) dbUpdates.rent_details = updates.rentDetails;
+  await supabase.from('requests').update(dbUpdates).eq('id', id);
+};
+
+export const updateRequestStatusInDb = async (id: string, status: RequestStatus) => {
+  await supabase.from('requests').update({ status }).eq('id', id);
+};
+
+export const updateWaybillDataInDb = async (requestId: string, data: WaybillData) => {
+    await supabase.from('requests').update({ waybill_data: data }).eq('id', requestId);
+};
