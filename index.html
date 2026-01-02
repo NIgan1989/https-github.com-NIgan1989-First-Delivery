@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru" class="dark">
   <head>
@@ -6,6 +5,8 @@
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <title>First Delivery</title>
+    
+    <!-- Restoring Tailwind CDN for guaranteed styling -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
       tailwind.config = {
@@ -14,12 +15,12 @@
           extend: {
             spacing: {
               'safe': 'env(safe-area-inset-bottom)',
-              '18': '4.5rem', // 72px - ideal for navbars
-              '13': '3.25rem', // 52px - ideal for buttons
+              '18': '4.5rem',
+              '13': '3.25rem',
             },
             borderRadius: {
-              '3xl': '1.25rem', // 20px
-              '4xl': '1.5rem',  // 24px
+              '3xl': '1.25rem',
+              '4xl': '1.5rem',
             },
             colors: {
               brand: {
@@ -32,45 +33,18 @@
         }
       }
     </script>
-    <style>
-      .no-scrollbar::-webkit-scrollbar { display: none; }
-      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-      
-      body {
-        -webkit-tap-highlight-color: transparent;
-        overscroll-behavior-y: contain;
-      }
-      
-      /* 
-         Ensure calendar icon is visible in dark mode. 
-         We rely on color-scheme: dark on the input to handle the icon color natively (making it white).
-      */
-      .dark ::-webkit-calendar-picker-indicator {
-        cursor: pointer;
-        opacity: 0.8;
-      }
-      .dark ::-webkit-calendar-picker-indicator:hover {
-        opacity: 1;
-      }
-      
-      @keyframes slideUp {
-        from { transform: translateY(100%); }
-        to { transform: translateY(0); }
-      }
-      .animate-modal-up {
-        animation: slideUp 0.3s cubic-bezier(0.32, 0.72, 0, 1) forwards;
-      }
-    </style>
   <script type="importmap">
 {
   "imports": {
-    "react": "https://esm.sh/react@18.3.1",
-    "react-dom/": "https://esm.sh/react-dom@18.3.1/",
-    "react/": "https://esm.sh/react@18.3.1/",
+    "react": "https://esm.sh/react@^19.2.3",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "react/": "https://esm.sh/react@^19.2.3/",
     "@google/genai": "https://esm.sh/@google/genai@^1.34.0",
-    "@supabase/supabase-js": "https://esm.sh/@supabase/supabase-js@^2.45.4",
-    "html2canvas": "https://esm.sh/html2canvas@1.4.1",
-    "jspdf": "https://esm.sh/jspdf@2.5.1"
+    "@supabase/supabase-js": "https://esm.sh/@supabase/supabase-js@^2.89.0",
+    "html2canvas": "https://esm.sh/html2canvas@^1.4.1",
+    "jspdf": "https://esm.sh/jspdf@^3.0.4",
+    "vite": "https://esm.sh/vite@^7.3.0",
+    "@vitejs/plugin-react": "https://esm.sh/@vitejs/plugin-react@^5.1.2"
   }
 }
 </script>
