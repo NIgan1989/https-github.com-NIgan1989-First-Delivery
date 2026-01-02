@@ -1,3 +1,7 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 /* Standard CSS - No build step required for these styles */
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
