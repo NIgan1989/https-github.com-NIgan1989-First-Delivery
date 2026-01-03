@@ -155,6 +155,7 @@ export const LoginView: React.FC = () => {
                       type="text" 
                       placeholder="Алихан Ибрагимов"
                       value={name}
+                      autoComplete="name"
                       onChange={e => setName(e.target.value)}
                       className="w-full h-13 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl px-5 text-sm focus:border-brand-yellow outline-none text-gray-900 dark:text-white transition-all focus:ring-4 focus:ring-brand-yellow/5 shadow-sm dark:shadow-none"
                     />
@@ -166,6 +167,7 @@ export const LoginView: React.FC = () => {
                       type="text" 
                       placeholder="ТОО СпецСтрой"
                       value={companyName}
+                      autoComplete="organization"
                       onChange={e => setCompanyName(e.target.value)}
                       className="w-full h-13 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl px-5 text-sm focus:border-brand-yellow outline-none text-gray-900 dark:text-white transition-all focus:ring-4 focus:ring-brand-yellow/5 shadow-sm dark:shadow-none"
                     />
@@ -180,6 +182,7 @@ export const LoginView: React.FC = () => {
                   type="email" 
                   placeholder="example@mail.kz"
                   value={email}
+                  autoComplete="email"
                   onChange={e => setEmail(e.target.value)}
                   className="w-full h-13 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl px-5 text-sm focus:border-brand-yellow outline-none text-gray-900 dark:text-white transition-all focus:ring-4 focus:ring-brand-yellow/5 shadow-sm dark:shadow-none"
                 />

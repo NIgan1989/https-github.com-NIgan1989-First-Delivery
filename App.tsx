@@ -38,6 +38,9 @@ const App: React.FC = () => {
   const [loadingText, setLoadingText] = useState('');
   const [view, setView] = useState<string>('catalog');
   
+  // Track user ID in ref to access it in closures without stale state
+  const userIdRef = React.useRef<string | null>(null);
+  
   // Theme State
   const [isDarkMode, setIsDarkMode] = useState(true);
   
@@ -48,6 +51,14 @@ const App: React.FC = () => {
   const [editingRequest, setEditingRequest] = useState<RentRequest | null>(null);
 
   const isSupabaseReady = (supabase as any).supabaseKey && (supabase as any).supabaseKey !== 'MISSING_KEY';
+
+  useEffect(() => {
+    if (user?.id) {
+       userIdRef.current = user.id;
+    } else {
+       userIdRef.current = null;
+    }
+  }, [user]);
 
   useEffect(() => {
     // Check local storage for theme
@@ -137,15 +148,15 @@ const App: React.FC = () => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
       // Don't trigger full reload on TOKEN_REFRESHED if we already have a user
       if (event === 'TOKEN_REFRESHED' || event === 'SIGNED_IN') {
-         // If just refreshing token or signing in and we already have a user, do nothing or silent refresh
-         if (user && session && user.id === session.user.id) {
+         // If just refreshing token or signing in and we already have a user (checked via ref), do nothing
+         if (userIdRef.current && session && userIdRef.current === session.user.id) {
             return;
          }
       }
 
       if (session) {
-        // If we already have this user loaded, don't show loading spinner again
-        if (user && user.id === session.user.id) {
+        // If we already have this user loaded (checked via ref), don't show loading spinner again
+        if (userIdRef.current && userIdRef.current === session.user.id) {
            return;
         }
 
@@ -158,6 +169,7 @@ const App: React.FC = () => {
         setLoading(false);
       } else {
         setUser(null);
+        userIdRef.current = null;
         setRequests([]); // Clear requests on logout
         setLoading(false);
       }
