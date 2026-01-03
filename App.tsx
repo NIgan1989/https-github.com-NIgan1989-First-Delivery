@@ -111,10 +111,12 @@ const App: React.FC = () => {
       // Only show loading text if loading takes longer than 1.5s
       // And auto-disable loading after 5 seconds to prevent infinite spinner
       if (loading) {
+         console.log('⏳ Slow loading detected, showing text...');
          setLoadingText('Загрузка данных...');
          
          // Failsafe: if still loading after 8s total, force stop loading
          setTimeout(() => {
+             console.log('⚠️ Loading timeout reached (failsafe), forcing app render');
              setLoading(false);
          }, 6500); 
       }
@@ -122,12 +124,16 @@ const App: React.FC = () => {
 
     const initAuth = async () => {
       try {
+        console.log('🔐 initAuth started');
         if (!isSupabaseReady) {
+          console.warn('Supabase key missing');
           setLoading(false);
           return;
         }
 
         const { data } = await supabase.auth.getSession();
+        console.log('Session check:', data?.session ? 'Found' : 'No session');
+        
         if (data?.session) {
           // If session exists, fetch user AND requests in parallel
           await Promise.all([
@@ -138,6 +144,7 @@ const App: React.FC = () => {
       } catch (err) {
         console.error("Auth init error", err);
       } finally {
+        console.log('✅ initAuth finished');
         setLoading(false); 
         clearTimeout(slowLoadTimer);
       }
