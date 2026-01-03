@@ -24,6 +24,7 @@ export interface User {
   avatarUrl?: string;
   phone?: string;
   email?: string;
+  jobTitle?: string;
 }
 
 export interface MaintenanceRecord {

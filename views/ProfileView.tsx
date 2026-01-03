@@ -34,6 +34,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   const [companyName, setCompanyName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
+  const [jobTitle, setJobTitle] = useState('');
   const [avatar, setAvatar] = useState<string | undefined>(undefined);
 
   const isAdmin = user?.role === UserRole.ADMIN;
@@ -44,6 +45,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       setCompanyName(user.companyName || '');
       setPhone(user.phone || '');
       setEmail(user.email || '');
+      setJobTitle(user.jobTitle || '');
       setAvatar(user.avatarUrl);
     }
   }, [user, isEditing]);
@@ -68,6 +70,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         companyName,
         phone,
         email,
+        jobTitle,
         avatarUrl: avatar
       };
       
@@ -241,6 +244,19 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     />
                 ) : (
                     <div className="text-gray-900 dark:text-white font-medium p-3 bg-gray-50 dark:bg-gray-700/50 rounded-xl border border-transparent">{name}</div>
+                )}
+            </div>
+            
+            <div>
+                <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-1 mb-1 block">Должность</label>
+                {isEditing ? (
+                    <input 
+                        value={jobTitle} 
+                        onChange={e => setJobTitle(e.target.value)} 
+                        className="w-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl p-3 outline-none focus:border-brand-yellow text-gray-900 dark:text-white transition-colors text-sm shadow-sm" 
+                    />
+                ) : (
+                    <div className="text-gray-900 dark:text-white font-medium p-3 bg-gray-50 dark:bg-gray-700/50 rounded-xl border border-transparent">{jobTitle || 'Не указана'}</div>
                 )}
             </div>
             
