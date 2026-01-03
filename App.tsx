@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { NavBar } from './components/NavBar';
 import { Sidebar } from './components/Sidebar';
 import { RentModal } from './components/RentModal';
+import { Toast, ToastType } from './components/Toast';
 import { User, UserRole, Equipment, RentRequest, RequestStatus } from './types';
 import { mockService } from './services/mockService';
 import { 
@@ -49,6 +50,11 @@ const App: React.FC = () => {
   
   const [selectedEquipment, setSelectedEquipment] = useState<Equipment | null>(null);
   const [editingRequest, setEditingRequest] = useState<RentRequest | null>(null);
+  const [toast, setToast] = useState<{ message: string; type: ToastType } | null>(null);
+
+  const showToast = (message: string, type: ToastType = 'info') => {
+    setToast({ message, type });
+  };
 
   const isSupabaseReady = (supabase as any).supabaseKey && (supabase as any).supabaseKey !== 'MISSING_KEY';
 
@@ -315,8 +321,9 @@ const App: React.FC = () => {
       setSelectedEquipment(null);
       setEditingRequest(null);
       loadRequests();
+      showToast(editingRequest ? "Заявка успешно обновлена" : "Заявка успешно создана", "success");
     } catch (error) {
-      alert("Ошибка при сохранении заявки");
+      showToast("Ошибка при сохранении заявки", "error");
     }
   };
 
@@ -324,8 +331,10 @@ const App: React.FC = () => {
     try {
       await updateRequestStatusInDb(reqId, status);
       loadRequests();
+      const statusText = status === RequestStatus.APPROVED ? 'одобрена' : status === RequestStatus.REJECTED ? 'отклонена' : 'обновлена';
+      showToast(`Заявка успешно ${statusText}`, status === RequestStatus.REJECTED ? 'warning' : 'success');
     } catch (e) {
-      alert("Ошибка обновления статуса");
+      showToast("Ошибка обновления статуса", "error");
     }
   };
 
@@ -334,6 +343,7 @@ const App: React.FC = () => {
     if (item) {
        await updateEquipmentInDb({ ...item, isAvailable: !currentStatus });
        loadEquipment();
+       showToast(`Статус техники "${item.name}" обновлен`, "info");
     }
   };
 
@@ -341,8 +351,9 @@ const App: React.FC = () => {
     try {
       await createEquipment(item);
       loadEquipment();
+      showToast("Техника успешно добавлена", "success");
     } catch (e) {
-      alert("Ошибка при добавлении");
+      showToast("Ошибка при добавлении техники", "error");
     }
   };
 
@@ -350,8 +361,9 @@ const App: React.FC = () => {
     try {
       await updateEquipmentInDb(item);
       loadEquipment();
+      showToast("Данные техники обновлены", "success");
     } catch (e) {
-      alert("Ошибка обновления");
+      showToast("Ошибка обновления техники", "error");
     }
   };
 
@@ -360,8 +372,9 @@ const App: React.FC = () => {
     try {
       await deleteEquipmentFromDb(id);
       loadEquipment();
+      showToast("Техника удалена", "warning");
     } catch (e) {
-      alert("Ошибка при удалении");
+      showToast("Ошибка при удалении", "error");
     }
   };
 
@@ -370,6 +383,7 @@ const App: React.FC = () => {
     if (item) {
        await updateEquipmentInDb({ ...item, aiSummary: text });
        loadEquipment();
+       showToast("AI-анализ сохранен", "success");
     }
   };
 
@@ -478,6 +492,14 @@ const App: React.FC = () => {
           initialData={editingRequest || undefined}
           onClose={() => { setSelectedEquipment(null); setEditingRequest(null); }} 
           onSubmit={handleRentSubmit} 
+        />
+      )}
+
+      {toast && (
+        <Toast 
+          message={toast.message} 
+          type={toast.type} 
+          onClose={() => setToast(null)} 
         />
       )}
     </div>
