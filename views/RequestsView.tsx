@@ -1,0 +1,160 @@
+
+import React, { useState } from 'react';
+import { RentRequest, RequestStatus } from '../types';
+import { RentalTimer } from '../components/RentalTimer';
+import { Tooltip } from '../components/Tooltip';
+
+interface RequestsViewProps {
+  requests: RentRequest[];
+  userId: string;
+  onEditRequest?: (request: RentRequest) => void;
+}
+
+export const RequestsView: React.FC<RequestsViewProps> = ({ requests, userId, onEditRequest }) => {
+  const [activeTab, setActiveTab] = useState<'ALL' | RequestStatus>('ALL');
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const myRequests = requests.filter(r => r.userId === userId);
+
+  const filteredRequests = myRequests.filter(req => {
+    const matchesTab = activeTab === 'ALL' || req.status === activeTab;
+    const matchesSearch = req.equipmentName.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchesTab && matchesSearch;
+  });
+
+  const getStatusCount = (status: 'ALL' | RequestStatus) => {
+    if (status === 'ALL') return myRequests.length;
+    return myRequests.filter(r => r.status === status).length;
+  };
+
+  const tabs = [
+    { id: 'ALL', label: 'Все' },
+    { id: RequestStatus.PENDING, label: 'Новые' },
+    { id: RequestStatus.APPROVED, label: 'Одобрено' },
+    { id: RequestStatus.REJECTED, label: 'Отклонено' },
+  ];
+
+  const getStatusStyles = (status: RequestStatus) => {
+    switch (status) {
+      case RequestStatus.APPROVED:
+        return 'bg-green-500/10 text-green-500 dark:text-green-400 border-green-500/20';
+      case RequestStatus.REJECTED:
+        return 'bg-red-500/10 text-red-500 dark:text-red-400 border-red-500/20';
+      default:
+        return 'bg-brand-yellow/10 text-brand-yellow border-brand-yellow/20';
+    }
+  };
+
+  return (
+    <div className="pb-28 pt-8">
+      <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h2 className="text-3xl sm:text-4xl font-black text-gray-900 dark:text-white mb-1">Мои аренды</h2>
+          <p className="text-gray-500 text-sm sm:text-base">Ваша история и текущие заказы</p>
+        </div>
+        
+        {/* Search Desktop */}
+        <div className="relative w-full sm:w-72">
+          <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none text-gray-400 dark:text-gray-600">
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+          </div>
+          <input 
+            type="text"
+            placeholder="Поиск..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full h-10 pl-10 pr-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-brand-yellow/50 transition-all shadow-sm"
+          />
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <div className="flex gap-2 mb-8 overflow-x-auto pb-2 no-scrollbar">
+        {tabs.map((tab) => (
+          <button
+            key={tab.id}
+            onClick={() => setActiveTab(tab.id as 'ALL' | RequestStatus)}
+            className={`
+              flex items-center gap-3 px-6 py-3 rounded-2xl text-xs font-bold uppercase tracking-widest whitespace-nowrap transition-all border
+              ${activeTab === tab.id
+                ? 'bg-brand-yellow text-brand-dark border-brand-yellow shadow-xl shadow-brand-yellow/10'
+                : 'bg-white dark:bg-gray-800 text-gray-500 dark:text-gray-500 border-gray-200 dark:border-gray-700 hover:text-gray-700 dark:hover:text-gray-300 shadow-sm dark:shadow-none'}
+            `}
+          >
+            {tab.label}
+            <span className={`px-2 py-0.5 rounded-lg text-[10px] min-w-[1.5rem] text-center ${
+              activeTab === tab.id ? 'bg-black/10 text-brand-dark' : 'bg-gray-100 dark:bg-gray-700 text-gray-500'
+            }`}>
+              {getStatusCount(tab.id as 'ALL' | RequestStatus)}
+            </span>
+          </button>
+        ))}
+      </div>
+
+      {/* List / Table for Desktop */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {filteredRequests.length > 0 ? (
+          filteredRequests.map(req => (
+            <div 
+              key={req.id} 
+              className="group bg-white dark:bg-gray-900/50 p-6 rounded-[2.5rem] border border-gray-200 dark:border-gray-800 hover:border-brand-yellow/50 dark:hover:border-gray-700 transition-all active:scale-[0.99] flex flex-col justify-between shadow-sm dark:shadow-none"
+            >
+              <div>
+                <div className="flex justify-between items-start mb-4">
+                  <span className="text-[10px] font-black text-gray-400 dark:text-gray-600 uppercase tracking-widest">ID #{req.id.slice(-6).toUpperCase()}</span>
+                  <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border ${getStatusStyles(req.status)}`}>
+                    {req.status === RequestStatus.APPROVED ? 'Одобрено' : req.status === RequestStatus.REJECTED ? 'Отклонено' : 'Ожидание'}
+                  </span>
+                </div>
+                <h3 className="font-black text-xl text-gray-900 dark:text-white mb-4 group-hover:text-brand-yellow transition-colors leading-tight">{req.equipmentName}</h3>
+
+                <div className="space-y-3 mb-6">
+                  <div className="flex justify-between items-center text-sm">
+                    <span className="text-gray-500 font-medium">Период:</span>
+                    <span className="text-gray-700 dark:text-gray-300 font-bold">{req.rentDetails}</span>
+                  </div>
+                  <div className="flex justify-between items-center text-sm">
+                    <span className="text-gray-500 font-medium">Сумма:</span>
+                    <span className="text-brand-yellow font-black">{req.totalPrice.toLocaleString()} ₸</span>
+                  </div>
+                </div>
+              </div>
+              
+              {/* Таймер аренды для одобренных заявок */}
+              <RentalTimer 
+                startDate={req.startDate} 
+                endDate={req.endDate} 
+                status={req.status} 
+              />
+
+              <div className="flex items-center justify-between mt-4 pt-4 border-t border-gray-100 dark:border-gray-800">
+                <div className="text-[11px] text-gray-400 dark:text-gray-500 font-bold uppercase tracking-tighter">
+                  {new Date(req.startDate).toLocaleDateString()} — {new Date(req.endDate).toLocaleDateString()}
+                </div>
+                
+                {req.status === RequestStatus.PENDING && onEditRequest && (
+                  <Tooltip content="Редактировать заявку" position="left">
+                    <button 
+                        onClick={() => onEditRequest(req)}
+                        className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-brand-yellow bg-brand-yellow/10 px-4 py-2 rounded-xl hover:bg-brand-yellow hover:text-brand-dark transition-all"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
+                        </svg>
+                        Изменить
+                    </button>
+                  </Tooltip>
+                )}
+              </div>
+            </div>
+          ))
+        ) : (
+          <div className="col-span-full flex flex-col items-center justify-center py-32 text-gray-700 bg-white dark:bg-gray-900/30 rounded-[3rem] border border-dashed border-gray-200 dark:border-gray-800">
+            <div className="text-7xl mb-6 opacity-20">📭</div>
+            <h3 className="text-gray-500 font-black uppercase tracking-widest text-sm">История заказов пуста</h3>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};

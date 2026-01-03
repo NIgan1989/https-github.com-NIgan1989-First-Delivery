@@ -1,0 +1,8 @@
+{
+  "name": "First Delivery",
+  "description": "A B2B heavy and light machinery rental platform featuring user booking and admin management.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}
