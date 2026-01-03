@@ -136,15 +136,16 @@ const App: React.FC = () => {
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
       // Don't trigger full reload on TOKEN_REFRESHED if we already have a user
-      if (event === 'TOKEN_REFRESHED') {
-        return;
+      if (event === 'TOKEN_REFRESHED' || event === 'SIGNED_IN') {
+         // If just refreshing token or signing in and we already have a user, do nothing or silent refresh
+         if (user && session && user.id === session.user.id) {
+            return;
+         }
       }
 
       if (session) {
         // If we already have this user loaded, don't show loading spinner again
         if (user && user.id === session.user.id) {
-           // Maybe just refresh data silently?
-           loadRequests();
            return;
         }
 
