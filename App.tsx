@@ -313,29 +313,30 @@ const App: React.FC = () => {
         setUser({ ...profile, role: isActualAdmin ? UserRole.ADMIN : UserRole.PARTNER });
       } else {
         // Profile missing in DB. Create it.
-        const newProfile = {
+        const newProfileState = {
             id: authUser.id,
             name: authUser.user_metadata?.full_name || authUser.email?.split('@')[0] || 'Пользователь',
             email: authUser.email,
             role: isActualAdmin ? UserRole.ADMIN : UserRole.PARTNER,
             companyName: 'Новый Пользователь',
-            company_name: 'Новый Пользователь',
             phone: ''
+        };
+
+        const newProfileDb = {
+            id: newProfileState.id,
+            name: newProfileState.name,
+            email: newProfileState.email,
+            role: newProfileState.role,
+            company_name: newProfileState.companyName,
+            phone: newProfileState.phone
         };
 
         // Don't wait for the INSERT to finish to unblock UI if possible, 
         // but since we need the user object, we must wait, but we optimize by not refetching
-        const { error } = await supabase.from('profiles').upsert(newProfile, { onConflict: 'id' });
+        const { error } = await supabase.from('profiles').upsert(newProfileDb, { onConflict: 'id' });
         
         if (!error) {
-             setUser({
-                id: newProfile.id,
-                name: newProfile.name,
-                email: newProfile.email,
-                role: newProfile.role,
-                companyName: newProfile.companyName,
-                phone: newProfile.phone
-             });
+             setUser(newProfileState);
         }
       }
       

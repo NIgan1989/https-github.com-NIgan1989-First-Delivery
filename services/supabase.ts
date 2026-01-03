@@ -52,11 +52,8 @@ export const updateProfile = async (userId: string, updates: Partial<User>) => {
   const dbUpdates: any = { updated_at: new Date().toISOString() };
   if (updates.name !== undefined) dbUpdates.name = updates.name;
   
-  // Update both possible column names to be safe, or prefer one if we knew for sure. 
-  // Given the screenshot shows 'companyName', we target that, but fallbacks are good.
   if (updates.companyName !== undefined) {
-      dbUpdates.companyName = updates.companyName; 
-      dbUpdates.company_name = updates.companyName; // Try both to hit the right one
+      dbUpdates.company_name = updates.companyName;
   }
   
   if (updates.phone !== undefined) dbUpdates.phone = updates.phone;
@@ -64,7 +61,6 @@ export const updateProfile = async (userId: string, updates: Partial<User>) => {
   if (updates.jobTitle !== undefined) dbUpdates.job_title = updates.jobTitle;
   
   if (updates.avatarUrl !== undefined) {
-      dbUpdates.avatarUrl = updates.avatarUrl;
       dbUpdates.avatar_url = updates.avatarUrl;
   }
   
