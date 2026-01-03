@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { useLanguage } from '../context/LanguageContext';
 
 interface NavBarProps {
   currentView: string;
@@ -8,6 +9,7 @@ interface NavBarProps {
 }
 
 export const NavBar: React.FC<NavBarProps> = ({ currentView, onNavigate, isAdmin }) => {
+  const { t } = useLanguage();
   const isActive = (id: string) => currentView === id;
 
   const NavItem: React.FC<{ id: string; label: string; icon: React.ReactNode }> = ({ id, label, icon }) => {
@@ -62,14 +64,14 @@ export const NavBar: React.FC<NavBarProps> = ({ currentView, onNavigate, isAdmin
 
   const items = isAdmin 
     ? [
-        { id: 'admin_dashboard', label: 'Заявки', icon: Icons.Clipboard },
-        { id: 'admin_equipment', label: 'Парк', icon: Icons.Truck },
-        { id: 'calendar', label: 'Календарь', icon: Icons.Calendar },
+        { id: 'my_requests', label: t('nav.requests'), icon: Icons.Clipboard },
+        { id: 'admin_equipment', label: t('nav.park'), icon: Icons.Truck },
+        { id: 'calendar', label: t('nav.calendar'), icon: Icons.Calendar },
       ]
     : [
-        { id: 'catalog', label: 'Каталог', icon: Icons.Catalog },
-        { id: 'my_requests', label: 'Аренды', icon: Icons.Clipboard },
-        { id: 'calendar', label: 'Календарь', icon: Icons.Calendar },
+        { id: 'catalog', label: t('nav.catalog'), icon: Icons.Catalog },
+        { id: 'my_requests', label: t('nav.my_requests'), icon: Icons.Clipboard },
+        { id: 'calendar', label: t('nav.calendar'), icon: Icons.Calendar },
       ];
 
   return (
@@ -78,7 +80,7 @@ export const NavBar: React.FC<NavBarProps> = ({ currentView, onNavigate, isAdmin
         {items.map((item) => (
           <NavItem key={item.id} id={item.id} label={item.label} icon={item.icon} />
         ))}
-        <NavItem id="profile" label="Профиль" icon={Icons.User} />
+        <NavItem id="profile" label={t('nav.profile')} icon={Icons.User} />
       </div>
     </div>
   );
