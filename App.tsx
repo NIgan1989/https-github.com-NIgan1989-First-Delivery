@@ -526,7 +526,9 @@ const App: React.FC = () => {
             <RequestsView 
               requests={requests} 
               userId={user.id} 
-              onEditRequest={handleEditRequest} 
+              onEditRequest={handleEditRequest}
+              isAdmin={user.role === UserRole.ADMIN}
+              onStatusChange={handleStatusChange}
             />
           )}
           {view === 'admin_equipment' && (

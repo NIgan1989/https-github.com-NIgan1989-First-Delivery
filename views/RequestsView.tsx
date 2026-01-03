@@ -3,28 +3,40 @@ import React, { useState } from 'react';
 import { RentRequest, RequestStatus } from '../types';
 import { RentalTimer } from '../components/RentalTimer';
 import { Tooltip } from '../components/Tooltip';
+import { Button } from '../components/Button';
 
 interface RequestsViewProps {
   requests: RentRequest[];
   userId: string;
   onEditRequest?: (request: RentRequest) => void;
+  isAdmin?: boolean;
+  onStatusChange?: (reqId: string, status: RequestStatus) => void;
 }
 
-export const RequestsView: React.FC<RequestsViewProps> = ({ requests, userId, onEditRequest }) => {
+export const RequestsView: React.FC<RequestsViewProps> = ({ 
+  requests, 
+  userId, 
+  onEditRequest,
+  isAdmin,
+  onStatusChange
+}) => {
   const [activeTab, setActiveTab] = useState<'ALL' | RequestStatus>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
 
-  const myRequests = requests.filter(r => r.userId === userId);
+  // Admin sees all requests, Partner sees only theirs
+  const visibleRequests = isAdmin ? requests : requests.filter(r => r.userId === userId);
 
-  const filteredRequests = myRequests.filter(req => {
+  const filteredRequests = visibleRequests.filter(req => {
     const matchesTab = activeTab === 'ALL' || req.status === activeTab;
-    const matchesSearch = req.equipmentName.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = 
+      req.equipmentName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (isAdmin && req.userName.toLowerCase().includes(searchQuery.toLowerCase())); // Search by username too for admins
     return matchesTab && matchesSearch;
   });
 
   const getStatusCount = (status: 'ALL' | RequestStatus) => {
-    if (status === 'ALL') return myRequests.length;
-    return myRequests.filter(r => r.status === status).length;
+    if (status === 'ALL') return visibleRequests.length;
+    return visibleRequests.filter(r => r.status === status).length;
   };
 
   const tabs = [
@@ -49,8 +61,8 @@ export const RequestsView: React.FC<RequestsViewProps> = ({ requests, userId, on
     <div className="pb-28 pt-8">
       <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h2 className="text-3xl sm:text-4xl font-black text-gray-900 dark:text-white mb-1">Мои аренды</h2>
-          <p className="text-gray-500 text-sm sm:text-base">Ваша история и текущие заказы</p>
+          <h2 className="text-3xl sm:text-4xl font-black text-gray-900 dark:text-white mb-1">{isAdmin ? 'Все заявки' : 'Мои аренды'}</h2>
+          <p className="text-gray-500 text-sm sm:text-base">{isAdmin ? 'Управление заявками пользователей' : 'Ваша история и текущие заказы'}</p>
         </div>
         
         {/* Search Desktop */}
@@ -107,6 +119,16 @@ export const RequestsView: React.FC<RequestsViewProps> = ({ requests, userId, on
                   </span>
                 </div>
                 <h3 className="font-black text-xl text-gray-900 dark:text-white mb-4 group-hover:text-brand-yellow transition-colors leading-tight">{req.equipmentName}</h3>
+                
+                {/* User info for Admin */}
+                {isAdmin && (
+                    <div className="flex items-center gap-2 mb-4 text-xs text-gray-500 bg-gray-50 dark:bg-gray-800 p-2 rounded-lg">
+                        <div className="w-5 h-5 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center font-bold text-[10px]">
+                            {req.userName[0]}
+                        </div>
+                        <span>{req.userName}</span>
+                    </div>
+                )}
 
                 <div className="space-y-3 mb-6">
                   <div className="flex justify-between items-center text-sm">
@@ -127,12 +149,25 @@ export const RequestsView: React.FC<RequestsViewProps> = ({ requests, userId, on
                 status={req.status} 
               />
 
+              {/* Actions for Admin */}
+              {isAdmin && req.status === RequestStatus.PENDING && onStatusChange && (
+                  <div className="grid grid-cols-2 gap-3 mt-4 border-t border-gray-100 dark:border-gray-800 pt-4">
+                    <Button variant="danger" onClick={() => onStatusChange(req.id, RequestStatus.REJECTED)} className="text-xs py-2 h-10">
+                        Отклонить
+                    </Button>
+                    <Button variant="primary" onClick={() => onStatusChange(req.id, RequestStatus.APPROVED)} className="text-xs py-2 h-10 shadow-none">
+                        Одобрить
+                    </Button>
+                  </div>
+              )}
+
+              {/* Edit button for Partner (or Admin if needed) */}
               <div className="flex items-center justify-between mt-4 pt-4 border-t border-gray-100 dark:border-gray-800">
                 <div className="text-[11px] text-gray-400 dark:text-gray-500 font-bold uppercase tracking-tighter">
                   {new Date(req.startDate).toLocaleDateString()} — {new Date(req.endDate).toLocaleDateString()}
                 </div>
                 
-                {req.status === RequestStatus.PENDING && onEditRequest && (
+                {req.status === RequestStatus.PENDING && onEditRequest && !isAdmin && (
                   <Tooltip content="Редактировать заявку" position="left">
                     <button 
                         onClick={() => onEditRequest(req)}

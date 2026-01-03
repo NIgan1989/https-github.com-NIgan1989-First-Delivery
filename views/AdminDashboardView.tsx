@@ -20,12 +20,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   onStatusChange, 
   onUpdateEquipment 
 }) => {
-  const [activeTab, setActiveTab] = useState<'REQUESTS' | 'OVERVIEW' | 'USERS' | 'MAINTENANCE' | 'WAYBILLS'>('REQUESTS');
+  const [activeTab, setActiveTab] = useState<'OVERVIEW' | 'USERS' | 'MAINTENANCE' | 'WAYBILLS'>('OVERVIEW');
   
-  // Requests Tab State
-  const [requestFilter, setRequestFilter] = useState<'ALL' | RequestStatus>('ALL');
-  const [searchQuery, setSearchQuery] = useState('');
-
   // Users Tab State
   const [allUsers, setAllUsers] = useState<User[]>([]);
   const [loadingUsers, setLoadingUsers] = useState(false);
@@ -102,130 +98,6 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   // --- RENDERERS ---
 
   const renderTabs = () => (
-    <div className="flex gap-2 mb-6 overflow-x-auto pb-2 no-scrollbar">
-       {[
-         { id: 'REQUESTS', label: 'Заявки', icon: '📋' },
-         { id: 'OVERVIEW', label: 'Обзор', icon: '📊' },
-         { id: 'USERS', label: 'Пользователи', icon: '👥' },
-         { id: 'MAINTENANCE', label: 'Обслуживание', icon: '🔧' },
-         { id: 'WAYBILLS', label: 'Путевые листы', icon: '📄' },
-       ].map(tab => (
-         <button
-           key={tab.id}
-           onClick={() => setActiveTab(tab.id as any)}
-           className={`
-             flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-all border
-             ${activeTab === tab.id
-               ? 'bg-brand-yellow text-brand-dark border-brand-yellow shadow-lg shadow-brand-yellow/20'
-               : 'bg-white dark:bg-gray-800 text-gray-500 dark:text-gray-400 border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700'}
-           `}
-         >
-           <span>{tab.icon}</span> {tab.label}
-         </button>
-       ))}
-    </div>
-  );
-
-  const renderRequests = () => {
-    const filteredRequests = requests.filter(req => {
-        const matchesFilter = requestFilter === 'ALL' || req.status === requestFilter;
-        const matchesSearch = 
-          req.equipmentName.toLowerCase().includes(searchQuery.toLowerCase()) || 
-          req.userName.toLowerCase().includes(searchQuery.toLowerCase());
-        return matchesFilter && matchesSearch;
-    });
-
-    return (
-        <div className="space-y-6">
-            {/* Filters */}
-            <div className="flex flex-col sm:flex-row gap-4">
-                <div className="relative flex-1">
-                    <input 
-                    type="text"
-                    placeholder="Поиск..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-4 pr-4 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-yellow/50"
-                    />
-                </div>
-                <div className="flex gap-2 bg-gray-100 dark:bg-gray-800 p-1 rounded-2xl">
-                    {['ALL', 'PENDING', 'APPROVED', 'REJECTED'].map(status => (
-                        <button
-                            key={status}
-                            onClick={() => setRequestFilter(status as any)}
-                            className={`px-3 py-2 rounded-xl text-[10px] font-black uppercase ${
-                                requestFilter === status 
-                                ? 'bg-white dark:bg-gray-700 shadow-sm text-brand-dark dark:text-white' 
-                                : 'text-gray-400 hover:text-gray-600'
-                            }`}
-                        >
-                            {status === 'ALL' ? 'Все' : status === 'PENDING' ? 'Новые' : status === 'APPROVED' ? 'Одобрено' : 'Отклонено'}
-                        </button>
-                    ))}
-                </div>
-            </div>
-
-            {/* List */}
-            <div className="space-y-4">
-                {filteredRequests.length === 0 ? (
-                    <div className="text-center py-12 opacity-50">Ничего не найдено</div>
-                ) : (
-                    filteredRequests.map(req => (
-                        <div key={req.id} className="bg-white dark:bg-gray-800 p-5 rounded-3xl shadow-sm border border-gray-200 dark:border-gray-700 relative overflow-hidden transition-all hover:bg-gray-50 dark:hover:bg-gray-750">
-                            {req.status === RequestStatus.PENDING && (
-                                <div className="absolute top-0 right-0 w-3 h-3 bg-red-500 rounded-full m-3 animate-pulse shadow-[0_0_8px_rgba(239,68,68,0.6)]"></div>
-                            )}
-                            <div className="flex justify-between mb-1">
-                                <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Заявка #{req.id.slice(-6)}</span>
-                                <span className="text-xs font-medium text-gray-500">{new Date(req.startDate).toLocaleDateString()}</span>
-                            </div>
-                            
-                            <h3 className="font-bold text-xl text-gray-900 dark:text-gray-100 mb-1">{req.equipmentName}</h3>
-                            <p className="text-sm text-gray-500 dark:text-gray-400 mb-2 flex items-center gap-2">
-                                <span className="w-2 h-2 rounded-full bg-gray-300 dark:bg-gray-600"></span>
-                                {req.userName}
-                            </p>
-
-                            {req.rentDetails && (
-                                <div className="mb-4 text-sm bg-gray-100 dark:bg-gray-700/30 p-2 rounded-lg inline-block border border-gray-200 dark:border-gray-700/50">
-                                    <span className="text-gray-500 dark:text-gray-400 mr-2">Запрос:</span>
-                                    <span className="text-gray-900 dark:text-white font-medium">{req.rentDetails}</span>
-                                </div>
-                            )}
-                            
-                            <div className="bg-gray-50 dark:bg-gray-900 p-3 rounded-xl mb-4 flex justify-between items-center border border-gray-200 dark:border-gray-700">
-                                <span className="text-sm text-gray-500">Сумма заказа</span>
-                                <span className="text-xl font-black text-brand-yellow">{req.totalPrice.toLocaleString()} ₸</span>
-                            </div>
-
-                            <RentalTimer startDate={req.startDate} endDate={req.endDate} status={req.status} />
-                            
-                            {req.status === RequestStatus.PENDING ? (
-                                <div className="grid grid-cols-2 gap-3 mt-4">
-                                <Button variant="danger" onClick={() => onStatusChange(req.id, RequestStatus.REJECTED)} className="text-sm py-2">
-                                    Отклонить
-                                </Button>
-                                <Button variant="primary" onClick={() => onStatusChange(req.id, RequestStatus.APPROVED)} className="text-sm py-2 shadow-none">
-                                    Одобрить
-                                </Button>
-                                </div>
-                            ) : (
-                                <div className={`mt-4 text-center py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 ${
-                                req.status === RequestStatus.APPROVED 
-                                    ? 'bg-green-500/10 dark:bg-green-900/20 text-green-600 dark:text-green-400 border border-green-200 dark:border-green-900/30' 
-                                    : 'bg-red-500/10 dark:bg-red-900/20 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-900/30'
-                                }`}>
-                                <span>{req.status === RequestStatus.APPROVED ? '✓' : '✕'}</span>
-                                {req.status === RequestStatus.APPROVED ? 'Заявка одобрена' : 'Заявка отклонена'}
-                                </div>
-                            )}
-                        </div>
-                    ))
-                )}
-            </div>
-        </div>
-    );
-  };
 
   const renderOverview = () => (
     <div className="space-y-6">
@@ -379,7 +251,6 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       {renderTabs()}
 
       <div className="animate-fade-in">
-        {activeTab === 'REQUESTS' && renderRequests()}
         {activeTab === 'OVERVIEW' && renderOverview()}
         {activeTab === 'USERS' && renderUsers()}
         {activeTab === 'MAINTENANCE' && renderMaintenance()}
