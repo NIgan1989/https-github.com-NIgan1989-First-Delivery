@@ -104,20 +104,24 @@ const App: React.FC = () => {
   };
 
   useEffect(() => {
+    let isMounted = true;
+
     // Optimization: Load equipment immediately, it's public
     loadEquipment();
 
     const slowLoadTimer = setTimeout(() => {
       // Only show loading text if loading takes longer than 1.5s
       // And auto-disable loading after 5 seconds to prevent infinite spinner
-      if (loading) {
+      if (loading && isMounted) {
          console.log('⏳ Slow loading detected, showing text...');
          setLoadingText('Загрузка данных...');
          
          // Failsafe: if still loading after 8s total, force stop loading
          setTimeout(() => {
-             console.log('⚠️ Loading timeout reached (failsafe), forcing app render');
-             setLoading(false);
+             if (isMounted) {
+                console.log('⚠️ Loading timeout reached (failsafe), forcing app render');
+                setLoading(false);
+             }
          }, 6500); 
       }
     }, 1500);
@@ -127,14 +131,14 @@ const App: React.FC = () => {
         console.log('🔐 initAuth started');
         if (!isSupabaseReady) {
           console.warn('Supabase key missing');
-          setLoading(false);
+          if (isMounted) setLoading(false);
           return;
         }
 
         const { data } = await supabase.auth.getSession();
         console.log('Session check:', data?.session ? 'Found' : 'No session');
         
-        if (data?.session) {
+        if (data?.session && isMounted) {
           // If session exists, fetch user AND requests in parallel
           await Promise.all([
              fetchUserData(data.session.user),
@@ -145,7 +149,9 @@ const App: React.FC = () => {
         console.error("Auth init error", err);
       } finally {
         console.log('✅ initAuth finished');
-        setLoading(false); 
+        if (isMounted) {
+           setLoading(false); 
+        }
         clearTimeout(slowLoadTimer);
       }
     };
@@ -162,6 +168,8 @@ const App: React.FC = () => {
       .subscribe();
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+      if (!isMounted) return;
+
       // Don't trigger full reload on TOKEN_REFRESHED if we already have a user
       if (event === 'TOKEN_REFRESHED' || event === 'SIGNED_IN') {
          // If just refreshing token or signing in and we already have a user (checked via ref), do nothing
@@ -194,8 +202,10 @@ const App: React.FC = () => {
     });
 
     return () => {
+      isMounted = false;
       subscription.unsubscribe();
       supabase.removeChannel(changesChannel);
+      clearTimeout(slowLoadTimer);
     };
   }, []);
 
