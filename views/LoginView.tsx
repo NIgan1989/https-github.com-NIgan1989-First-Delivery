@@ -43,7 +43,16 @@ export const LoginView: React.FC = () => {
           password,
         });
 
-        if (authError) throw authError;
+        if (authError) {
+           // Handle case where user exists in Auth but deleted from profiles (or just exists)
+           if (authError.message.includes("User already registered")) {
+              setError("Пользователь с таким Email уже существует. Пожалуйста, войдите.");
+              // Optional: auto-switch to login view
+              // setIsSignUp(false); 
+              return;
+           }
+           throw authError;
+        }
 
         if (authData.user) {
           const assignedRole = ADMIN_EMAILS.includes(email.toLowerCase().trim()) 
