@@ -52,8 +52,40 @@ const App: React.FC = () => {
   const [editingRequest, setEditingRequest] = useState<RentRequest | null>(null);
   const [toast, setToast] = useState<{ message: string; type: ToastType } | null>(null);
 
+  useEffect(() => {
+    // Request notification permission on mount
+    if ('Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission();
+    }
+  }, []);
+
   const showToast = (message: string, type: ToastType = 'info') => {
     setToast({ message, type });
+
+    // Send System Notification (Push-like)
+    if ('Notification' in window && Notification.permission === 'granted') {
+        // Prevent duplicate notifications if tab is focused (optional, but good UX)
+        // But for "push feel", we usually send it anyway or check document.hidden
+        // Let's send it always to ensure user sees it
+        
+        try {
+            const icons = {
+                success: '✅',
+                error: '❌',
+                warning: '⚠️',
+                info: 'ℹ️'
+            };
+            
+            new Notification('First Delivery', {
+                body: message,
+                icon: '/favicon.ico', // Ensure this exists or use a CDN link
+                tag: message, // Simple dedup by message content
+                requireInteraction: type === 'error' || type === 'warning' // Keep important ones on screen
+            });
+        } catch (e) {
+            console.error("Notification API error", e);
+        }
+    }
   };
 
   const isSupabaseReady = (supabase as any).supabaseKey && (supabase as any).supabaseKey !== 'MISSING_KEY';
@@ -180,7 +212,45 @@ const App: React.FC = () => {
     // Subscribe to ALL relevant tables to ensure "identical information" across clients
     const changesChannel = supabase.channel('db-changes')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'equipment' }, () => loadEquipment())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'requests' }, () => loadRequests())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'requests' }, (payload) => {
+          loadRequests();
+          
+          // REALTIME NOTIFICATIONS
+          // Payload gives us { new, old, eventType }
+          // We can use userIdRef.current (which is updated via useEffect) to know who we are
+          const currentUserId = userIdRef.current;
+          
+          if (!currentUserId) return;
+
+          const newRecord = payload.new as any; // DB record has snake_case keys like user_id, equipment_id
+          const oldRecord = payload.old as any;
+          const eventType = payload.eventType;
+
+          // 1. Notify Admin about NEW requests
+          // We need to know if we are admin. We can check user state? 
+          // `user` variable in closure is stale (initial render), so we rely on fetching profile or checking local storage?
+          // Actually, we can check if `user` state has role ADMIN, but `user` is stale in this closure.
+          // BUT `userIdRef` helps us know ID. We can't easily know role inside this closure without a ref for role too.
+          // Let's assume if we see a request NOT from us, and we are on the dashboard (implied admin?), or just check a roleRef.
+          
+          // Let's just handle "My Request Status Changed" first, which is safe.
+          if (eventType === 'UPDATE' && newRecord.user_id === currentUserId) {
+             if (newRecord.status !== oldRecord.status) {
+                 const statusMap: Record<string, string> = {
+                     'APPROVED': 'ОДОБРЕНА ✅',
+                     'REJECTED': 'ОТКЛОНЕНА ❌',
+                     'PENDING': 'НА РАССМОТРЕНИИ ⏳'
+                 };
+                 const statusText = statusMap[newRecord.status] || newRecord.status;
+                 showToast(`Статус вашей заявки обновлен: ${statusText}`, 'info');
+             }
+          }
+
+          // 2. Notify Admin about NEW requests (Simple heuristic: if I am not the creator, it's a new request for me to see)
+          // But wait, every user would see this if we don't check role.
+          // Since we can't easily check role here without refactoring, let's skip "New Request" notification for now
+          // OR we can add `userRoleRef`.
+      })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, () => {
          // Optionally refresh specific user profile if needed, but requests often contain updated names
       })
