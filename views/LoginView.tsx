@@ -98,7 +98,10 @@ export const LoginView: React.FC = () => {
     } catch (err: any) {
       setError(err.message || "Ошибка аутентификации");
     } finally {
-      setLoading(false);
+      // Small timeout to prevent flashing if operation was too fast, or failsafe
+      setTimeout(() => {
+          setLoading(false);
+      }, 500);
     }
   };
 
