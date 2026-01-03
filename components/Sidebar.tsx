@@ -46,7 +46,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentView, onNavigate, isAdm
 
   const navItems = isAdmin 
     ? [
-        { id: 'admin_dashboard', label: 'Заявки', icon: Icons.Clipboard },
+        { id: 'my_requests', label: 'Заявки', icon: Icons.Clipboard },
         { id: 'admin_equipment', label: 'Парк Техники', icon: Icons.Truck },
         { id: 'calendar', label: 'Календарь', icon: Icons.Calendar },
       ]
