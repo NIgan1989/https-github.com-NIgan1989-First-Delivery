@@ -160,13 +160,15 @@ const App: React.FC = () => {
            return;
         }
 
-        setLoading(true);
+        // Do not set global loading here to avoid flashing spinner on tab resume/focus.
+        // Data fetching will happen in background.
+        // On initial load, initAuth handles the loading state.
+        // On login, the LoginView handles its own loading state until user is set.
         await Promise.all([
             fetchUserData(session.user),
             loadRequests(),
             loadEquipment() // Refresh equipment on login just in case
         ]);
-        setLoading(false);
       } else {
         setUser(null);
         userIdRef.current = null;
