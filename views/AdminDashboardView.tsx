@@ -98,6 +98,28 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   // --- RENDERERS ---
 
   const renderTabs = () => (
+    <div className="flex gap-2 mb-6 overflow-x-auto pb-2 no-scrollbar">
+       {[
+         { id: 'OVERVIEW', label: 'Обзор', icon: '📊' },
+         { id: 'USERS', label: 'Пользователи', icon: '👥' },
+         { id: 'MAINTENANCE', label: 'Обслуживание', icon: '🔧' },
+         { id: 'WAYBILLS', label: 'Путевые листы', icon: '📄' },
+       ].map(tab => (
+         <button
+           key={tab.id}
+           onClick={() => setActiveTab(tab.id as any)}
+           className={`
+             flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-all border
+             ${activeTab === tab.id
+               ? 'bg-brand-yellow text-brand-dark border-brand-yellow shadow-lg shadow-brand-yellow/20'
+               : 'bg-white dark:bg-gray-800 text-gray-500 dark:text-gray-400 border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700'}
+           `}
+         >
+           <span>{tab.icon}</span> {tab.label}
+         </button>
+       ))}
+    </div>
+  );
 
   const renderOverview = () => (
     <div className="space-y-6">
