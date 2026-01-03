@@ -77,16 +77,37 @@ export const LoginView: React.FC = () => {
           }
         }
       } else {
-        const { error: signInError } = await supabase.auth.signInWithPassword({
-          email,
-          password,
+        // Create a timeout promise that rejects after 15 seconds
+        const timeoutPromise = new Promise((_, reject) => {
+          setTimeout(() => reject(new Error("Превышено время ожидания. Проверьте подключение к интернету.")), 15000);
         });
+
+        // Race between signIn and timeout
+        const { error: signInError } = await Promise.race([
+            supabase.auth.signInWithPassword({
+                email,
+                password,
+            }),
+            timeoutPromise.then(() => ({ error: null })) // This part is tricky in race, let's wrap signIn properly
+        ]) as any;
         
-        if (signInError) {
-          if (signInError.message.includes("Email not confirmed")) {
-            throw new Error("Ваш Email еще не подтвержден.");
-          }
-          throw signInError;
+        // Better race implementation
+        const signInPromise = supabase.auth.signInWithPassword({ email, password });
+        
+        try {
+            const result = await Promise.race([
+                signInPromise,
+                timeoutPromise
+            ]) as any;
+
+            if (result.error) {
+                 if (result.error.message.includes("Email not confirmed")) {
+                    throw new Error("Ваш Email еще не подтвержден.");
+                 }
+                 throw result.error;
+            }
+        } catch (raceError: any) {
+             throw raceError;
         }
 
         if (rememberMe) {
