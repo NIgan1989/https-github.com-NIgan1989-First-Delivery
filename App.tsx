@@ -135,7 +135,20 @@ const App: React.FC = () => {
           return;
         }
 
-        const { data } = await supabase.auth.getSession();
+        const { data, error } = await supabase.auth.getSession();
+        
+        if (error) {
+           console.error("Session check error", error);
+           if (error.message.includes("Refresh Token Not Found") || error.message.includes("Invalid Refresh Token")) {
+              console.warn("⚠️ Invalid refresh token detected. Logging out...");
+              await supabase.auth.signOut();
+              setUser(null);
+              userIdRef.current = null;
+              if (isMounted) setLoading(false);
+              return;
+           }
+        }
+
         console.log('Session check:', data?.session ? 'Found' : 'No session');
         
         if (data?.session && isMounted) {
