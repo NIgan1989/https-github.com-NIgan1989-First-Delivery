@@ -108,7 +108,16 @@ const App: React.FC = () => {
     loadEquipment();
 
     const slowLoadTimer = setTimeout(() => {
-      if (loading) setLoadingText('Загрузка данных...');
+      // Only show loading text if loading takes longer than 1.5s
+      // And auto-disable loading after 5 seconds to prevent infinite spinner
+      if (loading) {
+         setLoadingText('Загрузка данных...');
+         
+         // Failsafe: if still loading after 8s total, force stop loading
+         setTimeout(() => {
+             setLoading(false);
+         }, 6500); 
+      }
     }, 1500);
 
     const initAuth = async () => {
