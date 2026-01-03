@@ -462,6 +462,7 @@ const App: React.FC = () => {
               onUpdateUser={handleUserUpdate} 
               requests={requests} 
               equipmentList={equipmentList}
+              onNavigate={setView}
             />
           )}
           {view === 'calendar' && <CalendarView requests={requests} />}

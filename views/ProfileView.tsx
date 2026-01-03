@@ -12,9 +12,10 @@ interface ProfileViewProps {
   onUpdateUser: (user: User) => void;
   requests?: RentRequest[];
   equipmentList?: Equipment[];
+  onNavigate?: (view: string) => void; // Added onNavigate prop
 }
 
-export const ProfileView: React.FC<ProfileViewProps> = ({ user, onLogout, onUpdateUser, requests = [], equipmentList = [] }) => {
+export const ProfileView: React.FC<ProfileViewProps> = ({ user, onLogout, onUpdateUser, requests = [], equipmentList = [], onNavigate }) => {
   const [viewMode, setViewMode] = useState<'PROFILE' | 'ANALYTICS'>('PROFILE');
   const [isEditing, setIsEditing] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -598,7 +599,13 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ user, onLogout, onUpda
         {/* Stats / Dashboard Button */}
         <div className="mt-6">
             <button 
-                onClick={() => setViewMode('ANALYTICS')}
+                onClick={() => {
+                   if (isAdmin && onNavigate) {
+                       onNavigate('admin_dashboard');
+                   } else {
+                       setViewMode('ANALYTICS');
+                   }
+                }}
                 className="w-full bg-gradient-to-r from-gray-900 to-gray-800 dark:from-gray-800 dark:to-gray-700 text-white p-6 rounded-[2rem] shadow-xl relative overflow-hidden group transition-transform active:scale-[0.98]"
             >
                 <div className="absolute top-0 right-0 p-6 opacity-10 group-hover:opacity-20 transition-opacity">
