@@ -21,6 +21,7 @@ export const AdminEquipmentView: React.FC<AdminEquipmentViewProps> = ({ equipmen
   const [newEqPrice, setNewEqPrice] = useState('');
   const [newEqDesc, setNewEqDesc] = useState('');
   const [newEqImage, setNewEqImage] = useState<string | null>(null);
+  const [newEqCity, setNewEqCity] = useState('');
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -40,6 +41,7 @@ export const AdminEquipmentView: React.FC<AdminEquipmentViewProps> = ({ equipmen
     setNewEqPrice(eq.pricePerHour.toString());
     setNewEqDesc(eq.description);
     setNewEqImage(eq.imageUrl);
+    setNewEqCity(eq.city || '');
     // Scroll to top to see form
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -50,6 +52,7 @@ export const AdminEquipmentView: React.FC<AdminEquipmentViewProps> = ({ equipmen
     setNewEqPrice('');
     setNewEqDesc('');
     setNewEqImage(null);
+    setNewEqCity('');
   };
 
   const handleSubmit = () => {
@@ -69,6 +72,7 @@ export const AdminEquipmentView: React.FC<AdminEquipmentViewProps> = ({ equipmen
           pricePerHour: Number(newEqPrice),
           description: newEqDesc || '',
           imageUrl: imageUrl,
+          city: newEqCity
         });
       }
     } else {
@@ -78,7 +82,8 @@ export const AdminEquipmentView: React.FC<AdminEquipmentViewProps> = ({ equipmen
         pricePerHour: Number(newEqPrice),
         description: newEqDesc || 'Новое оборудование',
         imageUrl: imageUrl,
-        isAvailable: true
+        isAvailable: true,
+        city: newEqCity
       });
     }
 
@@ -230,6 +235,13 @@ export const AdminEquipmentView: React.FC<AdminEquipmentViewProps> = ({ equipmen
               onChange={(e) => setNewEqPrice(e.target.value)}
             />
           </div>
+          <input 
+            type="text" 
+            placeholder="Город (напр. Алматы)" 
+            className="w-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl p-3 outline-none focus:border-brand-yellow text-gray-900 dark:text-white transition-colors text-sm placeholder-gray-400 dark:placeholder-gray-500 shadow-sm"
+            value={newEqCity}
+            onChange={(e) => setNewEqCity(e.target.value)}
+          />
           <textarea 
             placeholder="Описание..." 
             className="w-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl p-3 outline-none focus:border-brand-yellow text-gray-900 dark:text-white transition-colors h-20 resize-none text-sm placeholder-gray-400 dark:placeholder-gray-500 shadow-sm"
