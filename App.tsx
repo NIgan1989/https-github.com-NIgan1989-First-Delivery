@@ -529,7 +529,14 @@ const App: React.FC = () => {
               onEditRequest={handleEditRequest} 
             />
           )}
-          {view === 'admin_dashboard' && <AdminDashboardView requests={requests} onStatusChange={handleStatusChange} />}
+          {view === 'admin_dashboard' && (
+            <AdminDashboardView 
+              requests={requests} 
+              equipmentList={equipmentList}
+              onStatusChange={handleStatusChange} 
+              onUpdateEquipment={handleUpdateEquipment}
+            />
+          )}
           {view === 'admin_equipment' && (
             <AdminEquipmentView 
               equipmentList={equipmentList} 
