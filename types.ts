@@ -25,6 +25,7 @@ export interface User {
   phone?: string;
   email?: string;
   jobTitle?: string;
+  city?: string;
 }
 
 export interface MaintenanceRecord {
@@ -36,14 +37,21 @@ export interface MaintenanceRecord {
 export interface Equipment {
   id: string;
   name: string;
+  name_kz?: string; // Localized name
+  name_en?: string; // Localized name
   type: EquipmentType;
   description: string;
-  pricePerHour: number; // Changed from pricePerDay to Hourly rate
+  description_kz?: string; // Localized description
+  description_en?: string; // Localized description
+  pricePerHour: number;
   imageUrl: string;
   isAvailable: boolean;
   aiSummary?: string;
-  lastMaintenanceDate?: string; // ISO Date string
-  maintenanceHistory?: MaintenanceRecord[]; // История ТО
+  lastMaintenanceDate?: string;
+  maintenanceHistory?: MaintenanceRecord[];
+  city?: string; // City filter
+  latitude?: number; // Geolocation
+  longitude?: number; // Geolocation
 }
 
 export interface WaybillData {

@@ -3,6 +3,7 @@ import { Button } from '../components/Button';
 import { User, UserRole, RentRequest, RequestStatus, EquipmentType, Equipment } from '../types';
 import { updateProfile } from '../services/supabase';
 import { AdminDashboardView } from './AdminDashboardView';
+import { useLanguage } from '../context/LanguageContext';
 
 interface ProfileViewProps {
   user: User | null;
@@ -25,6 +26,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     onStatusChange,
     onUpdateEquipment
 }) => {
+  const { t } = useLanguage();
   const [viewMode, setViewMode] = useState<'PROFILE' | 'ANALYTICS'>('PROFILE');
   const [isEditing, setIsEditing] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -36,6 +38,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   const [email, setEmail] = useState('');
   const [jobTitle, setJobTitle] = useState('');
   const [avatar, setAvatar] = useState<string | undefined>(undefined);
+  const [city, setCity] = useState('');
 
   const isAdmin = user?.role === UserRole.ADMIN;
 
@@ -47,6 +50,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       setEmail(user.email || '');
       setJobTitle(user.jobTitle || '');
       setAvatar(user.avatarUrl);
+      setCity(user.city || '');
     }
   }, [user, isEditing]);
 
@@ -71,7 +75,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         phone,
         email,
         jobTitle,
-        avatarUrl: avatar
+        avatarUrl: avatar,
+        city
       };
       
       await updateProfile(user.id, updates);
@@ -83,7 +88,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       setIsEditing(false);
     } catch (error) {
       console.error("Save profile error:", error);
-      alert("Не удалось сохранить профиль");
+      alert(t('common.error'));
     } finally {
       setLoading(false);
     }
@@ -105,9 +110,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       const max = Object.entries(counts).reduce((a, b) => a[1] > b[1] ? a : b);
       
       switch(max[0]) {
-          case EquipmentType.HEAVY: return 'ГПМ';
-          case EquipmentType.LIGHT: return 'Спецтехника';
-          case EquipmentType.CARS: return 'Машины';
+          case EquipmentType.HEAVY: return t('catalog.category_heavy');
+          case EquipmentType.LIGHT: return t('catalog.category_light');
+          case EquipmentType.CARS: return t('catalog.category_cars');
           default: return 'Разное';
       }
   };
@@ -120,7 +125,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           <div className="pt-2 pb-20">
               <div className="px-4 mb-4">
                   <Button variant="secondary" onClick={() => setViewMode('PROFILE')} className="text-xs py-2">
-                      ← Назад к профилю
+                      ← {t('common.back')}
                   </Button>
               </div>
               <AdminDashboardView 
@@ -139,7 +144,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         <div className="pt-8 pb-24 px-4 max-w-2xl mx-auto animate-fade-in">
              <div className="flex justify-between items-center mb-8">
                 <Button variant="secondary" onClick={() => setViewMode('PROFILE')} className="text-xs py-2">
-                      ← Назад
+                      ← {t('common.back')}
                 </Button>
                 <h2 className="text-2xl font-black text-gray-900 dark:text-white">Моя статистика</h2>
              </div>
@@ -164,7 +169,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                         <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                     </div>
                     <h4 className="text-2xl font-black text-gray-900 dark:text-white">{pendingCount}</h4>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 font-bold uppercase">В ожидании</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 font-bold uppercase">{t('requests.status_pending')}</p>
                 </div>
 
                 <div className="bg-white dark:bg-gray-800 p-4 rounded-3xl border border-gray-200 dark:border-gray-700 shadow-sm">
@@ -188,7 +193,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                         <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>
                     </div>
                     <h4 className="text-2xl font-black text-gray-900 dark:text-white">{rejectedCount}</h4>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 font-bold uppercase">Отклонено</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 font-bold uppercase">{t('requests.status_rejected')}</p>
                 </div>
             </div>
         </div>
@@ -201,11 +206,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         {/* Header */}
         <div className="flex justify-between items-end mb-8">
             <div>
-            <h2 className="text-3xl font-black text-gray-900 dark:text-white">Профиль</h2>
+            <h2 className="text-3xl font-black text-gray-900 dark:text-white">{t('profile.title')}</h2>
             <p className="text-gray-500 text-sm">Управление аккаунтом</p>
             </div>
             <button onClick={onLogout} className="text-red-500 font-bold text-xs uppercase tracking-wider hover:bg-red-50 dark:hover:bg-red-900/20 px-3 py-2 rounded-xl transition-colors">
-            Выйти
+            {t('nav.logout')}
             </button>
         </div>
 
@@ -219,7 +224,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 </div>
                 {isEditing && (
                     <label className="absolute inset-0 bg-black/50 flex items-center justify-center cursor-pointer opacity-0 group-hover:opacity-100 transition-opacity rounded-3xl">
-                        <span className="text-white text-xs font-bold uppercase">Изменить</span>
+                        <span className="text-white text-xs font-bold uppercase">{t('requests.edit')}</span>
                         <input type="file" className="hidden" accept="image/*" onChange={handleAvatarChange} />
                     </label>
                 )}
@@ -227,7 +232,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             {!isEditing && (
                 <div className="mt-4 text-center">
                     <h3 className="text-xl font-bold text-gray-900 dark:text-white">{name}</h3>
-                    <p className="text-brand-yellow font-bold text-xs uppercase tracking-wider mt-1">{isAdmin ? 'Администратор' : 'Партнер'}</p>
+                    <p className="text-brand-yellow font-bold text-xs uppercase tracking-wider mt-1">{isAdmin ? t('profile.role_admin') : t('profile.role_partner')}</p>
                 </div>
             )}
             </div>
@@ -235,7 +240,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             {/* Form */}
             <div className="space-y-5">
             <div>
-                <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-1 mb-1 block">Имя</label>
+                <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-1 mb-1 block">{t('auth.name')}</label>
                 {isEditing ? (
                     <input 
                         value={name} 
@@ -248,7 +253,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             </div>
             
             <div>
-                <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-1 mb-1 block">Должность</label>
+                <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-1 mb-1 block">{t('profile.job_title')}</label>
                 {isEditing ? (
                     <input 
                         value={jobTitle} 
@@ -261,7 +266,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             </div>
             
             <div>
-                <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-1 mb-1 block">Компания</label>
+                <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-1 mb-1 block">{t('profile.company')}</label>
                 {isEditing ? (
                     <input 
                         value={companyName} 
@@ -274,7 +279,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             </div>
             
             <div>
-                <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-1 mb-1 block">Email</label>
+                <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-1 mb-1 block">{t('auth.email')}</label>
                 <div className="text-gray-500 font-medium p-3 bg-gray-50 dark:bg-gray-700/50 rounded-xl border border-transparent flex justify-between items-center">
                     {email}
                     <span className="text-[10px] bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 px-2 py-0.5 rounded-md uppercase font-bold">Подтвержден</span>
@@ -282,7 +287,20 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             </div>
             
             <div>
-                <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-1 mb-1 block">Телефон</label>
+                <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-1 mb-1 block">{t('catalog.filter_city')}</label>
+                {isEditing ? (
+                    <input 
+                        value={city} 
+                        onChange={e => setCity(e.target.value)} 
+                        className="w-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl p-3 outline-none focus:border-brand-yellow text-gray-900 dark:text-white transition-colors text-sm shadow-sm" 
+                    />
+                ) : (
+                    <div className="text-gray-900 dark:text-white font-medium p-3 bg-gray-50 dark:bg-gray-700/50 rounded-xl border border-transparent">{city || 'Не указан'}</div>
+                )}
+            </div>
+            
+            <div>
+                <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-1 mb-1 block">{t('profile.phone')}</label>
                 {isEditing ? (
                     <input 
                         value={phone} 
@@ -299,13 +317,13 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             <div className="pt-4 flex gap-3">
                 {isEditing ? (
                     <>
-                    <Button variant="secondary" onClick={() => setIsEditing(false)} className="flex-1">Отмена</Button>
+                    <Button variant="secondary" onClick={() => setIsEditing(false)} className="flex-1">{t('common.cancel')}</Button>
                     <Button variant="primary" onClick={handleSave} disabled={loading} className="flex-1">
-                        {loading ? 'Сохранение...' : 'Сохранить'}
+                        {loading ? t('common.loading') : t('common.save')}
                     </Button>
                     </>
                 ) : (
-                    <Button variant="secondary" onClick={() => setIsEditing(true)} fullWidth>Редактировать профиль</Button>
+                    <Button variant="secondary" onClick={() => setIsEditing(true)} fullWidth>{t('profile.edit_profile')}</Button>
                 )}
             </div>
             </div>

@@ -20,7 +20,8 @@ const mapProfile = (data: any): User => ({
   phone: data.phone,
   // Handle both avatarUrl and avatar_url
   avatarUrl: data.avatarUrl || data.avatar_url,
-  jobTitle: data.job_title
+  jobTitle: data.job_title,
+  city: data.city
 });
 
 export const getProfile = async (userId: string): Promise<User | null> => {
@@ -59,6 +60,7 @@ export const updateProfile = async (userId: string, updates: Partial<User>) => {
   if (updates.phone !== undefined) dbUpdates.phone = updates.phone;
   if (updates.email !== undefined) dbUpdates.email = updates.email;
   if (updates.jobTitle !== undefined) dbUpdates.job_title = updates.jobTitle;
+  if (updates.city !== undefined) dbUpdates.city = updates.city;
   
   if (updates.avatarUrl !== undefined) {
       dbUpdates.avatar_url = updates.avatarUrl;
