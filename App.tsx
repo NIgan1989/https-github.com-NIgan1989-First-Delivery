@@ -341,7 +341,7 @@ const App: React.FC = () => {
       
       // Auto-redirect admin to dashboard only on initial load
       if (isActualAdmin && view === 'catalog' && loading) {
-          setView('admin_dashboard');
+          setView('profile'); // Redirect to profile (where dashboard is)
       }
     } catch (err) {
       console.error(err);
@@ -486,7 +486,7 @@ const App: React.FC = () => {
         {/* Responsive Header Container - Only visible on mobile/tablet */}
         <div className="lg:hidden sticky top-0 z-40 bg-white/80 dark:bg-gray-800/90 backdrop-blur-md border-b border-gray-200 dark:border-gray-700 shadow-sm transition-colors">
           <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
-            <div className="font-black text-xl tracking-tighter text-gray-900 dark:text-white flex items-center gap-3 cursor-pointer" onClick={() => setView(user.role === UserRole.ADMIN ? 'admin_dashboard' : 'catalog')}>
+            <div className="font-black text-xl tracking-tighter text-gray-900 dark:text-white flex items-center gap-3 cursor-pointer" onClick={() => setView('catalog')}>
               <div className="bg-brand-yellow w-10 h-10 rounded-xl flex items-center justify-center text-brand-dark font-black text-sm border-2 border-yellow-400">FD</div>
               <span className="text-lg">First Delivery</span>
             </div>
@@ -529,14 +529,6 @@ const App: React.FC = () => {
               onEditRequest={handleEditRequest} 
             />
           )}
-          {view === 'admin_dashboard' && (
-            <AdminDashboardView 
-              requests={requests} 
-              equipmentList={equipmentList}
-              onStatusChange={handleStatusChange} 
-              onUpdateEquipment={handleUpdateEquipment}
-            />
-          )}
           {view === 'admin_equipment' && (
             <AdminEquipmentView 
               equipmentList={equipmentList} 
@@ -554,6 +546,8 @@ const App: React.FC = () => {
               requests={requests} 
               equipmentList={equipmentList}
               onNavigate={setView}
+              onStatusChange={handleStatusChange}
+              onUpdateEquipment={handleUpdateEquipment}
             />
           )}
           {view === 'calendar' && <CalendarView requests={requests} />}
@@ -562,6 +556,9 @@ const App: React.FC = () => {
         {/* Mobile Bottom Nav - Visible only on small/medium screens */}
         <NavBar currentView={view} onNavigate={setView} isAdmin={user.role === UserRole.ADMIN} />
       </div>
+      
+      {/* Mobile-only padding for bottom nav */}
+      <div className="lg:hidden h-20"></div>
       
       {selectedEquipment && (
         <RentModal 
