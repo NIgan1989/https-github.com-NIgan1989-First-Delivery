@@ -120,11 +120,24 @@ const AppContent: React.FC = () => {
 
   // Load Public Data (Equipment) immediately
   const loadEquipment = async () => {
+    // Demo Mode Override
+    if (user?.id === 'demo-admin') {
+        console.log("Demo Mode: Loading mock equipment");
+        setEquipmentList(mockService.getEquipment());
+        return;
+    }
+
     try {
-      const dbEquip = await fetchEquipment();
+      // Add timeout to equipment fetch
+      const fetchPromise = fetchEquipment();
+      const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 3000));
+      
+      const dbEquip = await Promise.race([fetchPromise, timeoutPromise]);
+      
       if (dbEquip && dbEquip.length > 0) {
         setEquipmentList(dbEquip);
       } else {
+        console.warn("Equipment fetch failed or empty, using mocks");
         setEquipmentList(mockService.getEquipment());
       }
     } catch (e) {
@@ -134,6 +147,14 @@ const AppContent: React.FC = () => {
   };
 
   const loadRequests = async () => {
+      // Demo Mode Override
+      if (user?.id === 'demo-admin') {
+          console.log("Demo Mode: Loading mock requests");
+          // Return some mock requests if needed, or empty
+          setRequests([]); 
+          return;
+      }
+
       try {
          const dbRequests = await fetchRequests();
          setRequests(dbRequests);
