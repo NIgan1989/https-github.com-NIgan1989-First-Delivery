@@ -138,9 +138,12 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
          </div>
       </div>
 
-      {/* INPUTS SIDEBAR (Moved to RIGHT side to avoid app sidebar conflict) */}
-      <div className="fixed top-20 right-6 w-72 bg-white dark:bg-gray-800 p-4 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 print:hidden z-40 max-h-[calc(100vh-6rem)] overflow-y-auto custom-scrollbar">
-        <h4 className="font-bold text-gray-900 dark:text-white mb-4 text-sm uppercase tracking-wider sticky top-0 bg-white dark:bg-gray-800 pb-2 border-b dark:border-gray-700">Заполнить поля</h4>
+      {/* INPUTS SIDEBAR (Responsive) */}
+      <div className="lg:fixed lg:top-20 lg:right-6 lg:w-72 w-full relative bg-white dark:bg-gray-800 p-4 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 print:hidden z-40 lg:max-h-[calc(100vh-6rem)] overflow-y-auto custom-scrollbar mx-auto mt-20 lg:mt-0 mb-6 lg:mb-0 max-w-md lg:max-w-none">
+        <h4 className="font-bold text-gray-900 dark:text-white mb-4 text-sm uppercase tracking-wider sticky top-0 bg-white dark:bg-gray-800 pb-2 border-b dark:border-gray-700 flex justify-between items-center">
+            <span>Заполнить поля</span>
+            <span className="lg:hidden text-xs text-gray-500 font-normal">(Прокрутите вниз для просмотра)</span>
+        </h4>
         <div className="space-y-4">
             <div>
                 <label className="text-[10px] font-bold text-gray-400 uppercase mb-1 block">Серия</label>
@@ -252,11 +255,13 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
                 />
             </div>
         </div>
-      </div>
-
+      </div>lg:t-4 plg:x4ll overfow-x-auto">
+        <div cassName="min-w-[297mm] {/* Wrapper to ensure scroll */}
+     mx-auto
       {/* DOCUMENT CANVAS */}
-      <div className="pt-24 pb-12 pr-[320px] pl-6 flex justify-center print:p-0 print:block w-full">
-        <div ref={printRef} className="bg-white text-black dark:text-black [&_*]:text-black p-[10mm] w-[297mm] min-h-[210mm] shadow-2xl print:shadow-none print:w-full print:h-full print:m-0 text-xs font-serif leading-snug relative">
+      <div className="lg:pt-24 pt-4 pb-12 lg:pr-[320px] px-4 flex justify-center print:p-0 print:block w-full overflow-x-auto">
+        <div className="min-w-[297mm]"> {/* Wrapper to ensure scroll */}
+            <div ref={printRef} className="bg-white text-black dark:text-black [&_*]:text-black p-[10mm] w-[297mm] min-h-[210mm] shadow-2xl print:shadow-none print:w-full print:h-full print:m-0 text-xs font-serif leading-snug relative mx-auto">
             
             {/* Header Right */}
             <div className="text-right mb-6">
@@ -471,7 +476,6 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
                      </div>
                  </div>
             </div>
-
         </div>
       </div>
     </div>,
