@@ -19,6 +19,34 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   }
 });
 
+// Fallback REST Login
+export const signInWithRest = async (email: string, password: string) => {
+  const response = await fetch(`${supabaseUrl}/auth/v1/token?grant_type=password`, {
+    method: 'POST',
+    headers: {
+      'apikey': supabaseAnonKey,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ email, password })
+  });
+
+  const data = await response.json();
+  
+  if (!response.ok) {
+    throw new Error(data.msg || data.error_description || 'Authentication failed');
+  }
+
+  // Manually set session
+  const { error } = await supabase.auth.setSession({
+    access_token: data.access_token,
+    refresh_token: data.refresh_token
+  });
+
+  if (error) throw error;
+  
+  return { data, error: null };
+};
+
 // Helper to map DB profile to User type, handling both snake_case and camelCase
 const mapProfile = (data: any): User => ({
   id: data.id,

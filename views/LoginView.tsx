@@ -2,18 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { Button } from '../components/Button';
 import { Input } from '../components/Input';
 import { UserRole } from '../types';
-import { supabase } from '../services/supabase';
+import { supabase, signInWithRest } from '../services/supabase';
 
 const ADMIN_EMAILS = [
   'aidar.karabalayev@firstdelivery.kz',
   'maxat.iskaliyev@gmail.com'
 ];
 
-interface LoginViewProps {
-  onDemoLogin?: () => void;
-}
-
-export const LoginView: React.FC<LoginViewProps> = ({ onDemoLogin }) => {
+export const LoginView: React.FC = () => {
   const [isSignUp, setIsSignUp] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -78,26 +74,28 @@ export const LoginView: React.FC<LoginViewProps> = ({ onDemoLogin }) => {
           }
         }
       } else {
+        // Try standard login with a shorter timeout
         const timeoutPromise = new Promise((_, reject) => {
-          setTimeout(() => reject(new Error("Превышено время ожидания. Проверьте подключение к интернету.")), 15000);
+          setTimeout(() => reject(new Error("Standard login timeout")), 5000);
         });
 
         const signInPromise = supabase.auth.signInWithPassword({ email, password });
         
         try {
-            const result = await Promise.race([
-                signInPromise,
-                timeoutPromise
-            ]) as any;
+            const result = await Promise.race([signInPromise, timeoutPromise]) as any;
 
-            if (result.error) {
-                 if (result.error.message.includes("Email not confirmed")) {
+            if (result.error) throw result.error;
+        } catch (err: any) {
+             console.warn("Standard login failed, trying REST fallback:", err);
+             // Fallback to REST API
+             try {
+                await signInWithRest(email, password);
+             } catch (restErr: any) {
+                 if (restErr.message.includes("Email not confirmed")) {
                     throw new Error("Ваш Email еще не подтвержден.");
                  }
-                 throw result.error;
-            }
-        } catch (raceError: any) {
-             throw raceError;
+                 throw restErr;
+             }
         }
 
         if (rememberMe) {
@@ -243,22 +241,6 @@ export const LoginView: React.FC<LoginViewProps> = ({ onDemoLogin }) => {
               >
                 {isSignUp ? 'Зарегистрироваться' : 'Войти в систему'}
               </Button>
-              
-              {!isSignUp && (
-                <button 
-                  type="button"
-                  onClick={() => {
-                    if (onDemoLogin) {
-                        onDemoLogin();
-                    } else {
-                        alert("Демо-режим недоступен");
-                    }
-                  }}
-                  className="w-full text-xs text-gray-400 font-medium hover:text-gray-600 dark:hover:text-gray-200 transition-colors mt-2"
-                >
-                  Войти в Демо-режиме (без сервера)
-                </button>
-              )}
 
               <div className="text-center mt-8">
                 <p className="text-sm text-gray-500 font-medium">

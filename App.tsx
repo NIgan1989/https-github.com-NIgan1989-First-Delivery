@@ -120,13 +120,6 @@ const AppContent: React.FC = () => {
 
   // Load Public Data (Equipment) immediately
   const loadEquipment = async () => {
-    // Demo Mode Override
-    if (user?.id === 'demo-admin') {
-        console.log("Demo Mode: Loading mock equipment");
-        setEquipmentList(mockService.getEquipment());
-        return;
-    }
-
     try {
       // Add timeout to equipment fetch
       const fetchPromise = fetchEquipment();
@@ -147,14 +140,6 @@ const AppContent: React.FC = () => {
   };
 
   const loadRequests = async () => {
-      // Demo Mode Override
-      if (user?.id === 'demo-admin') {
-          console.log("Demo Mode: Loading mock requests");
-          // Return some mock requests if needed, or empty
-          setRequests([]); 
-          return;
-      }
-
       try {
          const dbRequests = await fetchRequests();
          setRequests(dbRequests);
@@ -534,20 +519,7 @@ const AppContent: React.FC = () => {
     );
   }
 
-  if (!user) return <LoginView onDemoLogin={() => {
-      setUser({
-        id: 'demo-admin',
-        email: 'demo@admin.com',
-        role: UserRole.ADMIN,
-        name: 'Демо Админ',
-        companyName: 'First Delivery Demo',
-        phone: '+7 777 123 4567',
-        jobTitle: 'Администратор',
-        city: 'Алматы',
-        avatarUrl: ''
-      });
-      setView('catalog');
-  }} />;
+  if (!user) return <LoginView />;
 
   return (
     <div className="min-h-screen bg-brand-light dark:bg-brand-dark font-sans text-brand-dark dark:text-gray-100 flex transition-colors duration-300 relative">
