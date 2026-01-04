@@ -44,9 +44,10 @@ export default {
         '13': '3.25rem',
       },
       borderRadius: {
-        '3xl': '1.5rem',
-        '4xl': '2rem',
-        '5xl': '2.5rem',
+        'lg': '0.5rem',    // 8px
+        'xl': '0.75rem',   // 12px
+        '2xl': '1rem',     // 16px - Reduced from 1.5rem for cleaner look
+        '3xl': '1.5rem',   // 24px
       },
       colors: {
         brand: {

@@ -21,20 +21,20 @@ export const Button: React.FC<ButtonProps> = ({
   disabled,
   ...props 
 }) => {
-  const baseStyles = "relative font-bold tracking-wide transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100 disabled:cursor-not-allowed flex items-center justify-center gap-2 rounded-2xl focus-visible:outline-none focus-visible:shadow-focus";
+  const baseStyles = "relative font-semibold tracking-wide transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100 disabled:cursor-not-allowed flex items-center justify-center gap-2 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow-500/50";
   
   const sizes = {
-    sm: "h-10 px-4 text-xs",
-    md: "h-13 px-6 text-sm",
-    lg: "h-16 px-8 text-base"
+    sm: "h-9 px-3 text-xs",
+    md: "h-11 px-5 text-[15px]",
+    lg: "h-12 px-6 text-base"
   };
 
   const variants = {
-    primary: "bg-brand-yellow-500 text-brand-dark-900 hover:bg-brand-yellow-400 shadow-lg shadow-brand-yellow-500/20 hover:shadow-brand-yellow-500/40 border border-brand-yellow-400/20",
-    secondary: "bg-brand-dark-800 text-gray-200 border border-brand-dark-700 hover:bg-brand-dark-700 hover:border-brand-dark-600 shadow-sm",
+    primary: "bg-brand-yellow-500 text-brand-dark-900 hover:bg-brand-yellow-400 shadow-sm border border-transparent",
+    secondary: "bg-white dark:bg-brand-dark-800 text-brand-dark-900 dark:text-gray-200 border border-gray-200 dark:border-brand-dark-700 hover:bg-gray-50 dark:hover:bg-brand-dark-700 shadow-sm",
     danger: "bg-error/10 text-error border border-error/20 hover:bg-error/20",
-    outline: "bg-transparent border-2 border-brand-dark-200 dark:border-brand-dark-700 text-gray-600 dark:text-gray-400 hover:border-brand-yellow-500 hover:text-brand-yellow-500",
-    ghost: "bg-transparent text-gray-500 hover:text-brand-yellow-500 hover:bg-brand-yellow-500/10"
+    outline: "bg-transparent border border-gray-300 dark:border-brand-dark-600 text-gray-700 dark:text-gray-300 hover:border-brand-yellow-500 hover:text-brand-yellow-600 dark:hover:text-brand-yellow-500",
+    ghost: "bg-transparent text-gray-600 dark:text-gray-400 hover:text-brand-dark-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-brand-dark-800"
   };
 
   return (

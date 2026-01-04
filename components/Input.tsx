@@ -31,15 +31,15 @@ export const Input: React.FC<InputProps> = ({
         <input
           className={`
             w-full bg-brand-dark-50 dark:bg-brand-dark-900 
-            border-2 border-transparent focus:border-brand-yellow-500/50 
-            focus:shadow-focus
-            text-gray-900 dark:text-white font-medium 
-            rounded-2xl outline-none transition-all duration-200
+            border border-gray-200 dark:border-brand-dark-700 
+            focus:border-brand-yellow-500 focus:ring-1 focus:ring-brand-yellow-500/20
+            text-gray-900 dark:text-white text-[15px]
+            rounded-xl outline-none transition-all duration-200
             disabled:opacity-50 disabled:cursor-not-allowed
             placeholder-gray-400 dark:placeholder-gray-600
-            ${leftIcon ? 'pl-11' : 'pl-4'} 
-            ${error ? 'border-error/50 bg-error/5 focus:border-error' : 'hover:bg-brand-dark-100 dark:hover:bg-brand-dark-800'}
-            h-13 pr-4
+            ${leftIcon ? 'pl-10' : 'pl-3.5'} 
+            ${error ? 'border-error bg-error/5 focus:border-error focus:ring-error/20' : 'hover:border-gray-300 dark:hover:border-brand-dark-600'}
+            h-11 pr-3.5
           `}
           {...props}
         />
