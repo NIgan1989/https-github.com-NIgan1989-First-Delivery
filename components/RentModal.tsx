@@ -1,6 +1,6 @@
-
 import React, { useState } from 'react';
 import { Button } from './Button';
+import { Input } from './Input';
 import { Equipment, EquipmentType, RentRequest } from '../types';
 
 interface RentModalProps {
@@ -35,38 +35,34 @@ export const RentModal: React.FC<RentModalProps> = ({ equipment, onClose, onSubm
     onSubmit(startDate, endDate, totalPrice, details);
   };
 
-  // Determine if we are in read-only mode (not available or viewing existing without edit intent, though initialData usually implies edit)
   const isAvailable = equipment.isAvailable;
-  // If we are editing an existing request, we allow saving regardless of 'isAvailable' flag on the equipment itself (assuming checking own rental)
   const isEditable = isAvailable || !!initialData;
-
-  // Check if dark mode is active to apply inline styles if class fails
   const isDark = document.documentElement.classList.contains('dark');
 
   return (
     <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center px-0 sm:px-4">
-      <div className="absolute inset-0 bg-black/70 backdrop-blur-md" onClick={onClose}></div>
+      <div className="absolute inset-0 bg-brand-dark-900/80 backdrop-blur-md animate-fade-in" onClick={onClose}></div>
       
-      <div className="bg-white dark:bg-brand-dark w-full max-w-lg rounded-t-[2.5rem] sm:rounded-[2.5rem] p-8 pb-12 sm:pb-8 animate-modal-up sm:animate-none sm:scale-100 shadow-2xl relative border border-gray-200 dark:border-gray-800 transition-colors max-h-[90vh] overflow-y-auto no-scrollbar">
-        <div className="absolute top-3 left-1/2 -translate-x-1/2 w-12 h-1 bg-gray-300 dark:bg-gray-800 rounded-full sm:hidden"></div>
+      <div className="bg-white dark:bg-brand-dark-900 w-full max-w-lg rounded-t-[2.5rem] sm:rounded-[2.5rem] p-8 pb-12 sm:pb-8 animate-slide-up sm:scale-100 shadow-2xl relative border border-gray-200 dark:border-brand-dark-700 transition-colors max-h-[90vh] overflow-y-auto no-scrollbar">
+        <div className="absolute top-3 left-1/2 -translate-x-1/2 w-12 h-1 bg-gray-300 dark:bg-brand-dark-700 rounded-full sm:hidden"></div>
         
-        <header className="flex items-center gap-5 mb-6">
-          <div className="relative">
-            <img src={equipment.imageUrl} className={`w-24 h-24 rounded-3xl object-cover bg-gray-200 dark:bg-gray-800 shadow-xl ${!isAvailable && !initialData ? 'grayscale' : ''}`} alt=""/>
+        <header className="flex items-center gap-5 mb-8">
+          <div className="relative group">
+            <img src={equipment.imageUrl} className={`w-28 h-28 rounded-3xl object-cover bg-gray-200 dark:bg-brand-dark-800 shadow-xl ${!isAvailable && !initialData ? 'grayscale' : ''}`} alt=""/>
             {!isAvailable && !initialData && (
-                <div className="absolute -bottom-2 -right-2 bg-red-500 text-white text-[10px] font-black uppercase px-2 py-1 rounded-lg shadow-md">
+                <div className="absolute -bottom-2 -right-2 bg-error text-white text-[10px] font-black uppercase px-2 py-1 rounded-lg shadow-md">
                     Занят
                 </div>
             )}
           </div>
           <div className="flex-1">
-            <h3 className="text-xl sm:text-2xl font-black text-gray-900 dark:text-white leading-tight mb-1">{equipment.name}</h3>
+            <h3 className="text-2xl font-display font-black text-gray-900 dark:text-white leading-tight mb-2">{equipment.name}</h3>
             <div className="flex items-center gap-2">
-              <span className="text-brand-yellow font-black text-lg sm:text-xl">{equipment.pricePerHour.toLocaleString()} ₸</span>
+              <span className="text-brand-yellow-500 font-display font-black text-2xl">{equipment.pricePerHour.toLocaleString()} ₸</span>
               <span className="text-[10px] text-gray-500 font-bold uppercase">/ час</span>
             </div>
             {!isEditable && (
-                 <p className="text-red-500 text-xs font-bold mt-1">В данный момент техника в аренде</p>
+                 <p className="text-error text-xs font-bold mt-2 bg-error/10 inline-block px-3 py-1 rounded-lg">В данный момент техника в аренде</p>
             )}
           </div>
         </header>
@@ -74,45 +70,39 @@ export const RentModal: React.FC<RentModalProps> = ({ equipment, onClose, onSubm
         {isEditable ? (
             <>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
-                    <div className="bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-4 transition-colors">
-                        <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2">Начало аренды</label>
-                        <input 
-                            type="datetime-local" 
-                            value={startStr}
-                            onChange={(e) => setStartStr(e.target.value)}
-                            className="w-full bg-transparent text-gray-900 dark:text-white font-bold outline-none cursor-pointer dark:[color-scheme:dark]"
-                            style={{ colorScheme: isDark ? 'dark' : 'light' }}
-                        />
-                    </div>
-                    <div className="bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-4 transition-colors">
-                        <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2">Окончание аренды</label>
-                        <input 
-                            type="datetime-local" 
-                            value={endStr}
-                            onChange={(e) => setEndStr(e.target.value)}
-                            className="w-full bg-transparent text-gray-900 dark:text-white font-bold outline-none cursor-pointer dark:[color-scheme:dark]"
-                            style={{ colorScheme: isDark ? 'dark' : 'light' }}
-                        />
-                    </div>
+                    <Input
+                        label="Начало аренды"
+                        type="datetime-local"
+                        value={startStr}
+                        onChange={(e) => setStartStr(e.target.value)}
+                        style={{ colorScheme: isDark ? 'dark' : 'light' }}
+                    />
+                    <Input
+                        label="Окончание аренды"
+                        type="datetime-local"
+                        value={endStr}
+                        onChange={(e) => setEndStr(e.target.value)}
+                        style={{ colorScheme: isDark ? 'dark' : 'light' }}
+                    />
                 </div>
 
-                <div className="bg-gray-100 dark:bg-gray-900/50 p-6 rounded-3xl border border-gray-200 dark:border-gray-800 mb-8">
+                <div className="bg-brand-dark-50 dark:bg-brand-dark-800/50 p-6 rounded-3xl border border-gray-200 dark:border-brand-dark-700 mb-8">
                     <div className="flex justify-between items-center mb-1">
                     <span className="text-xs text-gray-500 font-bold uppercase">Общая длительность</span>
-                    <span className={`font-black ${diffMs <= 0 ? 'text-red-500' : 'text-gray-900 dark:text-white'}`}>{hoursCount} ч.</span>
+                    <span className={`font-black font-display ${diffMs <= 0 ? 'text-error' : 'text-gray-900 dark:text-white'}`}>{hoursCount} ч.</span>
                     </div>
-                    <div className="h-px bg-gray-300 dark:bg-gray-800 my-4"></div>
+                    <div className="h-px bg-gray-200 dark:bg-brand-dark-700 my-4"></div>
                     <div className="flex justify-between items-end">
                     <span className="text-xs text-gray-400 font-bold uppercase mb-1">К оплате (итого)</span>
-                    <span className="text-3xl sm:text-4xl font-black text-brand-yellow leading-none">{totalPrice.toLocaleString()} ₸</span>
+                    <span className="text-4xl font-display font-black text-brand-yellow-500 leading-none">{totalPrice.toLocaleString()} ₸</span>
                     </div>
                 </div>
             </>
         ) : (
             <div className="space-y-4 mb-8">
-                <div className="bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-3xl p-6">
+                <div className="bg-brand-dark-50 dark:bg-brand-dark-800 border border-gray-200 dark:border-brand-dark-700 rounded-3xl p-6">
                     <h4 className="text-xs font-black text-gray-400 uppercase tracking-widest mb-3">Описание и характеристики</h4>
-                    <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
+                    <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed font-medium">
                         {equipment.description}
                     </p>
                 </div>

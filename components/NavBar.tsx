@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -18,7 +17,7 @@ export const NavBar: React.FC<NavBarProps> = ({ currentView, onNavigate, isAdmin
     // Button classes
     const buttonBaseClasses = "relative flex flex-col items-center justify-center flex-1 h-full transition-all group";
     const buttonStateClasses = active 
-      ? 'text-brand-yellow' 
+      ? 'text-brand-yellow-500' 
       : 'text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400';
 
     // Icon classes
@@ -38,7 +37,7 @@ export const NavBar: React.FC<NavBarProps> = ({ currentView, onNavigate, isAdmin
         onClick={() => onNavigate(id)}
         className={`${buttonBaseClasses} ${buttonStateClasses}`}
       >
-        <div className={`p-1.5 rounded-xl transition-all duration-300 ${active ? 'bg-brand-yellow text-brand-dark shadow-glow' : ''}`}>
+        <div className={`p-1.5 rounded-xl transition-all duration-300 ${active ? 'bg-brand-yellow-500 text-brand-dark-900 shadow-glow' : ''}`}>
           {React.cloneElement(icon as React.ReactElement<any>, { 
             className: `${iconBaseClasses} ${active ? 'scale-100' : 'group-hover:scale-110'}` 
           })}
@@ -72,7 +71,7 @@ export const NavBar: React.FC<NavBarProps> = ({ currentView, onNavigate, isAdmin
       ];
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 glass border-t border-gray-200/50 dark:border-gray-800/50 h-[calc(4.5rem+env(safe-area-inset-bottom))] pb-safe z-50 lg:hidden transition-all duration-300">
+    <div className="fixed bottom-0 left-0 right-0 glass border-t border-gray-200/50 dark:border-brand-dark-800/50 h-[calc(4.5rem+env(safe-area-inset-bottom))] pb-safe z-50 lg:hidden transition-all duration-300">
       <div className="flex justify-around items-center h-18 max-w-lg mx-auto px-2">
         {items.map((item) => (
           <NavItem key={item.id} id={item.id} label={item.label} icon={item.icon} />
