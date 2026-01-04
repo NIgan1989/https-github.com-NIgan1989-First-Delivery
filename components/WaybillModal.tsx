@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import ReactDOM from 'react-dom';
 import { Equipment, RentRequest, User, WaybillData } from '../types';
 import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
@@ -96,7 +97,7 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
   
   const licensePlate = equipment ? getLicensePlate(equipment.description) : '_______';
 
-  return (
+  return ReactDOM.createPortal(
     <div className="fixed inset-0 z-[10000] bg-gray-100 dark:bg-gray-900 overflow-y-auto print:bg-white print:p-0">
       
       {/* HEADER */}
@@ -473,6 +474,7 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
 
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

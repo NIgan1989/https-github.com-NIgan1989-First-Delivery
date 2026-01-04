@@ -51,7 +51,19 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     if (!selectedWaybillRequest) return;
     try {
         await updateWaybillDataInDb(selectedWaybillRequest.id, data);
-        // Optimistically update local state if needed, but app will likely refetch requests via realtime
+        
+        // Update local state to reflect changes immediately
+        const updatedRequest = { ...selectedWaybillRequest, waybillData: data };
+        setSelectedWaybillRequest(updatedRequest);
+        
+        // Also update the main requests list to keep it in sync
+        // (Though realtime subscription in App.tsx should handle this eventually)
+        const updatedRequests = requests.map(r => 
+            r.id === selectedWaybillRequest.id ? { ...r, waybillData: data } : r
+        );
+        // Note: We can't update props, but the App parent will handle the realtime update.
+        // We update selectedWaybillRequest so the modal shows new data if kept open (though we usually close it or show success)
+        
     } catch (e) {
         console.error(e);
         alert('Ошибка при сохранении данных путевого листа');
