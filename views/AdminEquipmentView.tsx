@@ -218,9 +218,9 @@ export const AdminEquipmentView: React.FC<AdminEquipmentViewProps> = ({ equipmen
             value={newEqName}
             onChange={(e) => setNewEqName(e.target.value)}
           />
-          <div className="flex gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <select 
-              className="flex-1 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl p-3 outline-none text-sm appearance-none text-gray-900 dark:text-white shadow-sm"
+              className="w-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl p-3 outline-none text-sm appearance-none text-gray-900 dark:text-white shadow-sm"
               value={newEqType}
               onChange={(e) => setNewEqType(e.target.value as EquipmentType)}
             >
@@ -231,7 +231,7 @@ export const AdminEquipmentView: React.FC<AdminEquipmentViewProps> = ({ equipmen
             <input 
               type="number" 
               placeholder={t('admin_equipment.price_placeholder')}
-              className="flex-1 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl p-3 outline-none focus:border-brand-yellow text-gray-900 dark:text-white transition-colors text-sm placeholder-gray-400 dark:placeholder-gray-500 shadow-sm"
+              className="w-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl p-3 outline-none focus:border-brand-yellow text-gray-900 dark:text-white transition-colors text-sm placeholder-gray-400 dark:placeholder-gray-500 shadow-sm"
               value={newEqPrice}
               onChange={(e) => setNewEqPrice(e.target.value)}
             />

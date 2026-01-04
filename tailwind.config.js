@@ -12,7 +12,31 @@ export default {
     extend: {
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
-        display: ['Sora', 'system-ui', 'sans-serif'], // New display font
+        display: ['Sora', 'system-ui', 'sans-serif'],
+      },
+      fontSize: {
+        // Standard Scale
+        'xs':   ['0.75rem', { lineHeight: '1rem' }],   // 12px
+        'sm':   ['0.875rem', { lineHeight: '1.25rem' }], // 14px
+        'base': ['1rem', { lineHeight: '1.5rem' }],     // 16px - Body
+        'lg':   ['1.125rem', { lineHeight: '1.75rem' }], // 18px
+        'xl':   ['1.25rem', { lineHeight: '1.75rem' }],  // 20px
+        '2xl':  ['1.5rem', { lineHeight: '2rem' }],      // 24px
+        
+        // Fluid Headings with clamp()
+        '3xl':  ['clamp(1.75rem, 1.5rem + 1vw, 2.25rem)', { lineHeight: '1.2', letterSpacing: '-0.02em' }], // h3
+        '4xl':  ['clamp(2.25rem, 1.8rem + 1.5vw, 3rem)', { lineHeight: '1.1', letterSpacing: '-0.02em' }],  // h2
+        '5xl':  ['clamp(2.5rem, 2rem + 2vw, 4rem)', { lineHeight: '1.1', letterSpacing: '-0.02em' }],     // h1
+        '6xl':  ['clamp(3rem, 2.5rem + 3vw, 5rem)', { lineHeight: '1', letterSpacing: '-0.02em' }],       // Display
+      },
+      container: {
+        center: true,
+        padding: {
+          DEFAULT: '1rem',
+          sm: '2rem',
+          lg: '4rem',
+          xl: '5rem',
+        },
       },
       spacing: {
         'safe': 'env(safe-area-inset-bottom)',

@@ -7,6 +7,22 @@
 @layer base {
   body {
     @apply font-sans antialiased bg-brand-light text-brand-dark dark:bg-brand-dark dark:text-gray-100;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display font-bold text-brand-dark dark:text-white;
+  }
+  
+  h1 { @apply text-5xl mb-6; }
+  h2 { @apply text-4xl mb-4; }
+  h3 { @apply text-3xl mb-3; }
+  
+  p {
+    @apply text-base text-gray-600 dark:text-gray-300 leading-relaxed mb-4;
+    max-width: 70ch;
   }
 }
 
