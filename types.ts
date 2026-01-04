@@ -67,6 +67,8 @@ export interface RentRequest {
   userId: string;
   userName: string;
   userPhone?: string;
+  userCompany?: string; // New field
+  userJobTitle?: string; // New field
   startDate: string;
   endDate: string;
   status: RequestStatus;

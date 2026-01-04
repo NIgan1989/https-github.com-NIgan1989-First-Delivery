@@ -133,16 +133,23 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
                 
                 {/* User info for Admin */}
                 {isAdmin && (
-                    <div className="flex flex-col gap-1 mb-4 text-xs text-gray-500 bg-gray-50 dark:bg-gray-800 p-2 rounded-lg">
+                    <div className="flex flex-col gap-2 mb-4 text-xs text-gray-500 bg-gray-50 dark:bg-gray-800 p-3 rounded-2xl border border-gray-100 dark:border-gray-700">
                         <div className="flex items-center gap-2">
-                            <div className="w-5 h-5 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center font-bold text-[10px]">
-                                {req.userName[0]}
+                            <div className="w-8 h-8 rounded-full bg-brand-yellow text-brand-dark flex items-center justify-center font-black text-xs shadow-sm">
+                                {req.userName ? req.userName[0] : 'U'}
                             </div>
-                            <span className="font-bold">{req.userName}</span>
+                            <div>
+                                <div className="font-bold text-gray-900 dark:text-white">{req.userName || 'Неизвестный'}</div>
+                                {(req.userCompany || req.userJobTitle) && (
+                                    <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wide">
+                                        {[req.userJobTitle, req.userCompany].filter(Boolean).join(' • ')}
+                                    </div>
+                                )}
+                            </div>
                         </div>
                         {req.userPhone && (
-                            <div className="pl-7 text-gray-400">
-                                {req.userPhone}
+                            <div className="pl-10 text-gray-500 dark:text-gray-400 font-medium flex items-center gap-1">
+                                <span>📞</span> {req.userPhone}
                             </div>
                         )}
                     </div>

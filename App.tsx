@@ -382,6 +382,10 @@ const AppContent: React.FC = () => {
         await createRequestInDb({
           equipmentId: selectedEquipment.id,
           userId: user.id,
+          userName: user.name, // Ensure userName is saved
+          userPhone: user.phone, // Ensure userPhone is saved
+          userCompany: user.companyName, // Save company
+          userJobTitle: user.jobTitle, // Save job title
           startDate: startDate.toISOString(),
           endDate: endDate.toISOString(),
           totalPrice,
