@@ -14,7 +14,17 @@ export default defineConfig(({ mode }) => {
       'process.env': env
     },
     build: {
-      target: 'esnext'
+      target: 'esnext',
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            'vendor-react': ['react', 'react-dom'],
+            'vendor-supabase': ['@supabase/supabase-js'],
+            'vendor-ui': ['lucide-react', 'date-fns']
+          }
+        }
+      },
+      chunkSizeWarningLimit: 1000
     }
   };
 });
