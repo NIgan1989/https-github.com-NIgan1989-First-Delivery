@@ -2,7 +2,6 @@
 import React, { useState } from 'react';
 import { Equipment, EquipmentType, UserRole } from '../types';
 import { generateEquipmentAdvice } from '../services/geminiService';
-import { Tooltip } from './Tooltip';
 import { useLanguage } from '../context/LanguageContext';
 
 interface EquipmentCardProps {
@@ -24,6 +23,7 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
 }) => {
   const { t, language } = useLanguage();
   const [loadingAi, setLoadingAi] = useState(false);
+  const [tempAiSummary, setTempAiSummary] = useState<string | null>(null);
 
   const [showFullAi, setShowFullAi] = useState(false);
 
@@ -31,14 +31,16 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
   const displayName = language === 'kz' ? (equipment.name_kz || equipment.name) : language === 'en' ? (equipment.name_en || equipment.name) : equipment.name;
   const displayDescription = language === 'kz' ? (equipment.description_kz || equipment.description) : language === 'en' ? (equipment.description_en || equipment.description) : equipment.description;
 
+  const currentAiSummary = equipment.aiSummary || tempAiSummary;
+
   const handleAskAI = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (loadingAi) return;
     setLoadingAi(true);
     generateEquipmentAdvice(equipment).then(advice => {
       if (onUpdateAI) onUpdateAI(equipment.id, advice);
+      setTempAiSummary(advice);
       setLoadingAi(false);
-      // Optional: Show full summary immediately if needed, but the UI updates via prop
     });
   };
 
@@ -75,47 +77,45 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
   if (viewMode === 'LIST') {
     return (
       <div 
-        className="group bg-white dark:bg-gray-900/40 rounded-3xl border border-gray-200 dark:border-gray-800 hover:border-brand-yellow/30 dark:hover:border-gray-700 transition-all flex items-center p-3 relative cursor-pointer active:scale-[0.98] shadow-sm dark:shadow-none"
+        className="group bg-white dark:bg-gray-800/60 backdrop-blur-md rounded-[2rem] border border-gray-100 dark:border-gray-700 hover:border-brand-yellow/50 transition-all flex items-center p-4 relative cursor-pointer active:scale-[0.99] shadow-sm hover:shadow-soft"
         onClick={handleCardClick}
       >
-        <div className="relative w-24 h-24 rounded-2xl overflow-hidden bg-gray-100 dark:bg-gray-800 flex-shrink-0">
+        <div className="relative w-28 h-28 rounded-2xl overflow-hidden bg-gray-100 dark:bg-gray-800 flex-shrink-0">
           <img 
             src={equipment.imageUrl} 
             alt="" 
-            className={`w-full h-full object-cover ${!equipment.isAvailable ? 'grayscale opacity-40' : ''}`}
+            className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-110 ${!equipment.isAvailable ? 'grayscale opacity-70' : ''}`}
           />
           {!equipment.isAvailable && (
-            <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-              <span className="text-[9px] font-black text-white bg-red-600 px-2 py-0.5 rounded-full uppercase">{t('catalog.busy')}</span>
+            <div className="absolute inset-0 bg-black/10 flex items-center justify-center">
+              <span className="text-[10px] font-black text-white bg-red-500/90 backdrop-blur-sm px-2 py-1 rounded-lg uppercase tracking-wider shadow-sm">{t('catalog.busy')}</span>
             </div>
           )}
         </div>
 
-        <div className="ml-4 flex-1 min-w-0 pr-12">
-          <div className={`inline-block px-2 py-0.5 rounded-lg text-[10px] font-bold uppercase tracking-wider border mb-1.5 ${getTypeColor(equipment.type)}`}>
+        <div className="ml-5 flex-1 min-w-0 pr-24">
+          <div className={`inline-flex items-center px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest border mb-2 ${getTypeColor(equipment.type)}`}>
             {getTypeLabel(equipment.type)}
           </div>
-          <h3 className="text-base font-bold text-gray-900 dark:text-white truncate mb-0.5">{displayName}</h3>
-          <p className="text-xs text-gray-500 line-clamp-1 mb-2">{displayDescription}</p>
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white truncate mb-1 group-hover:text-brand-yellow transition-colors">{displayName}</h3>
+          <p className="text-sm text-gray-500 dark:text-gray-400 line-clamp-1 mb-3 font-medium">{displayDescription}</p>
           
-          {equipment.aiSummary ? (
-            <div onClick={toggleFullAi} className="flex items-center gap-1.5 text-[10px] text-indigo-500 dark:text-indigo-400 italic cursor-pointer hover:underline">
-              <span>✨</span>
-              <span className="truncate">"{equipment.aiSummary}"</span>
+          {currentAiSummary ? (
+            <div onClick={toggleFullAi} className="flex items-center gap-2 text-[11px] text-indigo-500 dark:text-indigo-400 font-medium cursor-pointer hover:underline decoration-indigo-300">
+              <span className="text-base">✨</span>
+              <span className="truncate">"{currentAiSummary}"</span>
             </div>
           ) : (
-            <Tooltip content="Получить AI оценку">
-                <button onClick={handleAskAI} className="text-[10px] text-gray-500 hover:text-brand-yellow flex items-center gap-1">
-                <span className={loadingAi ? 'animate-spin' : ''}>✨</span>
-                {loadingAi ? t('common.loading') : 'AI'}
-                </button>
-            </Tooltip>
+              <button onClick={handleAskAI} className="text-[11px] text-gray-400 hover:text-brand-yellow flex items-center gap-1.5 font-bold uppercase tracking-wider transition-colors">
+              <span className={loadingAi ? 'animate-spin' : ''}>✨</span>
+              {loadingAi ? t('common.loading') : 'AI Info'}
+              </button>
           )}
         </div>
 
-        <div className="absolute right-4 text-right">
-           <div className="text-brand-yellow font-black text-base">{equipment.pricePerHour.toLocaleString()} ₸</div>
-           <div className="text-[10px] text-gray-400 dark:text-gray-500 font-bold uppercase tracking-tighter">{t('catalog.per_hour')}</div>
+        <div className="absolute right-6 top-1/2 -translate-y-1/2 text-right">
+           <div className="text-brand-dark dark:text-white font-black text-xl tracking-tight">{equipment.pricePerHour.toLocaleString()} <span className="text-brand-yellow">₸</span></div>
+           <div className="text-[10px] text-gray-400 dark:text-gray-500 font-bold uppercase tracking-widest mt-1">{t('catalog.per_hour')}</div>
         </div>
       </div>
     );
@@ -123,69 +123,79 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
 
   return (
     <div 
-      className="group bg-white dark:bg-gray-900/40 rounded-[2rem] border border-gray-200 dark:border-gray-800 overflow-hidden flex flex-col transition-all active:scale-[0.98] cursor-pointer shadow-sm hover:shadow-md dark:shadow-none"
+      className="group bg-white dark:bg-gray-800/60 backdrop-blur-md rounded-[2.5rem] border border-gray-100 dark:border-gray-700/50 overflow-hidden flex flex-col transition-all active:scale-[0.98] cursor-pointer shadow-soft hover:shadow-xl hover:-translate-y-1 duration-300"
       onClick={handleCardClick}
     >
-      <div className="relative aspect-[4/3] bg-gray-100 dark:bg-gray-800">
+      <div className="relative aspect-[4/3] bg-gray-100 dark:bg-gray-800 overflow-hidden">
         <img 
           src={equipment.imageUrl} 
           alt="" 
-          className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 ${!equipment.isAvailable ? 'grayscale opacity-40' : ''}`}
+          className={`w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 ${!equipment.isAvailable ? 'grayscale opacity-60' : ''}`}
         />
-        <div className="absolute top-4 left-4">
-          <span className={`px-3 py-1 rounded-xl text-[10px] font-black uppercase tracking-wider border backdrop-blur-md ${getTypeColor(equipment.type)}`}>
+        
+        {/* Badges */}
+        <div className="absolute top-4 left-4 flex gap-2">
+          <span className={`px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider border backdrop-blur-md shadow-sm ${getTypeColor(equipment.type)}`}>
             {getTypeLabel(equipment.type)}
           </span>
         </div>
-        {!equipment.isAvailable && (
-          <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] flex items-center justify-center">
-             <div className="bg-red-600 text-white px-4 py-1.5 rounded-full font-black text-[10px] shadow-xl uppercase tracking-widest">{t('catalog.busy')}</div>
-          </div>
-        )}
+
+        {/* Status Badge */}
+        <div className="absolute top-4 right-4">
+             {equipment.isAvailable ? (
+                <div className="bg-green-500/90 backdrop-blur-md text-white px-3 py-1.5 rounded-xl font-black text-[10px] shadow-sm uppercase tracking-widest flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+                    {t('catalog.available')}
+                </div>
+             ) : (
+                <div className="bg-red-500/90 backdrop-blur-md text-white px-3 py-1.5 rounded-xl font-black text-[10px] shadow-sm uppercase tracking-widest flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-white"></span>
+                    {t('catalog.busy')}
+                </div>
+             )}
+        </div>
+        
+        {/* Gradient Overlay */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity"></div>
+        
+        {/* Price on Image (Mobile/Compact) - Optional, keeping standard layout below for now but adding price here looks cool too. Let's keep it below for clarity. */}
       </div>
       
-      <div className="p-5 flex-1 flex flex-col">
-        {showFullAi && equipment.aiSummary && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in" onClick={toggleFullAi}>
-                <div className="bg-white dark:bg-gray-800 p-6 rounded-3xl max-w-md w-full shadow-2xl relative" onClick={e => e.stopPropagation()}>
-                    <button onClick={toggleFullAi} className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
-                        <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>
-                    </button>
-                    <div className="flex items-center gap-3 mb-4 text-indigo-600 dark:text-indigo-400">
-                        <span className="text-2xl">✨</span>
-                        <h3 className="text-lg font-black uppercase tracking-wide">AI Анализ</h3>
-                    </div>
-                    <p className="text-gray-600 dark:text-gray-300 leading-relaxed text-sm whitespace-pre-wrap">
-                        {equipment.aiSummary}
-                    </p>
-                </div>
-            </div>
-        )}
-        <div className="flex justify-between items-start mb-2 gap-2">
-          <h3 className="text-lg font-bold text-gray-900 dark:text-white leading-tight">{displayName}</h3>
-          <div className="text-right flex-shrink-0">
-            <span className="text-brand-yellow font-black text-lg block">{equipment.pricePerHour.toLocaleString()} ₸</span>
-            <span className="text-[9px] text-gray-400 dark:text-gray-500 font-bold uppercase block -mt-1">{t('catalog.per_hour')}</span>
+      <div className="p-6 flex-1 flex flex-col relative">
+        <div className="flex justify-between items-start mb-3 gap-3">
+          <div className="flex-1 min-w-0">
+             <h3 className="text-xl font-black text-gray-900 dark:text-white leading-tight group-hover:text-brand-yellow transition-colors line-clamp-2">{displayName}</h3>
+          </div>
+          <div className="text-right flex-shrink-0 bg-brand-light dark:bg-gray-700/50 px-3 py-2 rounded-xl border border-gray-100 dark:border-gray-600">
+            <span className="text-brand-dark dark:text-white font-black text-lg block leading-none">{equipment.pricePerHour.toLocaleString()} <span className="text-brand-yellow">₸</span></span>
           </div>
         </div>
-        <p className="text-sm text-gray-500 mb-4 line-clamp-2 leading-snug">{displayDescription}</p>
+        
+        <div className="flex items-center gap-2 mb-4 text-xs font-bold text-gray-400 uppercase tracking-wider">
+            <svg className="w-4 h-4 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            {equipment.city || 'Алматы'}
+        </div>
+
+        <p className="text-sm text-gray-500 dark:text-gray-400 mb-6 line-clamp-2 leading-relaxed font-medium">{displayDescription}</p>
         
         <div className="mt-auto">
-           {equipment.aiSummary ? (
-             <div onClick={toggleFullAi} className="bg-indigo-50 dark:bg-indigo-500/5 p-3 rounded-2xl border border-indigo-100 dark:border-indigo-500/10 cursor-pointer hover:bg-indigo-100 dark:hover:bg-indigo-500/10 transition-colors">
-               <p className="text-xs text-indigo-600 dark:text-indigo-400 leading-relaxed italic line-clamp-3">✨ "{equipment.aiSummary}"</p>
+           {currentAiSummary ? (
+             <div onClick={toggleFullAi} className="bg-indigo-50 dark:bg-indigo-500/10 p-4 rounded-2xl border border-indigo-100 dark:border-indigo-500/20 cursor-pointer group/ai hover:bg-indigo-100 dark:hover:bg-indigo-500/20 transition-all">
+               <div className="flex items-center gap-2 mb-1.5">
+                   <span className="text-lg group-hover/ai:scale-110 transition-transform">✨</span>
+                   <span className="text-[10px] font-black uppercase tracking-widest text-indigo-400">AI Совет</span>
+               </div>
+               <p className="text-xs text-indigo-700 dark:text-indigo-300 leading-relaxed italic line-clamp-2 group-hover/ai:line-clamp-none transition-all">"{currentAiSummary}"</p>
              </div>
            ) : (
-             <Tooltip content="Сгенерировать краткое резюме с помощью ИИ" position="top">
                 <button 
                 onClick={handleAskAI}
                 disabled={loadingAi}
-                className="w-full h-10 rounded-xl border border-dashed border-gray-300 dark:border-gray-700 text-gray-500 hover:border-brand-yellow/30 hover:text-brand-yellow transition-all text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-2"
+                className="w-full h-12 rounded-2xl border-2 border-dashed border-gray-200 dark:border-gray-700 text-gray-400 hover:border-brand-yellow hover:text-brand-dark hover:bg-brand-yellow/10 transition-all text-xs font-black uppercase tracking-widest flex items-center justify-center gap-2"
                 >
                 <span>✨</span>
                 {loadingAi ? t('common.loading') : 'AI Summary'}
                 </button>
-             </Tooltip>
            )}
         </div>
       </div>

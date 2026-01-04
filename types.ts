@@ -66,6 +66,7 @@ export interface RentRequest {
   equipmentId: string;
   userId: string;
   userName: string;
+  userPhone?: string;
   startDate: string;
   endDate: string;
   status: RequestStatus;

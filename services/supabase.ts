@@ -87,7 +87,8 @@ export const mapEquipment = (dbItem: any): Equipment => {
     isAvailable: dbItem.is_available,
     aiSummary: dbItem.ai_summary,
     lastMaintenanceDate: dbItem.last_maintenance_date,
-    maintenanceHistory: dbItem.maintenance_history || []
+    maintenanceHistory: dbItem.maintenance_history || [],
+    city: dbItem.city
   };
 };
 
@@ -117,7 +118,8 @@ export const createEquipment = async (item: Omit<Equipment, 'id'>) => {
     image_url: item.imageUrl,
     is_available: item.isAvailable,
     last_maintenance_date: item.lastMaintenanceDate,
-    maintenance_history: item.maintenanceHistory || []
+    maintenance_history: item.maintenanceHistory || [],
+    city: item.city
   }).select().single();
   if (error) throw error;
   return mapEquipment(data);
@@ -133,7 +135,8 @@ export const updateEquipmentInDb = async (item: Equipment) => {
     is_available: item.isAvailable,
     ai_summary: item.aiSummary,
     last_maintenance_date: item.lastMaintenanceDate,
-    maintenance_history: item.maintenanceHistory
+    maintenance_history: item.maintenanceHistory,
+    city: item.city
   }).eq('id', item.id);
 };
 
@@ -177,6 +180,7 @@ export const fetchRequests = async (): Promise<RentRequest[]> => {
         equipmentName: equip?.name || 'Техника',
         equipmentType: equip?.type as EquipmentType || EquipmentType.HEAVY,
         userName: prof?.companyName || prof?.name || 'Заказчик',
+        userPhone: prof?.phone,
         waybillData: r.waybill_data // Map JSONB field to TS interface
       };
     });

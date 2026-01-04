@@ -38,17 +38,14 @@ export const NavBar: React.FC<NavBarProps> = ({ currentView, onNavigate, isAdmin
         onClick={() => onNavigate(id)}
         className={`${buttonBaseClasses} ${buttonStateClasses}`}
       >
-        <div className="p-1 mb-1">
+        <div className={`p-1.5 rounded-xl transition-all duration-300 ${active ? 'bg-brand-yellow text-brand-dark shadow-glow' : ''}`}>
           {React.cloneElement(icon as React.ReactElement<any>, { 
-            className: `${iconBaseClasses} ${iconStateClasses}` 
+            className: `${iconBaseClasses} ${active ? 'scale-100' : 'group-hover:scale-110'}` 
           })}
         </div>
-        <span className={`${labelBaseClasses} ${labelStateClasses}`}>
+        <span className={`${labelBaseClasses} ${labelStateClasses} mt-1`}>
           {label}
         </span>
-        {active && (
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-1 bg-brand-yellow rounded-full shadow-[0_0_10px_rgba(255,193,7,0.5)]"></div>
-        )}
       </button>
     );
   };
@@ -75,8 +72,8 @@ export const NavBar: React.FC<NavBarProps> = ({ currentView, onNavigate, isAdmin
       ];
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-white/90 dark:bg-gray-900/90 backdrop-blur-xl border-t border-gray-200 dark:border-gray-800 h-18 z-50 pb-safe shadow-[0_-8px_30px_rgba(0,0,0,0.1)] dark:shadow-[0_-8px_30px_rgb(0,0,0,0.5)] lg:hidden transition-colors duration-300">
-      <div className="flex justify-around items-center h-full max-w-lg mx-auto px-4">
+    <div className="fixed bottom-0 left-0 right-0 glass border-t border-gray-200/50 dark:border-gray-800/50 h-[calc(4.5rem+env(safe-area-inset-bottom))] pb-safe z-50 lg:hidden transition-all duration-300">
+      <div className="flex justify-around items-center h-18 max-w-lg mx-auto px-2">
         {items.map((item) => (
           <NavItem key={item.id} id={item.id} label={item.label} icon={item.icon} />
         ))}

@@ -2,8 +2,8 @@
 import React, { useState } from 'react';
 import { RentRequest, RequestStatus } from '../types';
 import { RentalTimer } from '../components/RentalTimer';
-import { Tooltip } from '../components/Tooltip';
 import { Button } from '../components/Button';
+import { useLanguage } from '../context/LanguageContext';
 
 interface RequestsViewProps {
   requests: RentRequest[];
@@ -20,6 +20,7 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
   isAdmin,
   onStatusChange
 }) => {
+  const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState<'ALL' | RequestStatus>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -40,10 +41,10 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
   };
 
   const tabs = [
-    { id: 'ALL', label: 'Все' },
-    { id: RequestStatus.PENDING, label: 'Новые' },
-    { id: RequestStatus.APPROVED, label: 'Одобрено' },
-    { id: RequestStatus.REJECTED, label: 'Отклонено' },
+    { id: 'ALL', label: t('common.all') },
+    { id: RequestStatus.PENDING, label: t('requests.status_pending') },
+    { id: RequestStatus.APPROVED, label: t('requests.status_approved') },
+    { id: RequestStatus.REJECTED, label: t('requests.status_rejected') },
   ];
 
   const getStatusStyles = (status: RequestStatus) => {
@@ -57,12 +58,20 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
     }
   };
 
+  const getStatusLabel = (status: RequestStatus) => {
+    switch (status) {
+      case RequestStatus.APPROVED: return t('requests.status_approved');
+      case RequestStatus.REJECTED: return t('requests.status_rejected');
+      default: return t('requests.status_pending');
+    }
+  }
+
   return (
     <div className="pb-28 pt-8">
       <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h2 className="text-3xl sm:text-4xl font-black text-gray-900 dark:text-white mb-1">{isAdmin ? 'Все заявки' : 'Мои аренды'}</h2>
-          <p className="text-gray-500 text-sm sm:text-base">{isAdmin ? 'Управление заявками пользователей' : 'Ваша история и текущие заказы'}</p>
+          <h2 className="text-3xl sm:text-4xl font-black text-gray-900 dark:text-white mb-1">{isAdmin ? t('requests.title_admin') : t('requests.title_user')}</h2>
+          <p className="text-gray-500 text-sm sm:text-base">{isAdmin ? t('requests.subtitle_admin') : t('requests.subtitle_user')}</p>
         </div>
         
         {/* Search Desktop */}
@@ -72,7 +81,7 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
           </div>
           <input 
             type="text"
-            placeholder="Поиск..."
+            placeholder={t('common.search')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full h-10 pl-10 pr-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-brand-yellow/50 transition-all shadow-sm"
@@ -115,18 +124,25 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
                 <div className="flex justify-between items-start mb-4">
                   <span className="text-[10px] font-black text-gray-400 dark:text-gray-600 uppercase tracking-widest">ID #{req.id.slice(-6).toUpperCase()}</span>
                   <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border ${getStatusStyles(req.status)}`}>
-                    {req.status === RequestStatus.APPROVED ? 'Одобрено' : req.status === RequestStatus.REJECTED ? 'Отклонено' : 'Ожидание'}
+                    {getStatusLabel(req.status)}
                   </span>
                 </div>
                 <h3 className="font-black text-xl text-gray-900 dark:text-white mb-4 group-hover:text-brand-yellow transition-colors leading-tight">{req.equipmentName}</h3>
                 
                 {/* User info for Admin */}
                 {isAdmin && (
-                    <div className="flex items-center gap-2 mb-4 text-xs text-gray-500 bg-gray-50 dark:bg-gray-800 p-2 rounded-lg">
-                        <div className="w-5 h-5 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center font-bold text-[10px]">
-                            {req.userName[0]}
+                    <div className="flex flex-col gap-1 mb-4 text-xs text-gray-500 bg-gray-50 dark:bg-gray-800 p-2 rounded-lg">
+                        <div className="flex items-center gap-2">
+                            <div className="w-5 h-5 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center font-bold text-[10px]">
+                                {req.userName[0]}
+                            </div>
+                            <span className="font-bold">{req.userName}</span>
                         </div>
-                        <span>{req.userName}</span>
+                        {req.userPhone && (
+                            <div className="pl-7 text-gray-400">
+                                {req.userPhone}
+                            </div>
+                        )}
                     </div>
                 )}
 
@@ -136,7 +152,7 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
                     <span className="text-gray-700 dark:text-gray-300 font-bold">{req.rentDetails}</span>
                   </div>
                   <div className="flex justify-between items-center text-sm">
-                    <span className="text-gray-500 font-medium">Сумма:</span>
+                    <span className="text-gray-500 font-medium">{t('requests.total')}:</span>
                     <span className="text-brand-yellow font-black">{req.totalPrice.toLocaleString()} ₸</span>
                   </div>
                 </div>
@@ -153,10 +169,10 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
               {isAdmin && req.status === RequestStatus.PENDING && onStatusChange && (
                   <div className="grid grid-cols-2 gap-3 mt-4 border-t border-gray-100 dark:border-gray-800 pt-4">
                     <Button variant="danger" onClick={() => onStatusChange(req.id, RequestStatus.REJECTED)} className="text-xs py-2 h-10">
-                        Отклонить
+                        {t('requests.reject')}
                     </Button>
                     <Button variant="primary" onClick={() => onStatusChange(req.id, RequestStatus.APPROVED)} className="text-xs py-2 h-10 shadow-none">
-                        Одобрить
+                        {t('requests.approve')}
                     </Button>
                   </div>
               )}
@@ -168,7 +184,6 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
                 </div>
                 
                 {req.status === RequestStatus.PENDING && onEditRequest && !isAdmin && (
-                  <Tooltip content="Редактировать заявку" position="left">
                     <button 
                         onClick={() => onEditRequest(req)}
                         className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-brand-yellow bg-brand-yellow/10 px-4 py-2 rounded-xl hover:bg-brand-yellow hover:text-brand-dark transition-all"
@@ -176,9 +191,8 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
                         <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
                         <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
                         </svg>
-                        Изменить
+                        {t('requests.edit')}
                     </button>
-                  </Tooltip>
                 )}
               </div>
             </div>
@@ -186,7 +200,7 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
         ) : (
           <div className="col-span-full flex flex-col items-center justify-center py-32 text-gray-700 bg-white dark:bg-gray-900/30 rounded-[3rem] border border-dashed border-gray-200 dark:border-gray-800">
             <div className="text-7xl mb-6 opacity-20">📭</div>
-            <h3 className="text-gray-500 font-black uppercase tracking-widest text-sm">История заказов пуста</h3>
+            <h3 className="text-gray-500 font-black uppercase tracking-widest text-sm">{t('requests.empty')}</h3>
           </div>
         )}
       </div>
