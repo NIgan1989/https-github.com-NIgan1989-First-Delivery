@@ -1,13 +1,14 @@
-
 import React, { useState, useMemo } from 'react';
 import { RentRequest, RequestStatus } from '../types';
 import { Tooltip } from '../components/Tooltip';
+import { useLanguage } from '../context/LanguageContext';
 
 interface CalendarViewProps {
   requests: RentRequest[];
 }
 
 export const CalendarView: React.FC<CalendarViewProps> = ({ requests }) => {
+  const { t } = useLanguage();
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState<Date | null>(new Date());
   const [viewMode, setViewMode] = useState<'GRID' | 'LIST'>('GRID');
@@ -22,12 +23,10 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ requests }) => {
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
 
-  const monthNames = [
-    'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
-    'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
-  ];
-
-  const weekDays = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+  // Translations for months and weekdays are now fetched via t() which returns arrays
+  // We need to cast them properly or handle them if t() returns a string (fallback)
+  const monthNames = (t('calendar.months') as unknown as string[]);
+  const weekDays = (t('calendar.weekdays') as unknown as string[]);
 
   const handlePrevMonth = () => setCurrentDate(new Date(year, month - 1, 1));
   const handleNextMonth = () => setCurrentDate(new Date(year, month + 1, 1));
@@ -74,12 +73,12 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ requests }) => {
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
         <div>
-          <h2 className="text-3xl sm:text-4xl font-black text-gray-900 dark:text-white mb-1">Календарь</h2>
-          <p className="text-gray-500 text-sm">Планирование и загрузка техники</p>
+          <h2 className="text-3xl sm:text-4xl font-black text-gray-900 dark:text-white mb-1">{t('calendar.title')}</h2>
+          <p className="text-gray-500 text-sm">{t('calendar.subtitle')}</p>
         </div>
 
         <div className="flex bg-gray-100 dark:bg-gray-800 p-1 rounded-xl border border-gray-200 dark:border-gray-700">
-          <Tooltip content="Вид: Сетка">
+          <Tooltip content={t('calendar.view_grid')}>
             <button
                 onClick={() => setViewMode('GRID')}
                 className={`px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all ${
@@ -88,10 +87,10 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ requests }) => {
                     : 'text-gray-500 dark:text-gray-400 hover:text-gray-900'
                 }`}
             >
-                Сетка
+                {t('calendar.view_grid')}
             </button>
           </Tooltip>
-          <Tooltip content="Вид: Список">
+          <Tooltip content={t('calendar.view_list')}>
             <button
                 onClick={() => setViewMode('LIST')}
                 className={`px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all ${
@@ -100,7 +99,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ requests }) => {
                     : 'text-gray-500 dark:text-gray-400 hover:text-gray-900'
                 }`}
             >
-                Список
+                {t('calendar.view_list')}
             </button>
           </Tooltip>
         </div>
@@ -112,15 +111,15 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ requests }) => {
         <div className="lg:col-span-2 bg-white dark:bg-gray-800 rounded-[2.5rem] p-6 shadow-sm border border-gray-200 dark:border-gray-700">
           {/* Month Navigation */}
           <div className="flex justify-between items-center mb-6 px-2">
-            <Tooltip content="Предыдущий месяц">
+            <Tooltip content={t('calendar.prev_month')}>
                 <button onClick={handlePrevMonth} className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full transition-colors">
                 <svg className="w-5 h-5 text-gray-600 dark:text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" /></svg>
                 </button>
             </Tooltip>
             <h3 className="text-xl font-black text-gray-900 dark:text-white capitalize">
-              {monthNames[month]} <span className="text-gray-400">{year}</span>
+              {Array.isArray(monthNames) ? monthNames[month] : monthNames} <span className="text-gray-400">{year}</span>
             </h3>
-            <Tooltip content="Следующий месяц">
+            <Tooltip content={t('calendar.next_month')}>
                 <button onClick={handleNextMonth} className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full transition-colors">
                 <svg className="w-5 h-5 text-gray-600 dark:text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" /></svg>
                 </button>
@@ -131,7 +130,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ requests }) => {
             <>
               {/* Weekday Headers */}
               <div className="grid grid-cols-7 mb-2">
-                {weekDays.map(d => (
+                {Array.isArray(weekDays) && weekDays.map(d => (
                   <div key={d} className="text-center text-[10px] font-bold text-gray-400 uppercase tracking-widest py-2">
                     {d}
                   </div>
@@ -207,7 +206,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ requests }) => {
                               }`}></span>
                             ))
                           ) : (
-                            <span className="text-xs text-gray-400">Нет событий</span>
+                            <span className="text-xs text-gray-400">{t('calendar.no_events')}</span>
                           )}
                         </div>
                      </div>
@@ -229,8 +228,8 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ requests }) => {
             <h3 className="text-lg font-black text-gray-900 dark:text-white mb-6 flex items-center gap-2">
               <span>📅</span>
               {selectedDate 
-                ? selectedDate.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', weekday: 'long' }) 
-                : 'Выберите дату'}
+                ? selectedDate.toLocaleDateString(useLanguage().language === 'en' ? 'en-US' : useLanguage().language === 'kz' ? 'kk-KZ' : 'ru-RU', { day: 'numeric', month: 'long', weekday: 'long' }) 
+                : t('calendar.select_date')}
             </h3>
 
             <div className="space-y-4">
@@ -243,7 +242,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ requests }) => {
                           ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' 
                           : 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400'
                       }`}>
-                        {req.status === RequestStatus.APPROVED ? 'Одобрено' : 'В ожидании'}
+                        {req.status === RequestStatus.APPROVED ? t('requests.status_approved') : t('requests.status_pending')}
                       </span>
                       <span className="text-[10px] text-gray-400 font-bold">
                          {new Date(req.startDate).getHours()}:00 - {new Date(req.endDate).getHours()}:00
@@ -256,7 +255,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ requests }) => {
               ) : (
                 <div className="text-center py-12 opacity-50">
                   <div className="text-4xl mb-2">💤</div>
-                  <p className="text-sm font-bold text-gray-500">Нет бронирований</p>
+                  <p className="text-sm font-bold text-gray-500">{t('calendar.no_bookings')}</p>
                 </div>
               )}
             </div>

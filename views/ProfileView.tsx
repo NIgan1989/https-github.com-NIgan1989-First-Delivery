@@ -104,7 +104,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   const averageOrder = approvedCount > 0 ? Math.round(totalMoney / approvedCount) : 0;
 
   const getFavoriteCategory = () => {
-      if (approvedRequests.length === 0) return 'Нет данных';
+      if (approvedRequests.length === 0) return t('analytics.no_data');
       const counts: Record<string, number> = { [EquipmentType.HEAVY]: 0, [EquipmentType.LIGHT]: 0, [EquipmentType.CARS]: 0 };
       approvedRequests.forEach(r => { if (counts[r.equipmentType] !== undefined) counts[r.equipmentType]++ });
       const max = Object.entries(counts).reduce((a, b) => a[1] > b[1] ? a : b);
@@ -113,7 +113,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           case EquipmentType.HEAVY: return t('catalog.category_heavy');
           case EquipmentType.LIGHT: return t('catalog.category_light');
           case EquipmentType.CARS: return t('catalog.category_cars');
-          default: return 'Разное';
+          default: return t('analytics.other');
       }
   };
 
@@ -146,18 +146,18 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 <Button variant="secondary" onClick={() => setViewMode('PROFILE')} className="text-xs py-2">
                       ← {t('common.back')}
                 </Button>
-                <h2 className="text-2xl font-black text-gray-900 dark:text-white">Моя статистика</h2>
+                <h2 className="text-2xl font-black text-gray-900 dark:text-white">{t('analytics.my_stats')}</h2>
              </div>
 
              <div className="rounded-[2rem] p-6 shadow-xl relative overflow-hidden mb-6 bg-gradient-to-br from-blue-500 via-blue-600 to-blue-700 shadow-blue-500/20">
                 <div className="relative z-10 text-white">
-                    <p className="font-bold text-xs uppercase tracking-wider opacity-80 mb-1">Всего потрачено</p>
+                    <p className="font-bold text-xs uppercase tracking-wider opacity-80 mb-1">{t('analytics.total_spent')}</p>
                     <h3 className="text-4xl font-black tracking-tight mb-4 text-white">
                         {totalMoney.toLocaleString()} <span className="text-2xl opacity-70">₸</span>
                     </h3>
                     <div className="flex items-center gap-2 text-sm font-bold bg-black/10 inline-flex px-3 py-1.5 rounded-lg">
-                        <span>↘ Расходы</span>
-                        <span className="opacity-60 font-normal">за всё время</span>
+                        <span>↘ {t('analytics.expenses')}</span>
+                        <span className="opacity-60 font-normal">{t('analytics.all_time')}</span>
                     </div>
                 </div>
                 <div className="absolute -right-6 -bottom-10 text-9xl opacity-10 rotate-12 text-white">💳</div>
@@ -177,7 +177,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                         <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                     </div>
                     <h4 className="text-lg font-black text-gray-900 dark:text-white truncate">{getFavoriteCategory()}</h4>
-                    <p className="text-[10px] text-gray-500 dark:text-gray-400 font-bold uppercase">Любимая категория</p>
+                    <p className="text-[10px] text-gray-500 dark:text-gray-400 font-bold uppercase">{t('analytics.favorite_category')}</p>
                 </div>
 
                 <div className="bg-white dark:bg-gray-800 p-4 rounded-3xl border border-gray-200 dark:border-gray-700 shadow-sm">
@@ -185,7 +185,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                         <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
                     </div>
                     <h4 className="text-lg font-black text-gray-900 dark:text-white">{averageOrder.toLocaleString()} ₸</h4>
-                    <p className="text-[10px] text-gray-500 dark:text-gray-400 font-bold uppercase">Средний чек</p>
+                    <p className="text-[10px] text-gray-500 dark:text-gray-400 font-bold uppercase">{t('analytics.average_check')}</p>
                 </div>
 
                 <div className="bg-white dark:bg-gray-800 p-4 rounded-3xl border border-gray-200 dark:border-gray-700 shadow-sm">
@@ -207,7 +207,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         <div className="flex justify-between items-end mb-8">
             <div>
             <h2 className="text-3xl font-black text-gray-900 dark:text-white">{t('profile.title')}</h2>
-            <p className="text-gray-500 text-sm">Управление аккаунтом</p>
+            <p className="text-gray-500 text-sm">{t('requests.subtitle_user')}</p>
             </div>
             <button onClick={onLogout} className="text-red-500 font-bold text-xs uppercase tracking-wider hover:bg-red-50 dark:hover:bg-red-900/20 px-3 py-2 rounded-xl transition-colors">
             {t('nav.logout')}
@@ -224,7 +224,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 </div>
                 {isEditing && (
                     <label className="absolute inset-0 bg-black/50 flex items-center justify-center cursor-pointer opacity-0 group-hover:opacity-100 transition-opacity rounded-3xl">
-                        <span className="text-white text-xs font-bold uppercase">{t('requests.edit')}</span>
+                        <span className="text-white text-xs font-bold uppercase">{t('admin_equipment.edit')}</span>
                         <input type="file" className="hidden" accept="image/*" onChange={handleAvatarChange} />
                     </label>
                 )}
@@ -339,12 +339,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     <svg className="w-24 h-24 transform rotate-12" fill="currentColor" viewBox="0 0 24 24"><path d="M3 3v18h18v-2H5V3H3zm4 14h2v-4H7v4zm4 0h2V7h-2v10zm4 0h2v-7h-2v7z"/></svg>
                 </div>
                 <div className="relative z-10 text-left">
-                    <h3 className="text-xl font-black mb-1">{isAdmin ? 'Панель администратора' : 'Моя статистика'}</h3>
+                    <h3 className="text-xl font-black mb-1">{isAdmin ? t('analytics.admin_panel') : t('analytics.my_stats')}</h3>
                     <p className="text-gray-400 text-sm font-medium">
-                        {isAdmin ? 'Управление заявками и пользователями' : 'История заказов и аналитика'}
+                        {isAdmin ? t('analytics.admin_desc') : t('analytics.partner_desc')}
                     </p>
                     <div className="mt-4 inline-flex items-center gap-2 text-brand-yellow font-bold text-xs uppercase tracking-widest">
-                        <span>Открыть</span>
+                        <span>{t('analytics.open')}</span>
                         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
                     </div>
                 </div>

@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { RentRequest, RequestStatus } from '../types';
 import { RentalTimer } from '../components/RentalTimer';
@@ -20,7 +19,7 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
   isAdmin,
   onStatusChange
 }) => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [activeTab, setActiveTab] = useState<'ALL' | RequestStatus>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -65,6 +64,9 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
       default: return t('requests.status_pending');
     }
   }
+
+  // Locale for date formatting
+  const locale = language === 'en' ? 'en-US' : language === 'kz' ? 'kk-KZ' : 'ru-RU';
 
   return (
     <div className="pb-28 pt-8">
@@ -180,7 +182,7 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
               {/* Edit button for Partner (or Admin if needed) */}
               <div className="flex items-center justify-between mt-4 pt-4 border-t border-gray-100 dark:border-gray-800">
                 <div className="text-[11px] text-gray-400 dark:text-gray-500 font-bold uppercase tracking-tighter">
-                  {new Date(req.startDate).toLocaleDateString()} — {new Date(req.endDate).toLocaleDateString()}
+                  {new Date(req.startDate).toLocaleDateString(locale)} — {new Date(req.endDate).toLocaleDateString(locale)}
                 </div>
                 
                 {req.status === RequestStatus.PENDING && onEditRequest && !isAdmin && (
