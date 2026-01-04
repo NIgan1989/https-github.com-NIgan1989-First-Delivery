@@ -115,7 +115,8 @@ export const LoginView: React.FC = () => {
     <div className="min-h-screen flex bg-brand-light dark:bg-brand-dark-950 transition-colors font-sans">
       {/* Left Side: Image & Branding (Desktop only) */}
       <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden">
-        <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1541625602330-2277a4c4b28d?q=80&w=1600&auto=format&fit=crop')] bg-cover bg-center"></div>
+        {/* <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1541625602330-2277a4c4b28d?q=80&w=1600&auto=format&fit=crop')] bg-cover bg-center"></div> */}
+        <div className="absolute inset-0 bg-brand-dark-900"></div>
         <div className="absolute inset-0 bg-gradient-to-tr from-brand-dark-950 via-brand-dark-900/60 to-transparent"></div>
         
         <div className="relative z-10 p-16 flex flex-col justify-between w-full">
@@ -126,7 +127,7 @@ export const LoginView: React.FC = () => {
             </div>
             
             <div className="max-w-md">
-              <h2 className="text-5xl font-display font-black text-white leading-tight mb-6">Ваш надежный партнер в мире спецтехники</h2>
+              <h2 className="text-4xl font-display font-black text-white leading-tight mb-6">Ваш надежный партнер в мире спецтехники</h2>
               <p className="text-xl text-gray-300 font-medium">Аренда тяжелой и легкой техники для ваших самых амбициозных проектов по всему Казахстану.</p>
             </div>
           </div>
@@ -141,7 +142,8 @@ export const LoginView: React.FC = () => {
       {/* Right Side: Auth Form */}
       <div className="flex-1 flex flex-col items-center justify-center p-6 sm:p-12 lg:p-24 relative overflow-hidden">
         {/* Mobile-only background elements */}
-        <div className="lg:hidden absolute inset-0 bg-[url('https://images.unsplash.com/photo-1541625602330-2277a4c4b28d?q=80&w=800&auto=format&fit=crop')] bg-cover bg-center opacity-20 dark:opacity-20"></div>
+        {/* <div className="lg:hidden absolute inset-0 bg-[url('https://images.unsplash.com/photo-1541625602330-2277a4c4b28d?q=80&w=800&auto=format&fit=crop')] bg-cover bg-center opacity-20 dark:opacity-20"></div> */}
+        <div className="lg:hidden absolute inset-0 bg-brand-dark-900 opacity-20 dark:opacity-20"></div>
         <div className="lg:hidden absolute inset-0 bg-gradient-to-t from-brand-light via-brand-light/90 to-transparent dark:from-brand-dark-950 dark:via-brand-dark-950/80 dark:to-transparent"></div>
 
         <div className="w-full max-w-md relative z-10 animate-slide-up">
