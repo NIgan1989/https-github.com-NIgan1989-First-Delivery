@@ -140,7 +140,12 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
       </div>
 
       {/* INPUTS SIDEBAR (Responsive) */}
-      <div className="lg:fixed lg:top-20 lg:right-6 lg:w-72 w-full relative bg-white dark:bg-gray-800 p-4 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 print:hidden z-40 lg:max-h-[calc(100vh-6rem)] overflow-y-auto custom-scrollbar mx-auto mt-20 lg:mt-0 mb-6 lg:mb-0 max-w-md lg:max-w-none">
+      <div className={`
+        lg:fixed lg:top-20 lg:right-6 lg:w-72 lg:block lg:max-h-[calc(100vh-6rem)] 
+        w-full relative bg-white dark:bg-gray-800 p-4 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 print:hidden z-40 
+        overflow-y-auto custom-scrollbar mx-auto mt-20 lg:mt-0 mb-6 lg:mb-0 max-w-md lg:max-w-none
+        ${activeTab === 'edit' ? 'block' : 'hidden'}
+      `}>
         <h4 className="font-bold text-gray-900 dark:text-white mb-4 text-sm uppercase tracking-wider sticky top-0 bg-white dark:bg-gray-800 pb-2 border-b dark:border-gray-700 flex justify-between items-center">
             <span>Заполнить поля</span>
             <span className="lg:hidden text-xs text-gray-500 font-normal">(Прокрутите вниз для просмотра)</span>
@@ -256,9 +261,8 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
                 />
             </div>
         </div>
-      </div>lg:t-4 plg:x4ll overfow-x-auto">
-        <div cassName="min-w-[297mm] {/* Wrapper to ensure scroll */}
-     mx-auto
+      </div>
+
       {/* DOCUMENT CANVAS */}
       <div className={`
         lg:pt-24 pt-20 pb-12 lg:pr-[320px] px-4 flex justify-center print:p-0 print:block w-full overflow-x-auto
