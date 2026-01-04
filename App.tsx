@@ -174,7 +174,22 @@ const AppContent: React.FC = () => {
           return;
         }
 
-        const { data, error } = await supabase.auth.getSession();
+        // Add timeout to prevent hanging on initial load
+        const sessionPromise = supabase.auth.getSession();
+        const timeoutPromise = new Promise((_, reject) => 
+            setTimeout(() => reject(new Error('Auth Timeout')), 5000)
+        );
+
+        let data, error;
+        try {
+            const result = await Promise.race([sessionPromise, timeoutPromise]) as any;
+            data = result.data;
+            error = result.error;
+        } catch (e) {
+            console.warn("⚠️ Auth check timed out or failed, assuming no session:", e);
+            if (isMounted) setLoading(false);
+            return;
+        }
         
         if (error) {
            console.error("Session check error", error);
