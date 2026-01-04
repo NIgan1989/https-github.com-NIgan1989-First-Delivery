@@ -463,6 +463,32 @@ const AppContent: React.FC = () => {
     }
   };
 
+  // Derived Equipment List with Real-time Availability based on Requests
+  const getComputedEquipmentList = () => {
+    const now = new Date();
+    return equipmentList.map(eq => {
+      // 1. Check if manually disabled by admin
+      if (!eq.isAvailable) return eq;
+
+      // 2. Check for active APPROVED bookings
+      const activeBooking = requests.find(req => 
+        req.equipmentId === eq.id && 
+        req.status === RequestStatus.APPROVED &&
+        new Date(req.startDate) <= now && 
+        new Date(req.endDate) >= now
+      );
+
+      // If booked right now, mark as unavailable
+      if (activeBooking) {
+        return { ...eq, isAvailable: false };
+      }
+
+      return eq;
+    });
+  };
+
+  const computedEquipmentList = getComputedEquipmentList();
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col items-center justify-center gap-4 transition-colors">
@@ -524,7 +550,7 @@ const AppContent: React.FC = () => {
         <main className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 min-h-screen pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-8 pt-6 lg:pt-8">
           {view === 'catalog' && (
             <CatalogView 
-              equipmentList={equipmentList} 
+              equipmentList={computedEquipmentList} 
               userRole={user.role} 
               onRent={(eq) => setSelectedEquipment(eq)} 
               onUpdateAI={updateAI} 
