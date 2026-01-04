@@ -177,6 +177,8 @@ export const LoginView: React.FC = () => {
               {isSignUp && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <Input 
+                    id="name"
+                    name="name"
                     label="Имя Фамилия"
                     required
                     type="text" 
@@ -186,6 +188,8 @@ export const LoginView: React.FC = () => {
                     onChange={e => setName(e.target.value)}
                   />
                   <Input 
+                    id="company"
+                    name="company"
                     label="Компания"
                     required
                     type="text" 
@@ -198,6 +202,8 @@ export const LoginView: React.FC = () => {
               )}
 
               <Input 
+                id="email"
+                name="email"
                 label="Электронная почта"
                 required
                 type="email" 
@@ -208,6 +214,8 @@ export const LoginView: React.FC = () => {
               />
               
               <Input 
+                id="password"
+                name="password"
                 label="Пароль"
                 required
                 type="password" 

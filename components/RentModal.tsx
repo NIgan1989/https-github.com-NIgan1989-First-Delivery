@@ -101,6 +101,8 @@ export const RentModal: React.FC<RentModalProps> = ({ equipment, existingRequest
             <>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
                     <Input
+                        id="start-date"
+                        name="start-date"
                         label="Начало аренды"
                         type="datetime-local"
                         value={startStr}
@@ -108,6 +110,8 @@ export const RentModal: React.FC<RentModalProps> = ({ equipment, existingRequest
                         style={{ colorScheme: isDark ? 'dark' : 'light' }}
                     />
                     <Input
+                        id="end-date"
+                        name="end-date"
                         label="Окончание аренды"
                         type="datetime-local"
                         value={endStr}
