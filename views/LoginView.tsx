@@ -30,6 +30,22 @@ export const LoginView: React.FC = () => {
     }
   }, []);
 
+  const [connectionStatus, setConnectionStatus] = useState<string | null>(null);
+
+  const checkConnection = async () => {
+      setConnectionStatus("Проверка соединения с Supabase...");
+      try {
+          const start = Date.now();
+          const { data, error } = await supabase.from('equipment').select('count', { count: 'exact', head: true });
+          const end = Date.now();
+          
+          if (error) throw error;
+          setConnectionStatus(`✅ Соединение есть! Пинг: ${end - start}мс`);
+      } catch (e: any) {
+          setConnectionStatus(`❌ Ошибка соединения: ${e.message || JSON.stringify(e)}`);
+      }
+  };
+
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
