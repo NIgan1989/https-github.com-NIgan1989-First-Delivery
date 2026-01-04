@@ -102,40 +102,60 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
     <div className="fixed inset-0 z-[10000] bg-gray-100 dark:bg-gray-900 overflow-y-auto print:bg-white print:p-0">
       
       {/* HEADER */}
-      <div className="fixed top-0 left-0 right-0 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 shadow-sm px-6 py-3 flex justify-between items-center z-50 print:hidden">
-         <div className="flex items-center gap-4">
-             <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                <span className="bg-brand-yellow px-2 py-0.5 rounded text-xs text-brand-dark">ПЛ</span>
-                Путевой лист #{request.id.slice(-6).toUpperCase()}
-             </h2>
-         </div>
+      <div className="fixed top-0 left-0 right-0 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 shadow-sm z-50 print:hidden">
+         <div className="px-4 py-3 flex justify-between items-center">
+             <div className="flex items-center gap-3 overflow-hidden">
+                 <h2 className="text-base sm:text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2 truncate">
+                    <span className="bg-brand-yellow px-1.5 py-0.5 rounded text-[10px] text-brand-dark shrink-0">ПЛ</span>
+                    <span className="truncate">#{request.id.slice(-6).toUpperCase()}</span>
+                 </h2>
+             </div>
 
-         <div className="flex gap-3">
-             <button onClick={onClose} className="text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white transition-colors font-bold text-sm px-3">
-                 Отмена
-             </button>
-             {onSave && (
-                <button 
-                    onClick={handleSave} 
-                    disabled={isSaving}
-                    className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-bold text-sm flex items-center gap-2 transition-all shadow-sm"
+             <div className="flex gap-2 items-center">
+                 {/* Mobile Tabs Switcher */}
+                 <div className="flex lg:hidden bg-gray-100 dark:bg-gray-700 rounded-lg p-0.5 mr-2">
+                    <button 
+                        onClick={() => setActiveTab('edit')}
+                        className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all ${activeTab === 'edit' ? 'bg-white dark:bg-gray-600 shadow-sm text-brand-dark dark:text-white' : 'text-gray-500 dark:text-gray-400'}`}
+                    >
+                        Ввод
+                    </button>
+                    <button 
+                        onClick={() => setActiveTab('preview')}
+                        className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all ${activeTab === 'preview' ? 'bg-white dark:bg-gray-600 shadow-sm text-brand-dark dark:text-white' : 'text-gray-500 dark:text-gray-400'}`}
+                    >
+                        Вид
+                    </button>
+                 </div>
+
+                 {onSave && (
+                    <button 
+                        onClick={handleSave} 
+                        disabled={isSaving}
+                        className="bg-blue-600 hover:bg-blue-700 text-white p-2 sm:px-4 sm:py-2 rounded-lg font-bold text-sm flex items-center justify-center transition-all shadow-sm"
+                        title="Сохранить"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                        <span className="hidden sm:inline ml-2">{isSaving ? '...' : 'Сохранить'}</span>
+                    </button>
+                 )}
+                 <button 
+                    onClick={handlePrint} 
+                    className="bg-brand-yellow hover:bg-yellow-400 text-brand-dark p-2 sm:px-4 sm:py-2 rounded-lg font-bold text-sm flex items-center justify-center transition-all shadow-sm"
+                    title="Печать"
                 >
-                    {isSaving ? 'Сохранение...' : 'Сохранить данные'}
+                    <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
+                    <span className="hidden sm:inline ml-2">Печать</span>
                 </button>
-             )}
-             <button 
-                onClick={handlePrint} 
-                className="bg-brand-yellow hover:bg-yellow-400 text-brand-dark px-4 py-2 rounded-lg font-bold text-sm flex items-center gap-2 transition-all shadow-sm"
-            >
-                <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
-                Печать
-            </button>
-             <button 
-                 onClick={onClose}
-                 className="bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-900 dark:text-white px-4 py-2 rounded-lg font-bold text-sm transition-all shadow-sm"
-             >
-                 Закрыть
-             </button>
+                 <button 
+                     onClick={onClose}
+                     className="bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-900 dark:text-white p-2 sm:px-4 sm:py-2 rounded-lg font-bold text-sm transition-all shadow-sm flex items-center justify-center"
+                     title="Закрыть"
+                 >
+                     <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                     <span className="hidden sm:inline ml-2">Закрыть</span>
+                 </button>
+             </div>
          </div>
       </div>
 
@@ -148,7 +168,6 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
       `}>
         <h4 className="font-bold text-gray-900 dark:text-white mb-4 text-sm uppercase tracking-wider sticky top-0 bg-white dark:bg-gray-800 pb-2 border-b dark:border-gray-700 flex justify-between items-center">
             <span>Заполнить поля</span>
-            <span className="lg:hidden text-xs text-gray-500 font-normal">(Прокрутите вниз для просмотра)</span>
         </h4>
         <div className="space-y-4">
             <div>
@@ -486,7 +505,10 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
             </div>
         </div>
       </div>
+    </div>
     </div>,
     document.body
   );
 };
+
+export default WaybillModal;
