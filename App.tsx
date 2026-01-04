@@ -600,6 +600,7 @@ const AppContent: React.FC = () => {
       {selectedEquipment && (
         <RentModal 
           equipment={selectedEquipment} 
+          existingRequests={requests} // Pass all requests to check for overlaps
           initialData={editingRequest || undefined}
           onClose={() => { setSelectedEquipment(null); setEditingRequest(null); }} 
           onSubmit={handleRentSubmit} 

@@ -5,12 +5,13 @@ import { Equipment, EquipmentType, RentRequest } from '../types';
 
 interface RentModalProps {
   equipment: Equipment;
+  existingRequests?: RentRequest[]; // New prop
   onClose: () => void;
   initialData?: RentRequest;
   onSubmit: (startDate: Date, endDate: Date, totalPrice: number, details: string) => void;
 }
 
-export const RentModal: React.FC<RentModalProps> = ({ equipment, onClose, onSubmit, initialData }) => {
+export const RentModal: React.FC<RentModalProps> = ({ equipment, existingRequests = [], onClose, onSubmit, initialData }) => {
   const toInputString = (date: Date) => {
     const pad = (n: number) => n < 10 ? '0' + n : n;
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
@@ -21,6 +22,29 @@ export const RentModal: React.FC<RentModalProps> = ({ equipment, onClose, onSubm
 
   const startDate = new Date(startStr);
   const endDate = new Date(endStr);
+  
+  // Validation Logic
+  const getOverlapError = () => {
+    const relevantRequests = existingRequests.filter(req => 
+        req.equipmentId === equipment.id && 
+        req.status === 'APPROVED' && 
+        req.id !== initialData?.id
+    );
+
+    const overlap = relevantRequests.find(req => {
+        const reqStart = new Date(req.startDate);
+        const reqEnd = new Date(req.endDate);
+        return startDate < reqEnd && endDate > reqStart;
+    });
+
+    if (overlap) {
+        const options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' };
+        return `На выбранное время уже есть бронь (${new Date(overlap.startDate).toLocaleDateString('ru-RU', options)} — ${new Date(overlap.endDate).toLocaleDateString('ru-RU', options)})`;
+    }
+    return null;
+  };
+
+  const overlapError = getOverlapError();
   const diffMs = endDate.getTime() - startDate.getTime();
   const hoursCount = diffMs > 0 ? Math.ceil(diffMs / (1000 * 60 * 60)) : 0;
   const totalPrice = hoursCount * equipment.pricePerHour;
@@ -29,6 +53,10 @@ export const RentModal: React.FC<RentModalProps> = ({ equipment, onClose, onSubm
     if (diffMs <= 0) {
       alert("Время окончания должно быть позже начала");
       return;
+    }
+    if (overlapError) {
+        alert("Выбранное время занято");
+        return;
     }
     const options: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' };
     const details = `${hoursCount} ч. (${startDate.toLocaleDateString('ru-RU', options)} - ${endDate.toLocaleDateString('ru-RU', options)})`;
@@ -86,6 +114,11 @@ export const RentModal: React.FC<RentModalProps> = ({ equipment, onClose, onSubm
                         onChange={(e) => setEndStr(e.target.value)}
                         style={{ colorScheme: isDark ? 'dark' : 'light' }}
                     />
+                    {overlapError && (
+                        <div className="col-span-1 sm:col-span-2 text-error text-xs font-bold bg-error/10 p-3 rounded-xl animate-pulse">
+                            ⚠️ {overlapError}
+                        </div>
+                    )}
                 </div>
 
                 <div className="bg-brand-dark-50 dark:bg-brand-dark-800/50 p-6 rounded-3xl border border-gray-200 dark:border-brand-dark-700 mb-8">
@@ -125,7 +158,7 @@ export const RentModal: React.FC<RentModalProps> = ({ equipment, onClose, onSubm
         <div className="flex gap-3">
           <Button variant="secondary" className="flex-1" onClick={onClose}>Закрыть</Button>
           {isEditable && (
-            <Button variant="primary" className="flex-[2]" onClick={handleSubmit} disabled={diffMs <= 0}>
+            <Button variant="primary" className="flex-[2]" onClick={handleSubmit} disabled={diffMs <= 0 || !!overlapError}>
                 {initialData ? 'Сохранить изменения' : 'Забронировать технику'}
             </Button>
           )}

@@ -179,7 +179,9 @@ export const fetchRequests = async (): Promise<RentRequest[]> => {
         rentDetails: r.rent_details,
         equipmentName: equip?.name || 'Техника',
         equipmentType: equip?.type as EquipmentType || EquipmentType.HEAVY,
-        userName: prof?.companyName || prof?.name || 'Заказчик',
+        userName: prof?.name || 'Заказчик',
+        userCompany: prof?.companyName,
+        userJobTitle: prof?.jobTitle,
         userPhone: prof?.phone,
         waybillData: r.waybill_data // Map JSONB field to TS interface
       };

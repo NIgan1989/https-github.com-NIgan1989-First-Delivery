@@ -97,20 +97,21 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
   const licensePlate = equipment ? getLicensePlate(equipment.description) : '_______';
 
   return (
-    <div className="fixed inset-0 z-[9999] bg-gray-100 dark:bg-gray-900 overflow-y-auto print:bg-white print:p-0">
+    <div className="fixed inset-0 z-[10000] bg-gray-100 dark:bg-gray-900 overflow-y-auto print:bg-white print:p-0">
       
       {/* HEADER */}
       <div className="fixed top-0 left-0 right-0 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 shadow-sm px-6 py-3 flex justify-between items-center z-50 print:hidden">
          <div className="flex items-center gap-4">
-             <button onClick={onClose} className="text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white transition-colors flex items-center gap-2 font-bold">
-                 <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clipRule="evenodd" /></svg>
-                 Назад
-             </button>
-             <div className="h-6 w-px bg-gray-300 dark:bg-gray-600 mx-2"></div>
-             <h2 className="text-lg font-bold text-gray-900 dark:text-white">Путевой лист #{request.id.slice(-6).toUpperCase()}</h2>
+             <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                <span className="bg-brand-yellow px-2 py-0.5 rounded text-xs text-brand-dark">ПЛ</span>
+                Путевой лист #{request.id.slice(-6).toUpperCase()}
+             </h2>
          </div>
 
          <div className="flex gap-3">
+             <button onClick={onClose} className="text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white transition-colors font-bold text-sm px-3">
+                 Отмена
+             </button>
              {onSave && (
                 <button 
                     onClick={handleSave} 
@@ -127,11 +128,17 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
                 <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
                 Печать
             </button>
+             <button 
+                 onClick={onClose}
+                 className="bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-900 dark:text-white px-4 py-2 rounded-lg font-bold text-sm transition-all shadow-sm"
+             >
+                 Закрыть
+             </button>
          </div>
       </div>
 
-      {/* INPUTS SIDEBAR */}
-      <div className="fixed top-20 left-6 w-72 bg-white dark:bg-gray-800 p-4 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 print:hidden z-40 max-h-[calc(100vh-6rem)] overflow-y-auto custom-scrollbar">
+      {/* INPUTS SIDEBAR (Moved to RIGHT side to avoid app sidebar conflict) */}
+      <div className="fixed top-20 right-6 w-72 bg-white dark:bg-gray-800 p-4 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 print:hidden z-40 max-h-[calc(100vh-6rem)] overflow-y-auto custom-scrollbar">
         <h4 className="font-bold text-gray-900 dark:text-white mb-4 text-sm uppercase tracking-wider sticky top-0 bg-white dark:bg-gray-800 pb-2 border-b dark:border-gray-700">Заполнить поля</h4>
         <div className="space-y-4">
             <div>
@@ -247,7 +254,7 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
       </div>
 
       {/* DOCUMENT CANVAS */}
-      <div className="pt-24 pb-12 pl-[350px] pr-6 flex justify-center print:p-0 print:block">
+      <div className="pt-24 pb-12 pr-[320px] pl-6 flex justify-center print:p-0 print:block w-full">
         <div ref={printRef} className="bg-white text-black dark:text-black [&_*]:text-black p-[10mm] w-[297mm] min-h-[210mm] shadow-2xl print:shadow-none print:w-full print:h-full print:m-0 text-xs font-serif leading-snug relative">
             
             {/* Header Right */}
