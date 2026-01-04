@@ -41,6 +41,12 @@ export const LoginView: React.FC = () => {
         const { data: authData, error: authError } = await supabase.auth.signUp({
           email,
           password,
+          options: {
+            data: {
+              name: name || 'Пользователь',
+              company_name: companyName || 'Частное лицо',
+            }
+          }
         });
 
         if (authError) {
@@ -52,22 +58,6 @@ export const LoginView: React.FC = () => {
         }
 
         if (authData.user) {
-          const assignedRole = ADMIN_EMAILS.includes(email.toLowerCase().trim()) 
-            ? UserRole.ADMIN 
-            : UserRole.PARTNER;
-
-          const { error: profileError } = await supabase
-            .from('profiles')
-            .insert({
-              id: authData.user.id,
-              name: name || 'Пользователь',
-              role: assignedRole, 
-              company_name: companyName || 'Частное лицо',
-              email: email
-            });
-          
-          if (profileError) console.warn("Profile creation failed:", profileError);
-
           if (!authData.session) {
             setSuccessMessage("Регистрация успешна! Пожалуйста, проверьте почту для подтверждения.");
             setIsSignUp(false);
