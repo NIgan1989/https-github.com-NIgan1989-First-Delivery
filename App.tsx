@@ -513,7 +513,20 @@ const AppContent: React.FC = () => {
     );
   }
 
-  if (!user) return <LoginView />;
+  if (!user) return <LoginView onDemoLogin={() => {
+      setUser({
+        id: 'demo-admin',
+        email: 'demo@admin.com',
+        role: UserRole.ADMIN,
+        name: 'Демо Админ',
+        companyName: 'First Delivery Demo',
+        phone: '+7 777 123 4567',
+        jobTitle: 'Администратор',
+        city: 'Алматы',
+        avatarUrl: ''
+      });
+      setView('catalog');
+  }} />;
 
   return (
     <div className="min-h-screen bg-brand-light dark:bg-brand-dark font-sans text-brand-dark dark:text-gray-100 flex transition-colors duration-300 relative">

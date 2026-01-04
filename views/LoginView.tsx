@@ -9,7 +9,11 @@ const ADMIN_EMAILS = [
   'maxat.iskaliyev@gmail.com'
 ];
 
-export const LoginView: React.FC = () => {
+interface LoginViewProps {
+  onDemoLogin?: () => void;
+}
+
+export const LoginView: React.FC<LoginViewProps> = ({ onDemoLogin }) => {
   const [isSignUp, setIsSignUp] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -239,6 +243,22 @@ export const LoginView: React.FC = () => {
               >
                 {isSignUp ? 'Зарегистрироваться' : 'Войти в систему'}
               </Button>
+              
+              {!isSignUp && (
+                <button 
+                  type="button"
+                  onClick={() => {
+                    if (onDemoLogin) {
+                        onDemoLogin();
+                    } else {
+                        alert("Демо-режим недоступен");
+                    }
+                  }}
+                  className="w-full text-xs text-gray-400 font-medium hover:text-gray-600 dark:hover:text-gray-200 transition-colors mt-2"
+                >
+                  Войти в Демо-режиме (без сервера)
+                </button>
+              )}
 
               <div className="text-center mt-8">
                 <p className="text-sm text-gray-500 font-medium">
