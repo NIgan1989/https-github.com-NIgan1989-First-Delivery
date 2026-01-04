@@ -13,7 +13,17 @@ export default defineConfig(function (_a) {
             'process.env': env
         },
         build: {
-            target: 'esnext'
+            target: 'esnext',
+            rollupOptions: {
+                output: {
+                    manualChunks: function (id) {
+                        if (id.includes('node_modules')) {
+                            return 'vendor';
+                        }
+                    }
+                }
+            },
+            chunkSizeWarningLimit: 1000
         }
     };
 });

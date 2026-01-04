@@ -21,7 +21,7 @@ export const Button: React.FC<ButtonProps> = ({
   disabled,
   ...props 
 }) => {
-  const baseStyles = "relative font-bold tracking-wide transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100 disabled:cursor-not-allowed flex items-center justify-center gap-2 rounded-2xl";
+  const baseStyles = "relative font-bold tracking-wide transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100 disabled:cursor-not-allowed flex items-center justify-center gap-2 rounded-2xl focus-visible:outline-none focus-visible:shadow-focus";
   
   const sizes = {
     sm: "h-10 px-4 text-xs",

@@ -15,19 +15,19 @@ export default {
         display: ['Sora', 'system-ui', 'sans-serif'],
       },
       fontSize: {
-        // Standard Scale
-        'xs':   ['0.75rem', { lineHeight: '1rem' }],   // 12px
-        'sm':   ['0.875rem', { lineHeight: '1.25rem' }], // 14px
-        'base': ['1rem', { lineHeight: '1.5rem' }],     // 16px - Body
-        'lg':   ['1.125rem', { lineHeight: '1.75rem' }], // 18px
-        'xl':   ['1.25rem', { lineHeight: '1.75rem' }],  // 20px
-        '2xl':  ['1.5rem', { lineHeight: '2rem' }],      // 24px
+        // Standard Scale (Optimized for Readability)
+        'xs':   ['0.75rem', { lineHeight: '1rem', letterSpacing: '0.01em' }],   // 12px
+        'sm':   ['0.875rem', { lineHeight: '1.35rem', letterSpacing: '0.01em' }], // 14px
+        'base': ['1rem', { lineHeight: '1.6', letterSpacing: '0.01em' }],     // 16px - Body (Improved Leading)
+        'lg':   ['1.125rem', { lineHeight: '1.75rem', letterSpacing: '0.01em' }], // 18px
+        'xl':   ['1.25rem', { lineHeight: '1.8rem', letterSpacing: '0' }],  // 20px
+        '2xl':  ['1.5rem', { lineHeight: '2rem', letterSpacing: '-0.01em' }],      // 24px
         
-        // Fluid Headings with clamp()
+        // Fluid Headings with clamp() (Optimized for Mobile/Desktop)
         '3xl':  ['clamp(1.75rem, 1.5rem + 1vw, 2.25rem)', { lineHeight: '1.2', letterSpacing: '-0.02em' }], // h3
-        '4xl':  ['clamp(2.25rem, 1.8rem + 1.5vw, 3rem)', { lineHeight: '1.1', letterSpacing: '-0.02em' }],  // h2
-        '5xl':  ['clamp(2.5rem, 2rem + 2vw, 4rem)', { lineHeight: '1.1', letterSpacing: '-0.02em' }],     // h1
-        '6xl':  ['clamp(3rem, 2.5rem + 3vw, 5rem)', { lineHeight: '1', letterSpacing: '-0.02em' }],       // Display
+        '4xl':  ['clamp(2.25rem, 1.8rem + 1.5vw, 3rem)', { lineHeight: '1.15', letterSpacing: '-0.03em' }],  // h2
+        '5xl':  ['clamp(2.75rem, 2.2rem + 2vw, 4rem)', { lineHeight: '1.1', letterSpacing: '-0.03em' }],     // h1
+        '6xl':  ['clamp(3.5rem, 2.8rem + 3vw, 5rem)', { lineHeight: '1', letterSpacing: '-0.04em' }],       // Display
       },
       container: {
         center: true,
@@ -62,11 +62,12 @@ export default {
             600: '#FBC02D',
             700: '#F9A825',
             800: '#F57F17',
-            900: '#F57F17',
+            900: '#E65100', // Adjusted for better contrast if needed
+            'text': '#9A7D0A', // Darker yellow for text on light backgrounds (Accessibility)
           },
-          // Extended Dark/Slate Scale
+          // Extended Dark/Slate Scale (Inter/Slate based)
           dark: {
-            DEFAULT: '#0F172A', // Main Background
+            DEFAULT: '#0F172A', // Main Background (Slate 900)
             50: '#F8FAFC',
             100: '#F1F5F9',
             200: '#E2E8F0',
@@ -98,6 +99,7 @@ export default {
         'glow': '0 0 20px rgba(255, 214, 0, 0.4)',
         'glass': '0 8px 32px 0 rgba(0, 0, 0, 0.3)',
         'inner-light': 'inset 0 2px 4px 0 rgba(255, 255, 255, 0.1)',
+        'focus': '0 0 0 4px rgba(255, 214, 0, 0.3)', // Accessibility focus ring
       },
       animation: {
         'fade-in': 'fadeIn 0.6s ease-out forwards',

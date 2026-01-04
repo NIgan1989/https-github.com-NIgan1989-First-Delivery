@@ -32,6 +32,7 @@ export const Input: React.FC<InputProps> = ({
           className={`
             w-full bg-brand-dark-50 dark:bg-brand-dark-900 
             border-2 border-transparent focus:border-brand-yellow-500/50 
+            focus:shadow-focus
             text-gray-900 dark:text-white font-medium 
             rounded-2xl outline-none transition-all duration-200
             disabled:opacity-50 disabled:cursor-not-allowed
