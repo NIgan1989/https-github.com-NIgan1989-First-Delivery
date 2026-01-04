@@ -20,11 +20,20 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
     return match ? match[1].trim() : '_______';
   };
 
-  // State for editable fields, initialized from request data if available
+  // State for editable fields
   const [driverName, setDriverName] = useState(request.waybillData?.driverName || '');
   const [licenseNumber, setLicenseNumber] = useState(request.waybillData?.licenseNumber || '');
   const [mechanicName, setMechanicName] = useState(request.waybillData?.mechanicName || '');
   const [dispatcherName, setDispatcherName] = useState(request.waybillData?.dispatcherName || 'Администратор');
+  
+  // New Fields
+  const [series, setSeries] = useState(request.waybillData?.series || '');
+  const [speedometerStart, setSpeedometerStart] = useState(request.waybillData?.speedometerStart || '');
+  const [speedometerEnd, setSpeedometerEnd] = useState(request.waybillData?.speedometerEnd || '');
+  const [fuelIssued, setFuelIssued] = useState(request.waybillData?.fuelIssued || '');
+  const [fuelStart, setFuelStart] = useState(request.waybillData?.fuelStart || '');
+  const [fuelEnd, setFuelEnd] = useState(request.waybillData?.fuelEnd || '');
+  const [notes, setNotes] = useState(request.waybillData?.notes || '');
   
   const [isDownloading, setIsDownloading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -40,7 +49,14 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
               driverName,
               licenseNumber,
               mechanicName,
-              dispatcherName
+              dispatcherName,
+              series,
+              speedometerStart,
+              speedometerEnd,
+              fuelIssued,
+              fuelStart,
+              fuelEnd,
+              notes
           });
           setIsSaving(false);
           alert('Данные сохранены!');
@@ -52,29 +68,23 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
     setIsDownloading(true);
 
     try {
-      // 1. Capture the element
       const canvas = await html2canvas(printRef.current, {
-        scale: 2, // Higher scale for better quality
-        useCORS: true, // Needed for images
+        scale: 2,
+        useCORS: true,
         logging: false,
         backgroundColor: '#ffffff'
       });
 
       const imgData = canvas.toDataURL('image/png');
-
-      // 2. Create PDF (Landscape, A4)
       const pdf = new jsPDF('l', 'mm', 'a4');
       const pdfWidth = pdf.internal.pageSize.getWidth();
       const pdfHeight = pdf.internal.pageSize.getHeight();
 
-      // 3. Add image to PDF, fitting the width
       pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
-
-      // 4. Save
       pdf.save(`Путевой_лист_${request.id.slice(-6)}.pdf`);
     } catch (error) {
       console.error("Error generating PDF:", error);
-      alert("Не удалось скачать PDF. Попробуйте использовать кнопку Печать -> Сохранить как PDF.");
+      alert("Не удалось скачать PDF.");
     } finally {
       setIsDownloading(false);
     }
@@ -87,15 +97,14 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
   const licensePlate = equipment ? getLicensePlate(equipment.description) : '_______';
 
   return (
-    // FULLSCREEN OVERLAY: z-[9999] ensures it's on top of everything. bg-gray-100 for workspace feel.
     <div className="fixed inset-0 z-[9999] bg-gray-100 dark:bg-gray-900 overflow-y-auto print:bg-white print:p-0">
       
-      {/* HEADER / TOOLBAR (Fixed Top) */}
+      {/* HEADER */}
       <div className="fixed top-0 left-0 right-0 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 shadow-sm px-6 py-3 flex justify-between items-center z-50 print:hidden">
          <div className="flex items-center gap-4">
              <button onClick={onClose} className="text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white transition-colors flex items-center gap-2 font-bold">
                  <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clipRule="evenodd" /></svg>
-                 Назад к приложению
+                 Назад
              </button>
              <div className="h-6 w-px bg-gray-300 dark:bg-gray-600 mx-2"></div>
              <h2 className="text-lg font-bold text-gray-900 dark:text-white">Путевой лист #{request.id.slice(-6).toUpperCase()}</h2>
@@ -121,10 +130,19 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
          </div>
       </div>
 
-      {/* INPUTS SIDEBAR (Floating Left) */}
-      <div className="fixed top-20 left-6 w-64 bg-white dark:bg-gray-800 p-4 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 print:hidden z-40">
-        <h4 className="font-bold text-gray-900 dark:text-white mb-4 text-sm uppercase tracking-wider">Заполнить поля</h4>
-        <div className="space-y-3">
+      {/* INPUTS SIDEBAR */}
+      <div className="fixed top-20 left-6 w-72 bg-white dark:bg-gray-800 p-4 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 print:hidden z-40 max-h-[calc(100vh-6rem)] overflow-y-auto custom-scrollbar">
+        <h4 className="font-bold text-gray-900 dark:text-white mb-4 text-sm uppercase tracking-wider sticky top-0 bg-white dark:bg-gray-800 pb-2 border-b dark:border-gray-700">Заполнить поля</h4>
+        <div className="space-y-4">
+            <div>
+                <label className="text-[10px] font-bold text-gray-400 uppercase mb-1 block">Серия</label>
+                <input 
+                    type="text" 
+                    value={series}
+                    onChange={e => setSeries(e.target.value)}
+                    className="w-full border dark:border-gray-600 bg-gray-50 dark:bg-gray-900 p-2 rounded-lg text-sm text-gray-900 dark:text-white outline-none focus:border-brand-yellow"
+                />
+            </div>
             <div>
                 <label className="text-[10px] font-bold text-gray-400 uppercase mb-1 block">Водитель</label>
                 <input 
@@ -143,7 +161,71 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
                     className="w-full border dark:border-gray-600 bg-gray-50 dark:bg-gray-900 p-2 rounded-lg text-sm text-gray-900 dark:text-white outline-none focus:border-brand-yellow"
                 />
             </div>
-            <div>
+            
+            <div className="grid grid-cols-2 gap-2">
+                 <div>
+                    <label className="text-[10px] font-bold text-gray-400 uppercase mb-1 block">Спидометр (Выезд)</label>
+                    <input 
+                        type="text" 
+                        value={speedometerStart}
+                        onChange={e => setSpeedometerStart(e.target.value)}
+                        className="w-full border dark:border-gray-600 bg-gray-50 dark:bg-gray-900 p-2 rounded-lg text-sm text-gray-900 dark:text-white outline-none focus:border-brand-yellow"
+                    />
+                 </div>
+                 <div>
+                    <label className="text-[10px] font-bold text-gray-400 uppercase mb-1 block">Спидометр (Возврат)</label>
+                    <input 
+                        type="text" 
+                        value={speedometerEnd}
+                        onChange={e => setSpeedometerEnd(e.target.value)}
+                        className="w-full border dark:border-gray-600 bg-gray-50 dark:bg-gray-900 p-2 rounded-lg text-sm text-gray-900 dark:text-white outline-none focus:border-brand-yellow"
+                    />
+                 </div>
+            </div>
+
+            <div className="space-y-2 border-t dark:border-gray-700 pt-2">
+                 <h5 className="text-xs font-bold text-gray-500 uppercase">Горючее</h5>
+                 <div>
+                    <label className="text-[10px] font-bold text-gray-400 uppercase mb-1 block">Выдано</label>
+                    <input 
+                        type="text" 
+                        value={fuelIssued}
+                        onChange={e => setFuelIssued(e.target.value)}
+                        className="w-full border dark:border-gray-600 bg-gray-50 dark:bg-gray-900 p-2 rounded-lg text-sm text-gray-900 dark:text-white outline-none focus:border-brand-yellow"
+                    />
+                 </div>
+                 <div className="grid grid-cols-2 gap-2">
+                    <div>
+                        <label className="text-[10px] font-bold text-gray-400 uppercase mb-1 block">Остаток (Выезд)</label>
+                        <input 
+                            type="text" 
+                            value={fuelStart}
+                            onChange={e => setFuelStart(e.target.value)}
+                            className="w-full border dark:border-gray-600 bg-gray-50 dark:bg-gray-900 p-2 rounded-lg text-sm text-gray-900 dark:text-white outline-none focus:border-brand-yellow"
+                        />
+                    </div>
+                    <div>
+                        <label className="text-[10px] font-bold text-gray-400 uppercase mb-1 block">Остаток (Возврат)</label>
+                        <input 
+                            type="text" 
+                            value={fuelEnd}
+                            onChange={e => setFuelEnd(e.target.value)}
+                            className="w-full border dark:border-gray-600 bg-gray-50 dark:bg-gray-900 p-2 rounded-lg text-sm text-gray-900 dark:text-white outline-none focus:border-brand-yellow"
+                        />
+                    </div>
+                 </div>
+            </div>
+
+            <div className="border-t dark:border-gray-700 pt-2">
+                <label className="text-[10px] font-bold text-gray-400 uppercase mb-1 block">Особые отметки</label>
+                <textarea 
+                    value={notes}
+                    onChange={e => setNotes(e.target.value)}
+                    className="w-full border dark:border-gray-600 bg-gray-50 dark:bg-gray-900 p-2 rounded-lg text-sm text-gray-900 dark:text-white outline-none focus:border-brand-yellow resize-none h-20"
+                />
+            </div>
+
+            <div className="border-t dark:border-gray-700 pt-2">
                 <label className="text-[10px] font-bold text-gray-400 uppercase mb-1 block">Механик</label>
                 <input 
                     type="text" 
@@ -165,7 +247,7 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
       </div>
 
       {/* DOCUMENT CANVAS */}
-      <div className="pt-24 pb-12 pl-[320px] pr-6 flex justify-center print:p-0 print:block">
+      <div className="pt-24 pb-12 pl-[350px] pr-6 flex justify-center print:p-0 print:block">
         <div ref={printRef} className="bg-white text-black dark:text-black [&_*]:text-black p-[10mm] w-[297mm] min-h-[210mm] shadow-2xl print:shadow-none print:w-full print:h-full print:m-0 text-xs font-serif leading-snug relative">
             
             {/* Header Right */}
@@ -182,7 +264,7 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
                     <div className="text-center mb-4">
                         <h1 className="text-2xl font-bold uppercase tracking-tight">ПУТЕВОЙ ЛИСТ ГРУЗОВОГО АВТОМОБИЛЯ № <span className="border-b-2 border-dashed border-black px-2 pb-1 inline-block min-w-[100px] text-center">{request.id.slice(-6).toUpperCase()}</span></h1>
                         <div className="flex justify-center gap-6 mt-3 text-sm items-end">
-                            <span>Серия <span className="border-b border-black inline-block w-20"></span></span>
+                            <span>Серия <span className="border-b border-black inline-block w-20 text-center font-bold">{series}</span></span>
                             <span className="font-bold">"{startDate.getDate()}" {monthStr} {startDate.getFullYear()} г.</span>
                         </div>
                     </div>
@@ -259,16 +341,12 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
                             <tr className="border-b border-black h-10">
                                 <td className="border-r border-black text-left px-2">Выезд из гаража</td>
                                 <td className="border-r border-black font-bold text-sm">{new Date(request.startDate).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</td>
-                                <td className="border-r border-black">
-                                    <div className="border-b border-black w-3/4 mx-auto mt-4"></div>
-                                </td>
+                                <td className="border-r border-black font-bold">{speedometerStart}</td>
                             </tr>
                             <tr className="h-10">
                                 <td className="border-r border-black text-left px-2">Возврат в гараж</td>
                                 <td className="border-r border-black font-bold text-sm">{new Date(request.endDate).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</td>
-                                <td className="border-r border-black">
-                                    <div className="border-b border-black w-3/4 mx-auto mt-4"></div>
-                                </td>
+                                <td className="border-r border-black font-bold">{speedometerEnd}</td>
                             </tr>
                         </tbody>
                     </table>
@@ -286,9 +364,9 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
                         <tbody>
                             <tr className="h-10 border-b border-black">
                                 <td className="border-r border-black font-bold">ДТ</td>
-                                <td className="border-r border-black"></td>
-                                <td className="border-r border-black"></td>
-                                <td className="border-r border-black"></td>
+                                <td className="border-r border-black font-bold">{fuelIssued}</td>
+                                <td className="border-r border-black font-bold">{fuelStart}</td>
+                                <td className="border-r border-black font-bold">{fuelEnd}</td>
                             </tr>
                         </tbody>
                     </table>
@@ -334,8 +412,7 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
 
                     <div className="border-t border-black p-2 flex-1">
                          <p className="font-bold mb-2">Особые отметки:</p>
-                         <div className="border-b border-black h-6 mb-2"></div>
-                         <div className="border-b border-black h-6 mb-2"></div>
+                         <div className="border-b border-black min-h-[1.5rem] mb-2 font-serif whitespace-pre-wrap">{notes}</div>
                     </div>
 
                     <div className="border-t border-black p-3 mt-auto">

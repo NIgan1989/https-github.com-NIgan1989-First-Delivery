@@ -59,6 +59,13 @@ export interface WaybillData {
   licenseNumber: string;
   mechanicName: string;
   dispatcherName: string;
+  series?: string;
+  speedometerStart?: string;
+  speedometerEnd?: string;
+  fuelIssued?: string;
+  fuelStart?: string;
+  fuelEnd?: string;
+  notes?: string;
 }
 
 export interface RentRequest {

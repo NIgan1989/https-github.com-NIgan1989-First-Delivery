@@ -81,7 +81,7 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
           <img 
             src={equipment.imageUrl} 
             alt="" 
-            className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-110 ${!equipment.isAvailable ? 'grayscale opacity-70' : ''}`}
+            className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-110`}
           />
           {!equipment.isAvailable && (
             <div className="absolute inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center">
@@ -127,7 +127,7 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
         <img 
           src={equipment.imageUrl} 
           alt="" 
-          className={`w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 ${!equipment.isAvailable ? 'grayscale opacity-60' : ''}`}
+          className={`w-full h-full object-cover transition-transform duration-700 group-hover:scale-110`}
         />
         
         {/* Badges */}

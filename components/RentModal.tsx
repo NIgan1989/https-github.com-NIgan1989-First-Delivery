@@ -36,7 +36,7 @@ export const RentModal: React.FC<RentModalProps> = ({ equipment, onClose, onSubm
   };
 
   const isAvailable = equipment.isAvailable;
-  const isEditable = isAvailable || !!initialData;
+  const isEditable = true; // Always allow booking attempt (backend/logic should validate dates)
   const isDark = document.documentElement.classList.contains('dark');
 
   return (
@@ -61,8 +61,10 @@ export const RentModal: React.FC<RentModalProps> = ({ equipment, onClose, onSubm
               <span className="text-brand-yellow-500 font-display font-black text-2xl">{equipment.pricePerHour.toLocaleString()} ₸</span>
               <span className="text-[10px] text-gray-500 font-bold uppercase">/ час</span>
             </div>
-            {!isEditable && (
-                 <p className="text-error text-xs font-bold mt-2 bg-error/10 inline-block px-3 py-1 rounded-lg">В данный момент техника в аренде</p>
+            {!isAvailable && (
+                 <p className="text-orange-500 text-xs font-bold mt-2 bg-orange-500/10 inline-block px-3 py-1 rounded-lg">
+                    ⚠️ Техника сейчас занята. Выберите другую дату.
+                 </p>
             )}
           </div>
         </header>
