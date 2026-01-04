@@ -3,16 +3,21 @@ import { createClient } from '@supabase/supabase-js';
 import { Equipment, EquipmentType, User, UserRole, RentRequest, RequestStatus, WaybillData } from '../types';
 import { INITIAL_EQUIPMENT } from './mockService';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://nwahyvlvdnhkdspcdkhe.supabase.co';
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im53YWh5dmx2ZG5oa2RzcGNka2hlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjcwNzY3OTMsImV4cCI6MjA4MjY1Mjc5M30.2ppnwTUbUZdSJKBqrovC5z1UNFKakxU1dCTFXpyDM5I';
+const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL || 'https://nwahyvlvdnhkdspcdkhe.supabase.co').trim();
+const supabaseAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im53YWh5dmx2ZG5oa2RzcGNka2hlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjcwNzY3OTMsImV4cCI6MjA4MjY1Mjc5M30.2ppnwTUbUZdSJKBqrovC5z1UNFKakxU1dCTFXpyDM5I').trim();
 
-console.log('🔌 Supabase Init:', {
+console.log('🔌 Supabase Config:', {
   url: supabaseUrl,
-  keyLength: supabaseAnonKey?.length,
-  keyStart: supabaseAnonKey?.substring(0, 10)
+  keyPrefix: supabaseAnonKey?.substring(0, 10) + '...'
 });
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true
+  }
+});
 
 // Helper to map DB profile to User type, handling both snake_case and camelCase
 const mapProfile = (data: any): User => ({
