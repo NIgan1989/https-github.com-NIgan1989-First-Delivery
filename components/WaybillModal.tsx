@@ -36,6 +36,7 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
   const [fuelEnd, setFuelEnd] = useState(request.waybillData?.fuelEnd || '');
   const [notes, setNotes] = useState(request.waybillData?.notes || '');
   
+  const [activeTab, setActiveTab] = useState<'edit' | 'preview'>('edit');
   const [isDownloading, setIsDownloading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -259,7 +260,10 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
         <div cassName="min-w-[297mm] {/* Wrapper to ensure scroll */}
      mx-auto
       {/* DOCUMENT CANVAS */}
-      <div className="lg:pt-24 pt-4 pb-12 lg:pr-[320px] px-4 flex justify-center print:p-0 print:block w-full overflow-x-auto">
+      <div className={`
+        lg:pt-24 pt-20 pb-12 lg:pr-[320px] px-4 flex justify-center print:p-0 print:block w-full overflow-x-auto
+        ${activeTab === 'preview' ? 'block' : 'hidden lg:flex'}
+      `}>
         <div className="min-w-[297mm]"> {/* Wrapper to ensure scroll */}
             <div ref={printRef} className="bg-white text-black dark:text-black [&_*]:text-black p-[10mm] w-[297mm] min-h-[210mm] shadow-2xl print:shadow-none print:w-full print:h-full print:m-0 text-xs font-serif leading-snug relative mx-auto">
             
