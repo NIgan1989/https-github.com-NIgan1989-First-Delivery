@@ -280,9 +280,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             
             <div>
                 <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-1 mb-1 block">{t('auth.email')}</label>
-                <div className="text-gray-500 font-medium p-3 bg-gray-50 dark:bg-gray-700/50 rounded-xl border border-transparent flex justify-between items-center">
-                    {email}
-                    <span className="text-[10px] bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 px-2 py-0.5 rounded-md uppercase font-bold">Подтвержден</span>
+                <div className="text-gray-500 font-medium p-3 bg-gray-50 dark:bg-gray-700/50 rounded-xl border border-transparent flex flex-wrap justify-between items-center gap-2">
+                    <span className="break-all text-sm">{email}</span>
+                    <span className="text-[10px] bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 px-2 py-0.5 rounded-md uppercase font-bold whitespace-nowrap">Подтвержден</span>
                 </div>
             </div>
             
