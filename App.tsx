@@ -100,6 +100,33 @@ const AppContent: React.FC = () => {
   }, [user]);
 
   useEffect(() => {
+    // 0. SELF-HEALING: Version Check & Cache Clearing
+    const APP_VERSION = '1.1.0'; // Increment this on every major deploy
+    const storedVersion = localStorage.getItem('app_version');
+
+    if (storedVersion !== APP_VERSION) {
+        console.log(`🚀 New version detected (${APP_VERSION}). Clearing cache...`);
+        
+        // 1. Clear Local Storage (except theme)
+        const theme = localStorage.getItem('fd_theme');
+        localStorage.clear();
+        if (theme) localStorage.setItem('fd_theme', theme);
+        localStorage.setItem('app_version', APP_VERSION);
+
+        // 2. Unregister Service Workers (to force reload index.html)
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.getRegistrations().then(registrations => {
+                for (let registration of registrations) {
+                    registration.unregister();
+                }
+            });
+        }
+        
+        // 3. Clear Supabase Auth (Just in case)
+        // We can't use supabase.auth.signOut() easily here without async, 
+        // but clearing localStorage handles the persistence part mostly.
+    }
+
     // Check local storage for theme
     const savedTheme = localStorage.getItem('fd_theme');
     if (savedTheme) {

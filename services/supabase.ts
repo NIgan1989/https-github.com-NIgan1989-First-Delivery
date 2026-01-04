@@ -21,6 +21,9 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
 
 // Fallback REST Login
 export const signInWithRest = async (email: string, password: string) => {
+  // SELF-HEALING: Clear potential stale sessions before login attempt
+  localStorage.removeItem('sb-nwahyvlvdnhkdspcdkhe-auth-token'); 
+
   const response = await fetch(`${supabaseUrl}/auth/v1/token?grant_type=password`, {
     method: 'POST',
     headers: {
