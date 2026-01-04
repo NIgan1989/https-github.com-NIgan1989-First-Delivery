@@ -66,7 +66,7 @@ export const LoginView: React.FC = () => {
       } else {
         // Try standard login with a shorter timeout
         const timeoutPromise = new Promise((_, reject) => {
-          setTimeout(() => reject(new Error("Standard login timeout")), 5000);
+          setTimeout(() => reject(new Error("Standard login timeout")), 15000);
         });
 
         const signInPromise = supabase.auth.signInWithPassword({ email, password });

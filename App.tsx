@@ -161,13 +161,13 @@ const AppContent: React.FC = () => {
          console.log('⏳ Slow loading detected, showing text...');
          setLoadingText('Загрузка данных...');
          
-         // Failsafe: if still loading after 8s total, force stop loading
+         // Failsafe: if still loading after 20s total, force stop loading
          setTimeout(() => {
              if (isMounted) {
                 console.log('⚠️ Loading timeout reached (failsafe), forcing app render');
                 setLoading(false);
              }
-         }, 6500); 
+         }, 20000); 
       }
     }, 1500);
 
