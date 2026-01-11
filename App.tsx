@@ -148,21 +148,23 @@ const AppContent: React.FC = () => {
   // Load Public Data (Equipment) immediately
   const loadEquipment = async () => {
     try {
-      // Add timeout to equipment fetch
+      // Add timeout to equipment fetch (Increased to 15s for cold starts)
       const fetchPromise = fetchEquipment();
-      const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 3000));
+      const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 15000));
       
       const dbEquip = await Promise.race([fetchPromise, timeoutPromise]);
       
       if (dbEquip && dbEquip.length > 0) {
         setEquipmentList(dbEquip);
       } else {
-        console.warn("Equipment fetch failed or empty, using mocks");
-        setEquipmentList(mockService.getEquipment());
+        // Only use mocks if we strictly have NO data and request failed
+        // But better to show empty state or error than fake data in production
+        console.warn("Equipment fetch failed or empty.");
+        // setEquipmentList(mockService.getEquipment()); // DISABLED MOCKS to prevent stale data confusion
       }
     } catch (e) {
       console.error("Load equipment error", e);
-      setEquipmentList(mockService.getEquipment());
+      // setEquipmentList(mockService.getEquipment()); // DISABLED MOCKS
     }
   };
 
@@ -207,10 +209,10 @@ const AppContent: React.FC = () => {
           return;
         }
 
-        // Add timeout to prevent hanging on initial load
+        // Add timeout to prevent hanging on initial load (Increased to 10s)
         const sessionPromise = supabase.auth.getSession();
         const timeoutPromise = new Promise((_, reject) => 
-            setTimeout(() => reject(new Error('Auth Timeout')), 5000)
+            setTimeout(() => reject(new Error('Auth Timeout')), 10000)
         );
 
         let data, error;
