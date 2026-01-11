@@ -24,6 +24,7 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
   const [loadingAi, setLoadingAi] = useState(false);
   const [tempAiSummary, setTempAiSummary] = useState<string | null>(null);
   const [showFullAi, setShowFullAi] = useState(false);
+  const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
 
   // Localized Content
   const displayName = language === 'kz' ? (equipment.name_kz || equipment.name) : language === 'en' ? (equipment.name_en || equipment.name) : equipment.name;
@@ -174,7 +175,20 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
             </div>
         </div>
 
-        <p className="text-sm text-gray-500 dark:text-gray-400 mb-6 line-clamp-2 leading-relaxed font-medium border-t border-gray-100 dark:border-brand-dark-700 pt-4">{displayDescription}</p>
+        <div className="relative">
+            <p className={`text-sm text-gray-500 dark:text-gray-400 mb-2 leading-relaxed font-medium border-t border-gray-100 dark:border-brand-dark-700 pt-4 transition-all duration-300 ${isDescriptionExpanded ? '' : 'line-clamp-2'}`}>
+                {displayDescription}
+            </p>
+            {displayDescription && displayDescription.length > 100 && (
+                <button 
+                    onClick={(e) => { e.stopPropagation(); setIsDescriptionExpanded(!isDescriptionExpanded); }}
+                    className="text-[10px] font-bold text-brand-yellow-500 uppercase tracking-wider hover:underline mb-6"
+                >
+                    {isDescriptionExpanded ? 'Свернуть' : 'Читать далее'}
+                </button>
+            )}
+            {!displayDescription || displayDescription.length <= 100 && <div className="mb-6"></div>}
+        </div>
         
         <div className="mt-auto">
            {currentAiSummary ? (
