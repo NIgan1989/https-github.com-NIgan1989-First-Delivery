@@ -22,6 +22,8 @@ export const LoginView: React.FC = () => {
   const [name, setName] = useState('');
   const [companyName, setCompanyName] = useState('');
 
+  const [showTrouble, setShowTrouble] = useState(false);
+
   useEffect(() => {
     const savedEmail = localStorage.getItem('fd_saved_email');
     if (savedEmail) {
@@ -31,20 +33,6 @@ export const LoginView: React.FC = () => {
   }, []);
 
   const [connectionStatus, setConnectionStatus] = useState<string | null>(null);
-
-  const checkConnection = async () => {
-      setConnectionStatus("Проверка соединения с Supabase...");
-      try {
-          const start = Date.now();
-          const { data, error } = await supabase.from('equipment').select('count', { count: 'exact', head: true });
-          const end = Date.now();
-          
-          if (error) throw error;
-          setConnectionStatus(`✅ Соединение есть! Пинг: ${end - start}мс`);
-      } catch (e: any) {
-          setConnectionStatus(`❌ Ошибка соединения: ${e.message || JSON.stringify(e)}`);
-      }
-  };
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -89,11 +77,17 @@ export const LoginView: React.FC = () => {
         
         try {
             const result = await Promise.race([signInPromise, timeoutPromise]) as any;
-
             if (result.error) throw result.error;
         } catch (err: any) {
-             console.warn("Standard login failed, trying REST fallback:", err);
-             // Fallback to REST API
+             console.warn("Standard login failed, attempting auto-fix and retry...", err);
+             
+             // AUTO-FIX: Clear auth tokens and retry via REST
+             // We can't know the exact key ID easily, so we clear anything starting with 'sb-'
+             Object.keys(localStorage).forEach(key => {
+                 if(key.startsWith('sb-')) localStorage.removeItem(key);
+             });
+             
+             // Retry with REST which is stateless/cleaner
              try {
                 await signInWithRest(email, password);
              } catch (restErr: any) {

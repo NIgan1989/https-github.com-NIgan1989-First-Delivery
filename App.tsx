@@ -224,6 +224,10 @@ const AppContent: React.FC = () => {
             error = result.error;
         } catch (e) {
             console.warn("⚠️ Auth check timed out or failed, assuming no session:", e);
+            // AUTO-FIX: Force clean state on timeout
+            await supabase.auth.signOut();
+            setUser(null);
+            userIdRef.current = null;
             if (isMounted) setLoading(false);
             return;
         }
