@@ -135,7 +135,7 @@ export const LoginView: React.FC = () => {
             </div>
             
             <div className="max-w-md">
-              <h2 className="text-4xl font-display font-black text-white leading-tight mb-6">Автопарк для партнеров компаний First Delivery</h2>
+              <h2 className="text-5xl font-sans font-bold text-white leading-tight mb-6">Автопарк для партнеров</h2>
             </div>
           </div>
           
@@ -163,10 +163,13 @@ export const LoginView: React.FC = () => {
 
           <div className="bg-white/60 dark:bg-brand-dark-900/60 backdrop-blur-xl border border-white/50 dark:border-brand-dark-800 p-8 sm:p-10 rounded-[2.5rem] shadow-2xl lg:bg-transparent lg:backdrop-blur-none lg:border-none lg:shadow-none lg:p-0">
             <header className="mb-10">
-               <h3 className="text-3xl font-display font-black text-gray-900 dark:text-white mb-2">{isSignUp ? 'Создать аккаунт' : 'С возвращением!'}</h3>
-               <p className="text-gray-500 dark:text-gray-400 font-medium">
-                 {isSignUp ? 'Начните работу с нами сегодня' : 'Войдите в свою учетную запись, чтобы продолжить'}
-               </p>
+              {isSignUp ? (
+                <>
+                  <h3 className="text-3xl font-sans font-bold text-gray-900 dark:text-white mb-2">Регистрация</h3>
+                </>
+              ) : (
+                <h3 className="text-3xl font-sans font-bold text-gray-900 dark:text-white mb-2">Авторизация</h3>
+              )}
             </header>
 
             <form onSubmit={handleAuth} className="space-y-5">
