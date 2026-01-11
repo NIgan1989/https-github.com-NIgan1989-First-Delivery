@@ -22,6 +22,7 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
   const { t, language } = useLanguage();
   const [activeTab, setActiveTab] = useState<'ALL' | RequestStatus>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
+  const [viewMode, setViewMode] = useState<'GRID' | 'LIST'>('GRID');
 
   // Admin sees all requests, Partner sees only theirs
   const visibleRequests = isAdmin ? requests : requests.filter(r => r.userId === userId);
@@ -77,17 +78,35 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
         </div>
         
         {/* Search Desktop */}
-        <div className="relative w-full sm:w-72">
-          <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none text-gray-400 dark:text-gray-600">
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
-          </div>
-          <input 
-            type="text"
-            placeholder={t('common.search')}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full h-10 pl-10 pr-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-brand-yellow/50 transition-all shadow-sm"
-          />
+        <div className="flex items-center gap-3 w-full sm:w-auto">
+            {/* View Toggle */}
+            <div className="flex bg-white dark:bg-gray-800 p-1 rounded-xl border border-gray-200 dark:border-gray-700">
+                <button 
+                    onClick={() => setViewMode('GRID')}
+                    className={`p-2 rounded-lg transition-all ${viewMode === 'GRID' ? 'bg-brand-yellow text-brand-dark shadow-sm' : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-300'}`}
+                >
+                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg>
+                </button>
+                <button 
+                    onClick={() => setViewMode('LIST')}
+                    className={`p-2 rounded-lg transition-all ${viewMode === 'LIST' ? 'bg-brand-yellow text-brand-dark shadow-sm' : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-300'}`}
+                >
+                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" /></svg>
+                </button>
+            </div>
+
+            <div className="relative w-full sm:w-72">
+              <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none text-gray-400 dark:text-gray-600">
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+              </div>
+              <input 
+                type="text"
+                placeholder={t('common.search')}
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full h-10 pl-10 pr-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-brand-yellow/50 transition-all shadow-sm"
+              />
+            </div>
         </div>
       </div>
 
@@ -115,6 +134,95 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
       </div>
 
       {/* List / Table for Desktop */}
+      {viewMode === 'LIST' ? (
+        <div className="bg-white dark:bg-gray-900/50 rounded-[2.5rem] border border-gray-200 dark:border-gray-800 overflow-hidden shadow-sm">
+            <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                    <thead>
+                        <tr className="bg-gray-50/50 dark:bg-gray-800/50 border-b border-gray-100 dark:border-gray-700">
+                            <th className="p-6 text-[10px] font-black text-gray-400 uppercase tracking-widest">ID</th>
+                            <th className="p-6 text-[10px] font-black text-gray-400 uppercase tracking-widest">Техника</th>
+                            {isAdmin && <th className="p-6 text-[10px] font-black text-gray-400 uppercase tracking-widest">Клиент</th>}
+                            <th className="p-6 text-[10px] font-black text-gray-400 uppercase tracking-widest">Период</th>
+                            <th className="p-6 text-[10px] font-black text-gray-400 uppercase tracking-widest text-right">Сумма</th>
+                            <th className="p-6 text-[10px] font-black text-gray-400 uppercase tracking-widest text-center">Статус</th>
+                            <th className="p-6 text-[10px] font-black text-gray-400 uppercase tracking-widest text-right">Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                        {filteredRequests.length > 0 ? (
+                            filteredRequests.map(req => (
+                                <tr key={req.id} className="group hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
+                                    <td className="p-6 text-xs font-bold text-gray-500">#{req.id.slice(-6).toUpperCase()}</td>
+                                    <td className="p-6">
+                                        <div className="font-bold text-gray-900 dark:text-white">{req.equipmentName}</div>
+                                    </td>
+                                    {isAdmin && (
+                                        <td className="p-6">
+                                            <div className="flex items-center gap-3">
+                                                <div className="w-8 h-8 rounded-full bg-brand-yellow text-brand-dark flex items-center justify-center font-black text-xs shadow-sm flex-shrink-0">
+                                                    {req.userName ? req.userName[0] : 'U'}
+                                                </div>
+                                                <div>
+                                                    <div className="text-sm font-bold text-gray-900 dark:text-white">{req.userName || 'Неизвестный'}</div>
+                                                    <div className="text-[10px] text-gray-500">{req.userPhone}</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    )}
+                                    <td className="p-6">
+                                        <div className="text-xs font-medium text-gray-600 dark:text-gray-300">
+                                            {new Date(req.startDate).toLocaleDateString(locale)} — {new Date(req.endDate).toLocaleDateString(locale)}
+                                        </div>
+                                        <div className="text-[10px] text-gray-400 mt-1">{req.rentDetails}</div>
+                                    </td>
+                                    <td className="p-6 text-right">
+                                        <span className="font-black text-brand-yellow">{req.totalPrice.toLocaleString()} ₸</span>
+                                    </td>
+                                    <td className="p-6 text-center">
+                                        <span className={`inline-flex px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border ${getStatusStyles(req.status)}`}>
+                                            {getStatusLabel(req.status)}
+                                        </span>
+                                    </td>
+                                    <td className="p-6 text-right">
+                                        <div className="flex justify-end items-center gap-2">
+                                            {/* Admin Actions */}
+                                            {isAdmin && req.status === RequestStatus.PENDING && onStatusChange ? (
+                                                <>
+                                                    <button onClick={() => onStatusChange(req.id, RequestStatus.REJECTED)} className="p-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors" title={t('requests.reject')}>
+                                                        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+                                                    </button>
+                                                    <button onClick={() => onStatusChange(req.id, RequestStatus.APPROVED)} className="p-2 text-green-500 hover:bg-green-50 rounded-lg transition-colors" title={t('requests.approve')}>
+                                                        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
+                                                    </button>
+                                                </>
+                                            ) : (
+                                                /* Edit Button for Partner/Admin */
+                                                req.status === RequestStatus.PENDING && onEditRequest && !isAdmin && (
+                                                    <button 
+                                                        onClick={() => onEditRequest(req)}
+                                                        className="text-[10px] font-black uppercase tracking-widest text-brand-yellow bg-brand-yellow/10 px-3 py-1.5 rounded-lg hover:bg-brand-yellow hover:text-brand-dark transition-all"
+                                                    >
+                                                        {t('requests.edit')}
+                                                    </button>
+                                                )
+                                            )}
+                                        </div>
+                                    </td>
+                                </tr>
+                            ))
+                        ) : (
+                            <tr>
+                                <td colSpan={isAdmin ? 7 : 6} className="p-12 text-center text-gray-500 font-medium">
+                                    {t('requests.empty')}
+                                </td>
+                            </tr>
+                        )}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+      ) : (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {filteredRequests.length > 0 ? (
           filteredRequests.map(req => (
@@ -213,6 +321,7 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
           </div>
         )}
       </div>
+      )}
     </div>
   );
 };
