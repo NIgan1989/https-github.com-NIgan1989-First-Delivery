@@ -24,8 +24,12 @@ export const CatalogView: React.FC<CatalogViewProps> = ({ equipmentList, userRol
   const [userLocation, setUserLocation] = useState<{lat: number, lng: number} | null>(null);
   const [isNearMeActive, setIsNearMeActive] = useState(false);
 
-  // Extract unique cities
-  const cities = ['ALL', ...Array.from(new Set(equipmentList.map(e => e.city).filter(Boolean)))];
+  // Extract unique cities (trim spaces and deduplicate properly)
+  const cities = ['ALL', ...Array.from(new Set(
+    equipmentList
+      .map(e => e.city ? e.city.trim() : null) // Trim whitespace
+      .filter(Boolean)
+  ))];
 
   const handleNearMe = () => {
     if (isNearMeActive) {
@@ -78,7 +82,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({ equipmentList, userRol
     const matchesSearch = currentName.toLowerCase().includes(searchQuery.toLowerCase());
     
     // City Filter
-    const matchesCity = selectedCity === 'ALL' || e.city === selectedCity;
+    const matchesCity = selectedCity === 'ALL' || (e.city && e.city.trim() === selectedCity);
 
     // Geo Filter (e.g., within 50km)
     let matchesGeo = true;
