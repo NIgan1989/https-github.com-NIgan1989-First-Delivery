@@ -135,14 +135,13 @@ export const LoginView: React.FC = () => {
             </div>
             
             <div className="max-w-md">
-              <h2 className="text-4xl font-display font-black text-white leading-tight mb-6">Ваш надежный партнер в мире спецтехники</h2>
-              <p className="text-xl text-gray-300 font-medium">Аренда тяжелой и легкой техники для ваших самых амбициозных проектов по всему Казахстану.</p>
+              <h2 className="text-4xl font-display font-black text-white leading-tight mb-6">Автопарк для партнеров компаний First Delivery</h2>
             </div>
           </div>
           
           <div className="flex gap-8 text-white/50 font-bold uppercase tracking-[0.2em] text-[10px]">
             <span>© 2025 First Delivery</span>
-            <span>г. Алматы, Казахстан</span>
+            <span>г. Павлодар, Казахстан</span>
           </div>
         </div>
       </div>
