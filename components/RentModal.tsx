@@ -99,6 +99,23 @@ export const RentModal: React.FC<RentModalProps> = ({ equipment, existingRequest
 
         {isEditable ? (
             <>
+                {/* Equipment Description Section */}
+                <div className="bg-brand-dark-50 dark:bg-brand-dark-800 border border-gray-200 dark:border-brand-dark-700 rounded-3xl p-6 mb-8">
+                    <h4 className="text-xs font-black text-gray-400 uppercase tracking-widest mb-3">Описание и характеристики</h4>
+                    <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed font-medium">
+                        {equipment.description || "Описание отсутствует"}
+                    </p>
+                    {equipment.aiSummary && (
+                        <div className="mt-4 pt-4 border-t border-gray-200 dark:border-brand-dark-700">
+                             <div className="flex items-center gap-2 mb-2">
+                                <span className="text-sm">✨</span>
+                                <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">AI Совет</span>
+                             </div>
+                             <p className="text-xs text-indigo-700 dark:text-indigo-300 italic">"{equipment.aiSummary}"</p>
+                        </div>
+                    )}
+                </div>
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
                     <Input
                         id="start-date"

@@ -96,7 +96,19 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
             {getTypeLabel(equipment.type)}
           </div>
           <h3 className="text-xl font-display font-bold text-gray-900 dark:text-white truncate mb-2 group-hover:text-brand-yellow-500 transition-colors">{displayName}</h3>
-          <p className="text-sm text-gray-500 dark:text-gray-400 line-clamp-1 mb-3 font-medium">{displayDescription}</p>
+          <div className="relative">
+              <p className={`text-sm text-gray-500 dark:text-gray-400 mb-2 leading-relaxed font-medium transition-all duration-300 ${isDescriptionExpanded ? '' : 'line-clamp-1'}`}>
+                  {displayDescription}
+              </p>
+              {displayDescription && displayDescription.length > 80 && (
+                  <button 
+                      onClick={(e) => { e.stopPropagation(); setIsDescriptionExpanded(!isDescriptionExpanded); }}
+                      className="text-[10px] font-bold text-brand-yellow-500 uppercase tracking-wider hover:underline mb-2"
+                  >
+                      {isDescriptionExpanded ? 'Свернуть' : 'Читать далее'}
+                  </button>
+              )}
+          </div>
           
           {currentAiSummary ? (
             <div onClick={toggleFullAi} className="flex items-center gap-2 text-xs text-indigo-500 dark:text-indigo-400 font-medium cursor-pointer hover:underline decoration-indigo-300">
