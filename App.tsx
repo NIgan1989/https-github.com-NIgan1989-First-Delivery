@@ -25,6 +25,7 @@ import { CatalogView } from './views/CatalogView';
 import { RequestsView } from './views/RequestsView';
 import { AdminDashboardView } from './views/AdminDashboardView';
 import { AdminEquipmentView } from './views/AdminEquipmentView';
+import { EquipmentFormView } from './views/EquipmentFormView';
 import { ProfileView } from './views/ProfileView';
 import { CalendarView } from './views/CalendarView';
 import { LanguageProvider } from './context/LanguageContext';
@@ -50,6 +51,7 @@ const AppContent: React.FC = () => {
   const [requests, setRequests] = useState<RentRequest[]>([]);
   
   const [selectedEquipment, setSelectedEquipment] = useState<Equipment | null>(null);
+  const [adminEditingEquipment, setAdminEditingEquipment] = useState<Equipment | null>(null);
   const [editingRequest, setEditingRequest] = useState<RentRequest | null>(null);
   const [toast, setToast] = useState<{ message: string; type: ToastType } | null>(null);
 
@@ -513,6 +515,25 @@ const AppContent: React.FC = () => {
     }
   };
 
+  const handleAdminAddClick = () => {
+    setAdminEditingEquipment(null);
+    setView('equipment_form');
+  };
+
+  const handleAdminEditClick = (eq: Equipment) => {
+    setAdminEditingEquipment(eq);
+    setView('equipment_form');
+  };
+
+  const handleEquipmentFormSubmit = async (data: Omit<Equipment, 'id'> | Equipment) => {
+    if (adminEditingEquipment) {
+        await handleUpdateEquipment(data as Equipment);
+    } else {
+        await handleAddEquipment(data as Omit<Equipment, 'id'>);
+    }
+    setView('admin_equipment');
+  };
+
   // Derived Equipment List with Real-time Availability based on Requests
   const getComputedEquipmentList = () => {
     const now = new Date();
@@ -619,10 +640,17 @@ const AppContent: React.FC = () => {
           {view === 'admin_equipment' && (
             <AdminEquipmentView 
               equipmentList={equipmentList} 
-              onAddEquipment={handleAddEquipment} 
-              onUpdateEquipment={handleUpdateEquipment}
+              onAddClick={handleAdminAddClick} 
+              onEditClick={handleAdminEditClick}
               onToggleAvailability={handleAvailabilityToggle}
               onDeleteEquipment={handleDeleteEquipment}
+            />
+          )}
+          {view === 'equipment_form' && (
+            <EquipmentFormView
+              initialData={adminEditingEquipment}
+              onSubmit={handleEquipmentFormSubmit}
+              onCancel={() => setView('admin_equipment')}
             />
           )}
           {view === 'profile' && (
