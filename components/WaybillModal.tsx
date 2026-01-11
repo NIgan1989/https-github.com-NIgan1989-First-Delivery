@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import ReactDOM from 'react-dom';
 import { Equipment, RentRequest, User, WaybillData } from '../types';
 import html2canvas from 'html2canvas';
@@ -39,6 +39,30 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
   const [activeTab, setActiveTab] = useState<'edit' | 'preview'>('edit');
   const [isDownloading, setIsDownloading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [scale, setScale] = useState(1);
+
+  // Auto-scale for mobile
+  useEffect(() => {
+    const calculateScale = () => {
+      if (activeTab === 'preview') {
+        const viewportWidth = window.innerWidth;
+        // 297mm is approx 1122px. We add some padding.
+        const docWidth = 1140; 
+        
+        if (viewportWidth < docWidth) { 
+           // Calculate scale to fit width with some margin
+           const newScale = (viewportWidth - 32) / 1122;
+           setScale(newScale);
+        } else {
+           setScale(1);
+        }
+      }
+    };
+
+    calculateScale();
+    window.addEventListener('resize', calculateScale);
+    return () => window.removeEventListener('resize', calculateScale);
+  }, [activeTab]);
 
   const handlePrint = () => {
     window.print();
@@ -284,13 +308,24 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
 
       {/* DOCUMENT CANVAS */}
       <div className={`
-        lg:pt-24 pt-20 pb-12 lg:pr-[320px] px-4 flex justify-center print:p-0 print:block w-full overflow-x-auto
+        lg:pt-24 pt-20 pb-12 lg:pr-[320px] px-4 flex justify-center print:p-0 print:block w-full overflow-x-hidden
         ${activeTab === 'preview' ? 'block' : 'hidden lg:flex'}
       `}>
-        <div className="min-w-[297mm]"> {/* Wrapper to ensure scroll */}
-            <div ref={printRef} className="bg-white text-black dark:text-black [&_*]:text-black p-[10mm] w-[297mm] min-h-[210mm] shadow-2xl print:shadow-none print:w-full print:h-full print:m-0 text-xs font-serif leading-snug relative mx-auto">
+        <div 
+             style={{ 
+                 width: scale < 1 ? 1122 * scale : 'auto',
+                 height: scale < 1 ? 794 * scale : 'auto'
+             }}
+             className="transition-all duration-300"
+         >
+            <div style={{ 
+                transform: `scale(${scale})`, 
+                transformOrigin: 'top left',
+                width: '297mm' // Ensure the transform container matches the content width
+            }}>
+                <div ref={printRef} className="bg-white text-black dark:text-black [&_*]:text-black p-[10mm] w-[297mm] min-h-[210mm] shadow-2xl print:shadow-none print:w-full print:h-full print:m-0 text-xs font-serif leading-snug relative mx-auto">
             
-            {/* Header Right */}
+                {/* Header Right */}
             <div className="text-right mb-6">
                 <p>Приложение 1</p>
                 <p>к Правилам перевозок грузов</p>
@@ -503,6 +538,7 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
                      </div>
                  </div>
             </div>
+        </div>
         </div>
       </div>
     </div>
