@@ -2,6 +2,8 @@ import React from 'react';
 import { Equipment, EquipmentType } from '../types';
 import { Tooltip } from '../components/Tooltip';
 import { useLanguage } from '../context/LanguageContext';
+import { Icons } from '../components/Icons';
+import { Button } from '../components/Button';
 
 interface AdminEquipmentViewProps {
   equipmentList: Equipment[];
@@ -35,130 +37,116 @@ export const AdminEquipmentView: React.FC<AdminEquipmentViewProps> = ({
   };
 
   const renderEquipmentCard = (eq: Equipment) => (
-    <div key={eq.id} className="group flex gap-4 items-center bg-white dark:bg-gray-800 p-3 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm dark:shadow-none relative overflow-hidden transition-all hover:bg-gray-50 dark:hover:bg-gray-750">
-      {!eq.isAvailable && <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-red-500"></div>}
-      
-      <img 
-        src={eq.imageUrl} 
-        alt="" 
-        className={`w-20 h-20 rounded-xl object-cover bg-gray-100 dark:bg-gray-700 transition-all ${!eq.isAvailable ? 'grayscale opacity-60' : ''}`}
-      />
-      
-      <div className="flex-1 min-w-0">
-        <p className="font-bold text-gray-900 dark:text-gray-100 truncate">{eq.name}</p>
-        <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 flex items-center gap-2">
-          <span className="bg-gray-100 dark:bg-gray-700 px-2 py-0.5 rounded-md">{getTypeName(eq.type)}</span> 
-          <span>{eq.pricePerHour.toLocaleString()} {t('catalog.per_hour')}</span>
-        </p>
+    <div key={eq.id} className="card flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 p-3 sm:pr-4 transition-colors hover:border-gray-300 dark:hover:border-gray-600">
+     <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
+      <div className="relative shrink-0">
+        <img
+          src={eq.imageUrl}
+          alt=""
+          loading="lazy"
+          className={`w-20 h-16 sm:w-24 sm:h-[72px] rounded-xl object-cover bg-gray-100 dark:bg-gray-700 ${!eq.isAvailable ? 'grayscale opacity-60' : ''}`}
+        />
       </div>
 
-      <div className="flex flex-col items-end gap-2 pl-2 z-10">
-          {/* Availability Toggle */}
-          <Tooltip content={eq.isAvailable ? t('admin_equipment.make_unavailable') : t('admin_equipment.make_available')} position="left">
-            <button 
-                type="button"
-                onClick={(e) => { e.stopPropagation(); onToggleAvailability(eq.id, eq.isAvailable); }}
-                className={`w-12 h-7 rounded-full transition-all relative focus:outline-none shadow-inner ${eq.isAvailable ? 'bg-green-500 dark:bg-green-600' : 'bg-gray-300 dark:bg-gray-600'}`}
-            >
-                <div className={`w-5 h-5 bg-white rounded-full shadow-md absolute top-1 transition-all duration-300 ${eq.isAvailable ? 'left-6' : 'left-1'}`}></div>
-            </button>
-          </Tooltip>
+      <div className="flex-1 min-w-0">
+        <p className="font-semibold text-gray-900 dark:text-white m-0 line-clamp-2 sm:line-clamp-1 leading-snug">{eq.name}</p>
+        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
+          <span className="tabular font-medium text-gray-700 dark:text-gray-300">{eq.pricePerHour.toLocaleString('ru-RU')} ₸ <span className="font-normal text-gray-500">{t('catalog.per_hour_label')}</span></span>
+          {eq.city && <span className="inline-flex items-center gap-1"><Icons.Pin size={12} />{eq.city}</span>}
+          <span className={`badge ${eq.isAvailable ? 'badge-success' : 'badge-error'}`}>
+            {eq.isAvailable ? t('catalog.available') : t('catalog.busy')}
+          </span>
+        </div>
+      </div>
 
-          <div className="flex gap-2">
-            {/* Edit Button */}
-            <Tooltip content={t('admin_equipment.edit')}>
-                <button 
-                type="button"
-                onClick={(e) => { e.stopPropagation(); onEditClick(eq); }}
-                className="p-1.5 text-gray-500 dark:text-gray-400 hover:text-white bg-gray-100 dark:bg-gray-700/50 hover:bg-gray-700 rounded-lg transition-colors"
-                >
-                <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                </svg>
-                </button>
-            </Tooltip>
-            {/* Delete Button */}
-            <Tooltip content={t('admin_equipment.delete')}>
-                <button 
-                type="button"
-                onClick={(e) => { e.stopPropagation(); onDeleteEquipment(eq.id); }}
-                className="p-1.5 text-red-500 dark:text-red-400 hover:text-white bg-red-50 dark:bg-red-900/20 hover:bg-red-600 rounded-lg transition-colors cursor-pointer"
-                >
-                <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                </svg>
-                </button>
-            </Tooltip>
-          </div>
+     </div>
+
+      <div className="flex items-center justify-between sm:justify-end gap-1 sm:gap-2 shrink-0 border-t sm:border-0 border-gray-100 dark:border-gray-700/60 pt-2 sm:pt-0">
+        <Tooltip content={eq.isAvailable ? t('admin_equipment.make_unavailable') : t('admin_equipment.make_available')} position="left">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={eq.isAvailable}
+            aria-label={eq.isAvailable ? t('admin_equipment.make_unavailable') : t('admin_equipment.make_available')}
+            onClick={(e) => { e.stopPropagation(); onToggleAvailability(eq.id, eq.isAvailable); }}
+            className={`w-11 h-6 rounded-full transition-colors relative mr-1 ${eq.isAvailable ? 'bg-success' : 'bg-gray-300 dark:bg-gray-600'}`}
+          >
+            <span className={`w-5 h-5 bg-white rounded-full shadow absolute top-0.5 transition-all duration-200 ${eq.isAvailable ? 'left-[22px]' : 'left-0.5'}`} />
+          </button>
+        </Tooltip>
+        <div className="flex items-center gap-1">
+        <Tooltip content={t('admin_equipment.edit')}>
+          <button
+            type="button"
+            aria-label={t('admin_equipment.edit')}
+            onClick={(e) => { e.stopPropagation(); onEditClick(eq); }}
+            className="w-9 h-9 rounded-xl flex items-center justify-center text-gray-500 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-700 transition-colors"
+          >
+            <Icons.Edit size={16} />
+          </button>
+        </Tooltip>
+        <Tooltip content={t('admin_equipment.delete')}>
+          <button
+            type="button"
+            aria-label={t('admin_equipment.delete')}
+            onClick={(e) => { e.stopPropagation(); onDeleteEquipment(eq.id); }}
+            className="w-9 h-9 rounded-xl flex items-center justify-center text-gray-400 hover:text-error hover:bg-error/10 transition-colors"
+          >
+            <Icons.Trash size={16} />
+          </button>
+        </Tooltip>
+        </div>
       </div>
     </div>
   );
 
-  return (
-    <div className="pb-28 pt-6 px-4 relative min-h-screen">
-      <div className="flex justify-between items-center mb-6">
-        <h2 className="text-3xl font-black text-gray-900 dark:text-white">{t('admin_equipment.title')}</h2>
-      </div>
+  const sections = [
+    { key: 'heavy', title: t('catalog.category_heavy'), items: heavyEquipment, dot: 'bg-orange-500' },
+    { key: 'light', title: t('catalog.category_light'), items: lightEquipment, dot: 'bg-sky-500' },
+    { key: 'cars', title: t('catalog.category_cars'), items: carsEquipment, dot: 'bg-emerald-500' },
+  ];
+  const availableCount = equipmentList.filter(e => e.isAvailable).length;
 
-      {/* Floating Action Button for Adding */}
+  return (
+    <div className="relative">
+      <header className="page-header">
+        <div>
+          <h1 className="page-title">{t('admin_equipment.title')}</h1>
+          <p className="page-subtitle">
+            Всего <span className="tabular font-medium text-gray-900 dark:text-white">{equipmentList.length}</span> · доступно <span className="tabular font-medium text-gray-900 dark:text-white">{availableCount}</span>
+          </p>
+        </div>
+        <Button onClick={onAddClick} leftIcon={<Icons.Plus size={18} />} className="hidden sm:inline-flex">
+          {t('admin_equipment.add_title')}
+        </Button>
+      </header>
+
+      {/* Mobile floating action button (above tab bar) */}
       <button
         onClick={onAddClick}
-        className="fixed bottom-24 right-6 w-14 h-14 bg-brand-yellow text-brand-dark rounded-full shadow-lg flex items-center justify-center text-2xl font-bold hover:scale-110 transition-transform z-50"
+        aria-label={t('admin_equipment.add_title')}
+        className="sm:hidden fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] w-14 h-14 bg-brand-yellow-500 text-gray-900 rounded-2xl shadow-raised flex items-center justify-center active:scale-95 transition-transform z-40"
       >
-        <svg xmlns="http://www.w3.org/2000/svg" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
-        </svg>
+        <Icons.Plus size={26} strokeWidth={2.2} />
       </button>
 
-      {/* Sections */}
-      <div>
-        {/* ГПМ */}
-        <div className="flex items-center gap-3 mb-4 mt-4">
-           <div className="h-px bg-gray-200 dark:bg-gray-700 flex-1"></div>
-           <h3 className="text-xl font-bold text-gray-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
-             <span>🏗️</span> {t('catalog.category_heavy')}
-           </h3>
-           <div className="h-px bg-gray-200 dark:bg-gray-700 flex-1"></div>
-        </div>
-        <div className="space-y-4">
-          {heavyEquipment.length > 0 ? (
-            heavyEquipment.map(renderEquipmentCard)
-          ) : (
-             <p className="text-center text-gray-500 text-sm py-4">{t('admin_equipment.list_empty')}</p>
-          )}
-        </div>
-
-        {/* Спецтехника */}
-        <div className="flex items-center gap-3 mb-4 mt-10">
-           <div className="h-px bg-gray-200 dark:bg-gray-700 flex-1"></div>
-           <h3 className="text-xl font-bold text-gray-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
-             <span>🚜</span> {t('catalog.category_light')}
-           </h3>
-           <div className="h-px bg-gray-200 dark:bg-gray-700 flex-1"></div>
-        </div>
-        <div className="space-y-4">
-          {lightEquipment.length > 0 ? (
-            lightEquipment.map(renderEquipmentCard)
-          ) : (
-             <p className="text-center text-gray-500 text-sm py-4">{t('admin_equipment.list_empty')}</p>
-          )}
-        </div>
-
-        {/* Машины */}
-        <div className="flex items-center gap-3 mb-4 mt-10">
-           <div className="h-px bg-gray-200 dark:bg-gray-700 flex-1"></div>
-           <h3 className="text-xl font-bold text-gray-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
-             <span>🛻</span> {t('catalog.category_cars')}
-           </h3>
-           <div className="h-px bg-gray-200 dark:bg-gray-700 flex-1"></div>
-        </div>
-        <div className="space-y-4">
-          {carsEquipment.length > 0 ? (
-            carsEquipment.map(renderEquipmentCard)
-          ) : (
-             <p className="text-center text-gray-500 text-sm py-4">{t('admin_equipment.list_empty')}</p>
-          )}
-        </div>
+      <div className="space-y-8">
+        {sections.map(sec => (
+          <section key={sec.key} aria-labelledby={`sec-${sec.key}`}>
+            <div className="flex items-center gap-2 mb-3">
+              <span className={`w-2 h-2 rounded-full ${sec.dot}`} />
+              <h2 id={`sec-${sec.key}`} className="text-base font-semibold m-0">{sec.title}</h2>
+              <span className="text-sm text-gray-400 tabular">{sec.items.length}</span>
+            </div>
+            {sec.items.length > 0 ? (
+              <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
+                {sec.items.map(renderEquipmentCard)}
+              </div>
+            ) : (
+              <p className="text-sm text-gray-500 py-6 text-center card border-dashed shadow-none m-0">{t('admin_equipment.list_empty')}</p>
+            )}
+          </section>
+        ))}
       </div>
     </div>
   );

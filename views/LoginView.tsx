@@ -3,6 +3,9 @@ import { Button } from '../components/Button';
 import { Input } from '../components/Input';
 import { UserRole } from '../types';
 import { supabase, signInWithRest } from '../services/supabase';
+import { Logo, LogoMark } from '../components/Logo';
+import { Icons } from '../components/Icons';
+import { SUPPORT_WHATSAPP_URL } from '../components/navItems';
 
 const ADMIN_EMAILS = [
   'aidar.karabalayev@firstdelivery.kz',
@@ -22,7 +25,7 @@ export const LoginView: React.FC = () => {
   const [name, setName] = useState('');
   const [companyName, setCompanyName] = useState('');
 
-  const [showTrouble, setShowTrouble] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     const savedEmail = localStorage.getItem('fd_saved_email');
@@ -113,161 +116,140 @@ export const LoginView: React.FC = () => {
     }
   };
 
+  const inputIcon = (Icon: React.FC<any>) => <Icon size={18} />;
+
   return (
-    <div className="min-h-screen flex bg-brand-light dark:bg-brand-dark-950 transition-colors font-sans">
-      {/* Left Side: Image & Branding (Desktop only) */}
-      <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden">
-        {/* <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1541625602330-2277a4c4b28d?q=80&w=1600&auto=format&fit=crop')] bg-cover bg-center"></div> */}
-        <div className="absolute inset-0 bg-brand-dark-900"></div>
-        <div className="absolute inset-0 bg-gradient-to-tr from-brand-dark-950 via-brand-dark-900/60 to-transparent"></div>
-        
-        <div className="relative z-10 p-16 flex flex-col justify-between w-full">
-          <div>
-            <div className="inline-flex items-center gap-4 mb-12">
-              <div className="bg-brand-yellow-500 w-14 h-14 rounded-2xl flex items-center justify-center text-brand-dark-900 font-black text-2xl border-4 border-brand-yellow-400/50 shadow-2xl">FD</div>
-              <h1 className="text-3xl font-display font-black text-white tracking-tighter">First Delivery</h1>
-            </div>
-            
-            <div className="max-w-md">
-              <h2 className="text-5xl font-sans font-bold text-white leading-tight mb-6">Автопарк для партнеров</h2>
-            </div>
+    <div className="min-h-screen flex bg-surface-canvas">
+      {/* Brand panel (desktop) */}
+      <aside className="hidden lg:flex lg:w-[46%] xl:w-1/2 relative overflow-hidden bg-gray-950 text-white">
+        {/* Industrial yellow/black hazard accent + soft glow */}
+        <div className="absolute -top-40 -right-40 w-[520px] h-[520px] rounded-full bg-brand-yellow-500/20 blur-3xl" />
+        <div
+          className="absolute bottom-0 inset-x-0 h-3 opacity-90"
+          style={{ backgroundImage: 'repeating-linear-gradient(-45deg, #FFCC00 0 14px, #0B0E14 14px 28px)' }}
+        />
+        <div
+          className="absolute inset-0 opacity-[0.06]"
+          style={{ backgroundImage: 'linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)', backgroundSize: '48px 48px' }}
+        />
+
+        <div className="relative z-10 p-12 xl:p-16 flex flex-col justify-between w-full">
+          <Logo size={44} inverted showTagline tagline="Аренда спецтехники" />
+
+          <div className="max-w-md">
+            <p className="text-sm font-medium text-brand-yellow-500 mb-4">Внутренний сервис филиала</p>
+            <h1 className="text-5xl font-bold text-white leading-[1.05] mb-6">
+              Спецтехника для объектов — в пару нажатий
+            </h1>
+            <p className="text-base text-white/60 max-w-sm">
+              Каталог автопарка, заявки на аренду, путевые листы и календарь загрузки в одном месте.
+            </p>
+
+            <dl className="mt-10 grid grid-cols-3 gap-6 border-t border-white/10 pt-8">
+              {[
+                { k: 'Города', v: 'Павлодар · Атырау' },
+                { k: 'Заявка', v: 'онлайн 24/7' },
+                { k: 'Документы', v: 'путевые листы' },
+              ].map((i) => (
+                <div key={i.k}>
+                  <dt className="text-xs text-white/45 mb-1">{i.k}</dt>
+                  <dd className="text-sm font-semibold text-white">{i.v}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
-          
-          <div className="flex gap-8 text-white/50 font-bold uppercase tracking-[0.2em] text-[10px]">
-            <span>© 2025 First Delivery</span>
-            <span>г. Павлодар, Казахстан</span>
+
+          <div className="flex gap-6 text-white/40 text-xs">
+            <span>© {new Date().getFullYear()} First Delivery</span>
+            <span>Казахстан</span>
           </div>
         </div>
-      </div>
+      </aside>
 
-      {/* Right Side: Auth Form */}
-      <div className="flex-1 flex flex-col items-center justify-center p-6 sm:p-12 lg:p-24 relative overflow-hidden">
-        {/* Mobile-only background elements */}
-        {/* <div className="lg:hidden absolute inset-0 bg-[url('https://images.unsplash.com/photo-1541625602330-2277a4c4b28d?q=80&w=800&auto=format&fit=crop')] bg-cover bg-center opacity-20 dark:opacity-20"></div> */}
-        <div className="lg:hidden absolute inset-0 bg-brand-dark-900 opacity-20 dark:opacity-20"></div>
-        <div className="lg:hidden absolute inset-0 bg-gradient-to-t from-brand-light via-brand-light/90 to-transparent dark:from-brand-dark-950 dark:via-brand-dark-950/80 dark:to-transparent"></div>
-
-        <div className="w-full max-w-md relative z-10 animate-slide-up">
-          {/* Mobile Header */}
-          <div className="lg:hidden mb-10 text-center">
-             <div className="bg-brand-yellow-500 inline-flex w-16 h-16 rounded-[1.8rem] items-center justify-center text-brand-dark-900 font-black text-2xl border-4 border-brand-yellow-400 mb-4 shadow-xl shadow-brand-yellow-500/20">FD</div>
-             <h2 className="text-2xl font-display font-black text-gray-900 dark:text-white">First Delivery</h2>
-             <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mt-1">Machinery Rental</p>
+      {/* Auth form */}
+      <main className="flex-1 flex flex-col items-center justify-center px-5 py-10 sm:p-12">
+        <div className="w-full max-w-[400px] animate-slide-up">
+          {/* Mobile brand */}
+          <div className="lg:hidden mb-10 flex flex-col items-center text-center">
+            <LogoMark size={64} />
+            <div className="mt-4 text-2xl font-extrabold tracking-[-0.03em] text-gray-900 dark:text-white">
+              First<span className="font-medium"> Delivery</span>
+            </div>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Аренда спецтехники · Павлодар, Атырау</p>
           </div>
 
-          <div className="bg-white/60 dark:bg-brand-dark-900/60 backdrop-blur-xl border border-white/50 dark:border-brand-dark-800 p-8 sm:p-10 rounded-[2.5rem] shadow-2xl lg:bg-transparent lg:backdrop-blur-none lg:border-none lg:shadow-none lg:p-0">
-            <header className="mb-10">
-              {isSignUp ? (
-                <>
-                  <h3 className="text-3xl font-sans font-bold text-gray-900 dark:text-white mb-2">Регистрация</h3>
-                </>
-              ) : (
-                <h3 className="text-3xl font-sans font-bold text-gray-900 dark:text-white mb-2">Авторизация</h3>
-              )}
-            </header>
+          <header className="mb-8">
+            <h2 className="text-3xl font-bold mb-2">{isSignUp ? 'Создать аккаунт' : 'Вход в систему'}</h2>
+            <p className="text-sm text-gray-500 dark:text-gray-400">
+              {isSignUp ? 'Заполните данные компании, чтобы оформлять заявки на технику.' : 'Войдите рабочей почтой, чтобы продолжить.'}
+            </p>
+          </header>
 
-            <form onSubmit={handleAuth} className="space-y-5">
-              {error && <div className="bg-error/10 border border-error/20 text-error text-xs p-4 rounded-2xl text-center font-bold animate-shake">{error}</div>}
-              {successMessage && <div className="bg-success/10 border border-success/20 text-success text-xs p-4 rounded-2xl text-center font-bold">{successMessage}</div>}
+          {/* Mode switch */}
+          <div className="segmented w-full mb-6" role="tablist">
+            <button type="button" role="tab" aria-selected={!isSignUp} onClick={() => { setIsSignUp(false); setError(null); }} className={`segmented-item flex-1 justify-center h-9 ${!isSignUp ? 'segmented-item-active' : ''}`}>Вход</button>
+            <button type="button" role="tab" aria-selected={isSignUp} onClick={() => { setIsSignUp(true); setError(null); }} className={`segmented-item flex-1 justify-center h-9 ${isSignUp ? 'segmented-item-active' : ''}`}>Регистрация</button>
+          </div>
 
-              {isSignUp && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <Input 
-                    id="name"
-                    name="name"
-                    label="Имя Фамилия"
-                    required
-                    type="text" 
-                    placeholder="Алихан Ибрагимов"
-                    value={name}
-                    autoComplete="name"
-                    onChange={e => setName(e.target.value)}
-                  />
-                  <Input 
-                    id="company"
-                    name="company"
-                    label="Компания"
-                    required
-                    type="text" 
-                    placeholder="ТОО СпецСтрой"
-                    value={companyName}
-                    autoComplete="organization"
-                    onChange={e => setCompanyName(e.target.value)}
-                  />
-                </div>
-              )}
-
-              <Input 
-                id="email"
-                name="email"
-                label="Электронная почта"
-                required
-                type="email" 
-                placeholder="example@mail.kz"
-                value={email}
-                autoComplete="email"
-                onChange={e => setEmail(e.target.value)}
-              />
-              
-              <Input 
-                id="password"
-                name="password"
-                label="Пароль"
-                required
-                type="password" 
-                placeholder="••••••••"
-                value={password}
-                autoComplete="current-password"
-                onChange={e => setPassword(e.target.value)}
-              />
-
-              {!isSignUp && (
-                <div className="flex items-center justify-between px-1">
-                  <label className="flex items-center cursor-pointer group select-none">
-                    <input
-                      type="checkbox"
-                      className="sr-only"
-                      checked={rememberMe}
-                      onChange={(e) => setRememberMe(e.target.checked)}
-                    />
-                    <div className={`w-5 h-5 rounded-md border transition-all flex items-center justify-center ${
-                      rememberMe ? 'bg-brand-yellow-500 border-brand-yellow-500 text-brand-dark-900' : 'bg-gray-100 dark:bg-brand-dark-800 border-gray-300 dark:border-brand-dark-700'
-                    }`}>
-                      {rememberMe && <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5 font-bold" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>}
-                    </div>
-                    <span className={`text-xs ml-2 font-bold ${rememberMe ? 'text-gray-900 dark:text-gray-200' : 'text-gray-500'}`}>Запомнить меня</span>
-                  </label>
-                  <button type="button" className="text-xs font-bold text-brand-yellow-500 hover:underline transition-all">Забыли пароль?</button>
-                </div>
-              )}
-
-              <Button 
-                type="submit" 
-                disabled={loading} 
-                variant="primary" 
-                fullWidth 
-                isLoading={loading}
-                className="h-14 text-base shadow-xl shadow-brand-yellow-500/20"
-              >
-                {isSignUp ? 'Зарегистрироваться' : 'Войти в систему'}
-              </Button>
-
-              <div className="text-center mt-8">
-                <p className="text-sm text-gray-500 font-medium">
-                  {isSignUp ? 'Уже есть аккаунт?' : 'Впервые у нас?'}
-                  <button 
-                    type="button" 
-                    onClick={() => setIsSignUp(!isSignUp)}
-                    className="ml-2 text-brand-yellow-500 font-black hover:underline transition-all"
-                  >
-                    {isSignUp ? 'Войти' : 'Создать аккаунт'}
-                  </button>
-                </p>
+          <form onSubmit={handleAuth} className="space-y-4" noValidate={false}>
+            {error && (
+              <div role="alert" className="flex items-start gap-3 bg-error/10 border border-error/20 text-error-dark dark:text-red-400 text-sm p-3.5 rounded-xl animate-shake">
+                <Icons.Alert size={18} className="mt-0.5 shrink-0" />
+                <span>{error}</span>
               </div>
-            </form>
-          </div>
+            )}
+            {successMessage && (
+              <div role="status" className="flex items-start gap-3 bg-success/10 border border-success/20 text-success-dark dark:text-green-400 text-sm p-3.5 rounded-xl">
+                <Icons.CheckCircle size={18} className="mt-0.5 shrink-0" />
+                <span>{successMessage}</span>
+              </div>
+            )}
+
+            {isSignUp && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <Input id="name" name="name" label="Имя и фамилия" required type="text" placeholder="Алихан Ибрагимов" value={name} autoComplete="name" onChange={e => setName(e.target.value)} />
+                <Input id="company" name="company" label="Компания" required type="text" placeholder="ТОО «СпецСтрой»" value={companyName} autoComplete="organization" onChange={e => setCompanyName(e.target.value)} />
+              </div>
+            )}
+
+            <Input id="email" name="email" label="Электронная почта" required type="email" inputMode="email" placeholder="name@company.kz" value={email} autoComplete="email" leftIcon={inputIcon(Icons.Mail)} onChange={e => setEmail(e.target.value)} />
+
+            <div>
+              <Input id="password" name="password" label="Пароль" required type={showPassword ? 'text' : 'password'} placeholder="Минимум 6 символов" value={password} autoComplete={isSignUp ? 'new-password' : 'current-password'} leftIcon={inputIcon(Icons.Lock)}
+                rightSlot={
+                  <button type="button" onClick={() => setShowPassword(v => !v)} className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 p-1" aria-label={showPassword ? 'Скрыть пароль' : 'Показать пароль'}>
+                    {showPassword ? <Icons.EyeOff size={18} /> : <Icons.Eye size={18} />}
+                  </button>
+                }
+                onChange={e => setPassword(e.target.value)} />
+            </div>
+
+            {!isSignUp && (
+              <div className="flex items-center justify-between">
+                <label className="flex items-center gap-2 cursor-pointer select-none text-sm text-gray-600 dark:text-gray-300">
+                  <input
+                    type="checkbox"
+                    className="w-4 h-4 rounded border-gray-300 dark:border-gray-600 accent-brand-yellow-500"
+                    checked={rememberMe}
+                    onChange={(e) => setRememberMe(e.target.checked)}
+                  />
+                  Запомнить меня
+                </label>
+                <a href={SUPPORT_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-accent hover:underline">Забыли пароль?</a>
+              </div>
+            )}
+
+            <Button type="submit" disabled={loading} variant="primary" fullWidth isLoading={loading} size="lg" className="!mt-6">
+              {isSignUp ? 'Зарегистрироваться' : 'Войти'}
+            </Button>
+          </form>
+
+          <p className="mt-8 text-center text-xs text-gray-500 dark:text-gray-400">
+            Нужна помощь со входом?{' '}
+            <a href={SUPPORT_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="font-medium text-accent hover:underline">Написать в WhatsApp</a>
+          </p>
         </div>
-      </div>
+      </main>
     </div>
   );
 };

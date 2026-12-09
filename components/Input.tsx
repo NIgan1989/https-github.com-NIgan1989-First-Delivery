@@ -3,52 +3,53 @@ import React from 'react';
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   error?: string;
+  hint?: string;
   leftIcon?: React.ReactNode;
+  rightSlot?: React.ReactNode;
   fullWidth?: boolean;
 }
 
-export const Input: React.FC<InputProps> = ({ 
-  label, 
-  error, 
-  leftIcon, 
-  fullWidth = true, 
-  className = '', 
-  ...props 
+export const Input: React.FC<InputProps> = ({
+  label,
+  error,
+  hint,
+  leftIcon,
+  rightSlot,
+  fullWidth = true,
+  className = '',
+  id,
+  ...props
 }) => {
+  const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
   return (
     <div className={`${fullWidth ? 'w-full' : ''} ${className}`}>
       {label && (
-        <label className="block text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-2 ml-1">
+        <label htmlFor={id} className="label">
           {label}
         </label>
       )}
       <div className="relative group">
         {leftIcon && (
-          <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none text-gray-400 group-focus-within:text-brand-yellow-500 transition-colors">
+          <div className="absolute inset-y-0 left-3.5 flex items-center pointer-events-none text-gray-400 group-focus-within:text-gray-700 dark:group-focus-within:text-gray-200 transition-colors">
             {leftIcon}
           </div>
         )}
         <input
-          className={`
-            w-full bg-brand-dark-50 dark:bg-brand-dark-900 
-            border border-gray-200 dark:border-brand-dark-700 
-            focus:border-brand-yellow-500 focus:ring-1 focus:ring-brand-yellow-500/20
-            text-gray-900 dark:text-white text-[15px]
-            rounded-xl outline-none transition-all duration-200
-            disabled:opacity-50 disabled:cursor-not-allowed
-            placeholder-gray-400 dark:placeholder-gray-600
-            ${leftIcon ? 'pl-10' : 'pl-3.5'} 
-            ${error ? 'border-error bg-error/5 focus:border-error focus:ring-error/20' : 'hover:border-gray-300 dark:hover:border-brand-dark-600'}
-            h-11 pr-3.5
-          `}
+          id={id}
+          aria-invalid={!!error || undefined}
+          aria-describedby={describedBy}
+          className={`field disabled:opacity-50 disabled:cursor-not-allowed ${leftIcon ? 'pl-10' : ''} ${rightSlot ? 'pr-11' : ''} ${
+            error ? '!border-error focus:!ring-error/15' : ''
+          }`}
           {...props}
         />
+        {rightSlot && <div className="absolute inset-y-0 right-2 flex items-center">{rightSlot}</div>}
       </div>
-      {error && (
-        <p className="mt-1.5 ml-1 text-xs font-bold text-error animate-slide-up">
-          {error}
-        </p>
-      )}
+      {error ? (
+        <p id={`${id}-error`} className="mt-1.5 text-xs font-medium text-error">{error}</p>
+      ) : hint ? (
+        <p id={`${id}-hint`} className="mt-1.5 text-xs text-gray-500">{hint}</p>
+      ) : null}
     </div>
   );
 };

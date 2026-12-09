@@ -3,6 +3,7 @@ import { Button } from '../components/Button';
 import { Equipment, EquipmentType } from '../types';
 import { Tooltip } from '../components/Tooltip';
 import { useLanguage } from '../context/LanguageContext';
+import { Icons } from '../components/Icons';
 
 interface EquipmentFormViewProps {
   initialData?: Equipment | null;
@@ -74,89 +75,80 @@ export const EquipmentFormView: React.FC<EquipmentFormViewProps> = ({ initialDat
   };
 
   return (
-    <div className="pb-28 pt-6 px-4 max-w-3xl mx-auto">
-      <div className="flex items-center gap-4 mb-6">
-        <button 
+    <div className="max-w-2xl">
+      <div className="mb-6">
+        <button
           onClick={onCancel}
-          className="w-10 h-10 rounded-xl bg-white dark:bg-gray-800 flex items-center justify-center text-gray-500 hover:text-gray-900 dark:hover:text-white shadow-sm border border-gray-200 dark:border-gray-700 transition-colors"
+          className="inline-flex items-center gap-1 -ml-2 h-9 px-2 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors mb-2"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
-          </svg>
+          <Icons.ChevronLeft size={18} /> {t('admin_equipment.title')}
         </button>
-        <h2 className="text-3xl font-black text-gray-900 dark:text-white">
+        <h1 className="page-title">
           {initialData ? t('admin_equipment.edit_title') : t('admin_equipment.add_title')}
-        </h2>
+        </h1>
       </div>
-      
-      <div className="bg-white dark:bg-gray-800 p-5 rounded-3xl shadow-lg border border-gray-200 dark:border-gray-700">
-        <div className="space-y-4">
-          
-          {/* Image Upload */}
-          <div className="flex items-center gap-4 bg-gray-50 dark:bg-gray-900 p-3 rounded-2xl border border-gray-200 dark:border-gray-700 border-dashed">
-            <div className={`w-20 h-20 rounded-xl flex items-center justify-center overflow-hidden bg-gray-200 dark:bg-gray-800 relative`}>
-              {image ? (
-                <img src={image} alt="Preview" className="w-full h-full object-cover" />
-              ) : (
-                <span className="text-2xl opacity-30">📷</span>
-              )}
-            </div>
-            <div className="flex-1">
-               <label className="block w-full">
-                 <input type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
-                 <Tooltip content={t('admin_equipment.image_upload')}>
-                    <div className="w-full py-2 px-4 rounded-xl border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 text-sm font-bold text-center cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white transition-colors">
-                    {image ? t('admin_equipment.image_change') : t('admin_equipment.image_upload')}
-                    </div>
-                 </Tooltip>
-               </label>
-               <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-2 text-center">{t('admin_equipment.supported_formats')}</p>
-            </div>
-          </div>
 
-          <input 
-            type="text" 
-            placeholder={t('admin_equipment.name_placeholder')}
-            className="w-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl p-3 outline-none focus:border-brand-yellow text-gray-900 dark:text-white transition-colors text-sm placeholder-gray-400 dark:placeholder-gray-500 shadow-sm"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <select 
-              className="w-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl p-3 outline-none text-sm appearance-none text-gray-900 dark:text-white shadow-sm"
-              value={type}
-              onChange={(e) => setType(e.target.value as EquipmentType)}
-            >
-              <option value={EquipmentType.HEAVY}>{t('catalog.category_heavy')}</option>
-              <option value={EquipmentType.LIGHT}>{t('catalog.category_light')}</option>
-              <option value={EquipmentType.CARS}>{t('catalog.category_cars')}</option>
-            </select>
-            <input 
-              type="number" 
-              placeholder={t('admin_equipment.price_placeholder')}
-              className="w-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl p-3 outline-none focus:border-brand-yellow text-gray-900 dark:text-white transition-colors text-sm placeholder-gray-400 dark:placeholder-gray-500 shadow-sm"
-              value={price}
-              onChange={(e) => setPrice(e.target.value)}
-            />
+      <form className="card p-5 sm:p-6 space-y-5" onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
+        {/* Photo */}
+        <div className="flex items-center gap-4">
+          <div className="w-24 h-[72px] rounded-xl flex items-center justify-center overflow-hidden bg-gray-100 dark:bg-gray-900 border border-dashed border-gray-300 dark:border-gray-700 text-gray-400 shrink-0">
+            {image ? <img src={image} alt="" className="w-full h-full object-cover" /> : <Icons.Truck size={28} />}
           </div>
-          <input 
-            type="text" 
-            placeholder={t('admin_equipment.city_placeholder')}
-            className="w-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl p-3 outline-none focus:border-brand-yellow text-gray-900 dark:text-white transition-colors text-sm placeholder-gray-400 dark:placeholder-gray-500 shadow-sm"
-            value={city}
-            onChange={(e) => setCity(e.target.value)}
-          />
-          <textarea 
-            placeholder={t('admin_equipment.desc_placeholder')}
-            className="w-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl p-3 outline-none focus:border-brand-yellow text-gray-900 dark:text-white transition-colors h-20 resize-none text-sm placeholder-gray-400 dark:placeholder-gray-500 shadow-sm"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-          />
-          <Button fullWidth onClick={handleSubmit} className="shadow-none" variant="primary">
+          <div className="min-w-0">
+            <label className="inline-flex">
+              <input type="file" accept="image/*" className="sr-only" onChange={handleImageUpload} />
+              <span className="inline-flex items-center h-9 px-3.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm font-medium text-gray-700 dark:text-gray-200 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                {image ? t('admin_equipment.image_change') : t('admin_equipment.image_upload')}
+              </span>
+            </label>
+            <p className="text-xs text-gray-500 mt-1.5 mb-0">{t('admin_equipment.supported_formats')}</p>
+          </div>
+        </div>
+
+        <div>
+          <label htmlFor="eq-name" className="label">{t('admin_equipment.name_placeholder').split(' (')[0]}</label>
+          <input id="eq-name" type="text" required placeholder={t('admin_equipment.name_placeholder')} className="field" value={name} onChange={(e) => setName(e.target.value)} />
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label htmlFor="eq-type" className="label">Категория</label>
+            <div className="relative">
+              <select id="eq-type" className="field appearance-none pr-9 cursor-pointer" value={type} onChange={(e) => setType(e.target.value as EquipmentType)}>
+                <option value={EquipmentType.HEAVY}>{t('catalog.category_heavy')}</option>
+                <option value={EquipmentType.LIGHT}>{t('catalog.category_light')}</option>
+                <option value={EquipmentType.CARS}>{t('catalog.category_cars')}</option>
+              </select>
+              <Icons.ChevronDown size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+            </div>
+          </div>
+          <div>
+            <label htmlFor="eq-price" className="label">{t('admin_equipment.price_placeholder')}</label>
+            <div className="relative">
+              <input id="eq-price" type="number" inputMode="numeric" min={0} required placeholder="15000" className="field pr-10 tabular" value={price} onChange={(e) => setPrice(e.target.value)} />
+              <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-sm text-gray-400 pointer-events-none">₸</span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label htmlFor="eq-city" className="label">{t('catalog.filter_city')}</label>
+          <input id="eq-city" type="text" list="eq-city-list" placeholder="Павлодар" className="field" value={city} onChange={(e) => setCity(e.target.value)} />
+          <datalist id="eq-city-list"><option value="Павлодар" /><option value="Атырау" /></datalist>
+        </div>
+
+        <div>
+          <label htmlFor="eq-desc" className="label">{t('admin_equipment.desc_placeholder').replace('...', '')}</label>
+          <textarea id="eq-desc" rows={4} placeholder="Гос. номер, год выпуска, грузоподъёмность…" className="field h-auto py-3 resize-y" value={description} onChange={(e) => setDescription(e.target.value)} />
+        </div>
+
+        <div className="flex flex-col-reverse sm:flex-row gap-3 pt-1">
+          <Button type="button" variant="secondary" onClick={onCancel} className="sm:flex-1">{t('common.cancel')}</Button>
+          <Button type="submit" variant="primary" className="sm:flex-[2]">
             {initialData ? t('admin_equipment.save_btn') : t('admin_equipment.add_btn')}
           </Button>
         </div>
-      </div>
+      </form>
     </div>
   );
 };

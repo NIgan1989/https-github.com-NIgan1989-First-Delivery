@@ -22,10 +22,10 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({ equipment, o
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-gray-950/60 backdrop-blur-sm p-4">
       <div className="bg-white dark:bg-gray-800 rounded-3xl p-6 w-full max-w-md shadow-2xl border border-gray-200 dark:border-gray-700 animate-slide-up">
         <div className="flex justify-between items-center mb-6">
-          <h3 className="text-xl font-black text-gray-900 dark:text-white">Техническое обслуживание</h3>
+          <h3 className="text-xl font-bold text-gray-900 dark:text-white">Техническое обслуживание</h3>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
             <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
@@ -34,30 +34,30 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({ equipment, o
         </div>
 
         <div className="mb-6">
-          <h4 className="font-bold text-gray-900 dark:text-white mb-1">{equipment.name}</h4>
-          <p className="text-xs text-gray-500 uppercase tracking-wider">{equipment.type}</p>
+          <h4 className="font-semibold text-gray-900 dark:text-white mb-1">{equipment.name}</h4>
+          <p className="text-xs text-gray-500 ">{equipment.type}</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Дата проведения</label>
+            <label className="label">Дата проведения</label>
             <input 
               type="date" 
               required
               value={date}
               onChange={e => setDate(e.target.value)}
-              className="w-full bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl p-3 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-yellow/50 outline-none"
+              className="field h-auto py-2.5"
             />
           </div>
           
           <div>
-            <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Описание работ</label>
+            <label className="label">Описание работ</label>
             <textarea 
               rows={3}
               placeholder="Замена масла, фильтров..."
               value={description}
               onChange={e => setDescription(e.target.value)}
-              className="w-full bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl p-3 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-yellow/50 outline-none"
+              className="field h-auto py-2.5"
             />
           </div>
 
@@ -72,7 +72,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({ equipment, o
             <button 
               type="submit" 
               disabled={loading}
-              className="flex-1 py-3 rounded-xl bg-brand-yellow text-brand-dark font-bold hover:bg-yellow-400 transition-colors shadow-lg shadow-brand-yellow/20 disabled:opacity-50 flex justify-center"
+              className="flex-1 py-3 rounded-xl bg-brand-yellow text-brand-dark font-bold hover:bg-yellow-400 transition-colors disabled:opacity-50 flex justify-center"
             >
               {loading ? <div className="w-5 h-5 border-2 border-brand-dark/30 border-t-brand-dark rounded-full animate-spin"></div> : 'Сохранить'}
             </button>

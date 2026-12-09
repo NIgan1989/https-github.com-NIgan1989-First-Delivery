@@ -6,6 +6,7 @@ import { Tooltip } from '../components/Tooltip';
 import { WaybillModal } from '../components/WaybillModal';
 import { MaintenanceModal } from '../components/MaintenanceModal';
 import { getAllProfiles, updateWaybillDataInDb } from '../services/supabase';
+import { Icons } from '../components/Icons';
 
 interface AdminDashboardViewProps {
   requests: RentRequest[];
@@ -110,95 +111,105 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   // --- RENDERERS ---
 
   const renderTabs = () => (
-    <div className="flex gap-2 mb-6 overflow-x-auto pb-2 no-scrollbar">
+    <div className="-mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto no-scrollbar mb-6">
+      <div className="segmented" role="tablist">
        {[
-         { id: 'OVERVIEW', label: 'Обзор', icon: '📊' },
-         { id: 'USERS', label: 'Пользователи', icon: '👥' },
-         { id: 'MAINTENANCE', label: 'Обслуживание', icon: '🔧' },
-         { id: 'WAYBILLS', label: 'Путевые листы', icon: '📄' },
-       ].map(tab => (
-         <button
-           key={tab.id}
-           onClick={() => setActiveTab(tab.id as any)}
-           className={`
-             flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-all border
-             ${activeTab === tab.id
-               ? 'bg-brand-yellow text-brand-dark border-brand-yellow shadow-lg shadow-brand-yellow/20'
-               : 'bg-white dark:bg-gray-800 text-gray-500 dark:text-gray-400 border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700'}
-           `}
-         >
-           <span>{tab.icon}</span> {tab.label}
-         </button>
-       ))}
+         { id: 'OVERVIEW', label: 'Обзор', icon: Icons.Catalog },
+         { id: 'USERS', label: 'Пользователи', icon: Icons.User },
+         { id: 'MAINTENANCE', label: 'Обслуживание', icon: Icons.Wrench },
+         { id: 'WAYBILLS', label: 'Путевые листы', icon: Icons.Requests },
+       ].map(tab => {
+         const Icon = tab.icon;
+         const active = activeTab === tab.id;
+         return (
+           <button
+             key={tab.id}
+             role="tab"
+             aria-selected={active}
+             onClick={() => setActiveTab(tab.id as any)}
+             className={`segmented-item h-9 whitespace-nowrap ${active ? 'segmented-item-active' : ''}`}
+           >
+             <Icon size={16} /> {tab.label}
+           </button>
+         );
+       })}
+      </div>
     </div>
   );
 
+  const StatCard = ({ value, label, tone = 'default', icon: Icon }: { value: React.ReactNode; label: string; tone?: 'default' | 'warning' | 'error' | 'success'; icon: React.FC<any> }) => {
+    const toneCls = {
+      default: 'bg-gray-100 text-gray-600 dark:bg-gray-700/60 dark:text-gray-300',
+      warning: 'bg-warning/10 text-warning',
+      error: 'bg-error/10 text-error',
+      success: 'bg-success/10 text-success',
+    }[tone];
+    return (
+      <div className="card p-4 sm:p-5">
+        <span className={`w-9 h-9 rounded-xl flex items-center justify-center mb-3 ${toneCls}`}><Icon size={18} /></span>
+        <div className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white tabular leading-none">{value}</div>
+        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1.5 mb-0">{label}</p>
+      </div>
+    );
+  };
+
   const renderOverview = () => (
-    <div className="space-y-6">
-        <div className="rounded-[2rem] p-8 shadow-xl relative overflow-hidden bg-gradient-to-br from-brand-yellow via-yellow-500 to-yellow-600 shadow-brand-yellow/20">
-          <div className="relative z-10 text-white">
-            <p className="font-bold text-xs uppercase tracking-wider opacity-80 mb-1">Общая выручка</p>
-            <h3 className="text-5xl font-black tracking-tight mb-4 text-brand-dark">
-              {totalMoney.toLocaleString()} <span className="text-3xl opacity-70">₸</span>
-            </h3>
-            <div className="flex items-center gap-2 text-sm font-bold bg-black/10 inline-flex px-3 py-1.5 rounded-lg text-white">
-              <span>↗ Поступления</span>
-              <span className="opacity-60 font-normal">за всё время</span>
+    <div className="space-y-4">
+        <div className="rounded-3xl p-6 sm:p-8 relative overflow-hidden bg-gray-950 text-white border border-gray-800">
+          <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-brand-yellow-500/20 blur-3xl" />
+          <div
+            className="absolute bottom-0 inset-x-0 h-1.5 opacity-80"
+            style={{ backgroundImage: 'repeating-linear-gradient(-45deg, #FFCC00 0 10px, transparent 10px 20px)' }}
+          />
+          <div className="relative z-10">
+            <p className="text-sm text-white/60 mb-1">Общая выручка</p>
+            <div className="text-4xl sm:text-5xl font-bold tracking-tight mb-4 tabular">
+              {totalMoney.toLocaleString('ru-RU')} <span className="text-3xl text-brand-yellow-500">₸</span>
             </div>
+            <span className="inline-flex items-center gap-2 text-xs font-medium bg-white/10 px-2.5 py-1 rounded-full">
+              Поступления <span className="text-white/50">· за всё время</span>
+            </span>
           </div>
-          <div className="absolute -right-6 -bottom-10 text-9xl opacity-10 rotate-12 text-white">💰</div>
         </div>
-        
-        <div className="grid grid-cols-2 gap-4">
-            <div className="bg-white dark:bg-gray-800 p-6 rounded-[2rem] border border-gray-200 dark:border-gray-700">
-              <h4 className="text-3xl font-black text-gray-900 dark:text-white mb-1">{pendingCount}</h4>
-              <p className="text-xs text-gray-500 uppercase font-bold">В ожидании</p>
-            </div>
-            <div className="bg-white dark:bg-gray-800 p-6 rounded-[2rem] border border-gray-200 dark:border-gray-700">
-              <h4 className="text-3xl font-black text-gray-900 dark:text-white mb-1">{utilizationRate}%</h4>
-              <p className="text-xs text-gray-500 uppercase font-bold">Загрузка парка</p>
-            </div>
-            <div className="bg-white dark:bg-gray-800 p-6 rounded-[2rem] border border-gray-200 dark:border-gray-700">
-              <h4 className="text-3xl font-black text-gray-900 dark:text-white mb-1">{requests.length}</h4>
-              <p className="text-xs text-gray-500 uppercase font-bold">Всего заявок</p>
-            </div>
-            <div className="bg-white dark:bg-gray-800 p-6 rounded-[2rem] border border-gray-200 dark:border-gray-700">
-              <h4 className="text-3xl font-black text-gray-900 dark:text-white mb-1 text-red-500">{rejectedCount}</h4>
-              <p className="text-xs text-gray-500 uppercase font-bold">Отклонено</p>
-            </div>
+
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <StatCard value={pendingCount} label="В ожидании" tone="warning" icon={Icons.Clock} />
+            <StatCard value={`${utilizationRate}%`} label="Загрузка парка" tone="success" icon={Icons.Truck} />
+            <StatCard value={requests.length} label="Всего заявок" icon={Icons.Requests} />
+            <StatCard value={rejectedCount} label="Отклонено" tone="error" icon={Icons.XCircle} />
         </div>
     </div>
   );
 
   const renderUsers = () => (
-    <div className="space-y-4">
+    <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
         {loadingUsers ? (
-            <div className="text-center py-12 text-gray-500">Загрузка пользователей...</div>
+            <div className="xl:col-span-2 text-center py-12 text-sm text-gray-500">Загрузка пользователей…</div>
         ) : (
             allUsers.map(u => {
                 const whatsappLink = u.phone ? `https://wa.me/${u.phone.replace(/[^\d]/g, '')}` : '#';
                 return (
-                    <div key={u.id} className="bg-white dark:bg-gray-800 p-5 rounded-[1.5rem] border border-gray-200 dark:border-gray-700 flex items-start gap-4">
-                        <div className="w-12 h-12 rounded-2xl bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-lg font-bold text-gray-500 overflow-hidden flex-shrink-0">
+                    <div key={u.id} className="card p-4 sm:p-5 flex items-start gap-4">
+                        <div className="w-11 h-11 rounded-full bg-brand-yellow-100 text-brand-yellow-800 dark:bg-brand-yellow-500/15 dark:text-brand-yellow-400 flex items-center justify-center text-base font-semibold overflow-hidden flex-shrink-0">
                             {u.avatarUrl ? <img src={u.avatarUrl} className="w-full h-full object-cover" alt=""/> : u.name[0]}
                         </div>
                         <div className="flex-1 min-w-0">
                             <div className="flex justify-between items-start mb-1">
-                                <h4 className="font-bold text-gray-900 dark:text-white text-base">{u.name}</h4>
-                                <span className="px-2 py-0.5 bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400 text-[10px] font-black uppercase rounded-md">
+                                <h4 className="font-semibold text-gray-900 dark:text-white text-base m-0">{u.name}</h4>
+                                <span className={`badge ${u.role === UserRole.PARTNER ? 'badge-neutral' : 'badge-warning'}`}>
                                     {u.role === UserRole.PARTNER ? 'Партнер' : 'Админ'}
                                 </span>
                             </div>
                             <div className="text-sm text-gray-500 mb-2">
-                                {u.jobTitle ? <span className="font-bold text-gray-700 dark:text-gray-300">{u.jobTitle}</span> : 'Должность не указана'} • {u.companyName || 'Компания не указана'}
+                                {u.jobTitle ? <span className="font-medium text-gray-700 dark:text-gray-300">{u.jobTitle}</span> : 'Должность не указана'} · {u.companyName || 'Компания не указана'}
                             </div>
                             <div className="text-xs text-gray-400 mb-2 flex items-center gap-1">
                                 <svg xmlns="http://www.w3.org/2000/svg" className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
                                 {u.city || 'Город не указан'}
                             </div>
                             <div className="flex gap-2 text-xs">
-                                <a href={`mailto:${u.email}`} className="text-brand-yellow hover:underline">{u.email}</a>
-                                {u.phone && <a href={`tel:${u.phone}`} className="text-gray-400 hover:text-white">{u.phone}</a>}
+                                <a href={`mailto:${u.email}`} className="text-accent hover:underline">{u.email}</a>
+                                {u.phone && <a href={`tel:${u.phone}`} className="text-gray-500 hover:text-gray-900 dark:hover:text-white">{u.phone}</a>}
                             </div>
                         </div>
                     </div>
@@ -216,8 +227,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     });
 
     return (
-        <div className="space-y-4">
-            <div className="text-xs text-gray-400 uppercase font-bold px-1 mb-2">Нажмите для обновления статуса ТО</div>
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
+            <p className="xl:col-span-2 text-sm text-gray-500 mb-1">Нажмите на технику, чтобы отметить ТО</p>
             {sortedEquipment.map(eq => {
                 const lastMaint = eq.lastMaintenanceDate ? new Date(eq.lastMaintenanceDate) : null;
                 const diffTime = lastMaint ? Math.abs(new Date().getTime() - lastMaint.getTime()) : 0;
@@ -229,21 +240,21 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                     <div 
                         key={eq.id} 
                         onClick={() => setEditingMaintenance(eq)}
-                        className="bg-white dark:bg-gray-800 p-5 rounded-3xl border border-gray-200 dark:border-gray-700 flex justify-between items-center cursor-pointer hover:border-brand-yellow/50 transition-all"
+                        className="card-interactive p-4 sm:p-5 flex justify-between items-center cursor-pointer"
                     >
                         <div className="flex items-center gap-4">
-                            <div className={`w-2 h-14 rounded-full ${isOverdue ? 'bg-red-500' : 'bg-green-500'}`}></div>
+                            <div className={`w-1 self-stretch rounded-full ${isOverdue ? 'bg-error' : 'bg-success'}`}></div>
                             <div>
-                                <h4 className="font-bold text-gray-900 dark:text-white text-base">{eq.name}</h4>
+                                <h4 className="font-semibold text-gray-900 dark:text-white text-base m-0">{eq.name}</h4>
                                 <div className="flex items-center gap-2 mt-1">
-                                    <span className="text-[10px] text-gray-500 uppercase tracking-wider">{eq.type}</span>
-                                    <span className="text-[10px] bg-gray-100 dark:bg-gray-700 px-2 py-0.5 rounded text-gray-500">{historyCount} записей</span>
+                                    <span className="text-xs text-gray-500 ">{eq.type}</span>
+                                    <span className="badge badge-neutral">{historyCount} записей</span>
                                 </div>
                             </div>
                         </div>
                         <div className="text-right pl-4">
-                            <p className="text-[10px] text-gray-400 font-bold uppercase mb-1">Последнее ТО</p>
-                            <p className={`text-lg font-black ${isOverdue ? 'text-red-500' : 'text-gray-900 dark:text-white'}`}>
+                            <p className="text-xs text-gray-500 mb-0.5">Последнее ТО</p>
+                            <p className={`text-base font-semibold tabular m-0 ${isOverdue ? 'text-error' : 'text-gray-900 dark:text-white'}`}>
                                 {lastMaint ? lastMaint.toLocaleDateString() : '—'}
                             </p>
                         </div>
@@ -257,22 +268,22 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   const renderWaybills = () => {
     const approvedRequests = requests.filter(r => r.status === RequestStatus.APPROVED);
     return (
-         <div className="space-y-4">
-            <div className="text-xs text-gray-400 uppercase font-bold px-1 mb-2">Выберите заявку для формирования путевого листа</div>
+         <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
+            <p className="xl:col-span-2 text-sm text-gray-500 mb-1">Выберите заявку, чтобы сформировать путевой лист</p>
             {approvedRequests.length === 0 ? (
-                <div className="text-center py-12 opacity-50">Нет одобренных заявок</div>
+                <div className="empty-state py-12 xl:col-span-2"><p className="text-sm text-gray-500 m-0">Нет одобренных заявок</p></div>
             ) : (
                 approvedRequests.map(req => (
                     <div 
                         key={req.id} 
                         onClick={() => setSelectedWaybillRequest(req)}
-                        className="bg-white dark:bg-gray-800 p-5 rounded-3xl border border-gray-200 dark:border-gray-700 hover:border-brand-yellow cursor-pointer transition-all"
+                        className="card-interactive p-4 sm:p-5 cursor-pointer"
                     >
                         <div className="flex justify-between items-start mb-2">
-                            <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Заявка #{req.id.slice(-6)}</span>
-                            <span className="bg-brand-yellow/10 text-brand-yellow px-3 py-1 rounded-lg text-[10px] font-bold uppercase">Создать ПЛ</span>
+                            <span className="text-xs text-gray-500 tabular">Заявка #{req.id.slice(-6).toUpperCase()}</span>
+                            <span className="badge badge-warning">Создать путевой лист</span>
                         </div>
-                        <h4 className="font-bold text-gray-900 dark:text-white text-lg mb-1">{req.equipmentName}</h4>
+                        <h4 className="font-semibold text-gray-900 dark:text-white text-base mb-1">{req.equipmentName}</h4>
                         <div className="flex justify-between items-center text-sm text-gray-500 dark:text-gray-400">
                             <span>{req.userName}</span>
                             <span>{new Date(req.startDate).toLocaleDateString()}</span>
@@ -285,8 +296,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   };
 
   return (
-    <div className="pb-28 pt-6 px-4">
-      <h2 className="text-3xl font-black text-gray-900 dark:text-white mb-6">Панель администратора</h2>
+    <div>
+      <h1 className="page-title mb-5">Панель администратора</h1>
       
       {renderTabs()}
 

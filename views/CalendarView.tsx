@@ -2,13 +2,14 @@ import React, { useState, useMemo } from 'react';
 import { RentRequest, RequestStatus } from '../types';
 import { Tooltip } from '../components/Tooltip';
 import { useLanguage } from '../context/LanguageContext';
+import { Icons } from '../components/Icons';
 
 interface CalendarViewProps {
   requests: RentRequest[];
 }
 
 export const CalendarView: React.FC<CalendarViewProps> = ({ requests }) => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState<Date | null>(new Date());
   const [viewMode, setViewMode] = useState<'GRID' | 'LIST'>('GRID');
@@ -69,46 +70,29 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ requests }) => {
   const selectedDayRequests = selectedDate ? getRequestsForDate(selectedDate) : [];
 
   return (
-    <div className="pb-28 pt-8">
+    <div>
       {/* Header */}
-      <div className="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+      <header className="page-header">
         <div>
-          <h2 className="text-3xl sm:text-4xl font-black text-gray-900 dark:text-white mb-1">{t('calendar.title')}</h2>
-          <p className="text-gray-500 text-sm">{t('calendar.subtitle')}</p>
+          <h1 className="page-title">{t('calendar.title')}</h1>
+          <p className="page-subtitle">{t('calendar.subtitle')}</p>
         </div>
-
-        <div className="flex bg-gray-100 dark:bg-gray-800 p-1 rounded-xl border border-gray-200 dark:border-gray-700">
-          <Tooltip content={t('calendar.view_grid')}>
-            <button
-                onClick={() => setViewMode('GRID')}
-                className={`px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all ${
-                viewMode === 'GRID' 
-                    ? 'bg-white dark:bg-gray-700 text-brand-dark dark:text-white shadow-sm' 
-                    : 'text-gray-500 dark:text-gray-400 hover:text-gray-900'
-                }`}
-            >
-                {t('calendar.view_grid')}
-            </button>
-          </Tooltip>
-          <Tooltip content={t('calendar.view_list')}>
-            <button
-                onClick={() => setViewMode('LIST')}
-                className={`px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all ${
-                viewMode === 'LIST' 
-                    ? 'bg-white dark:bg-gray-700 text-brand-dark dark:text-white shadow-sm' 
-                    : 'text-gray-500 dark:text-gray-400 hover:text-gray-900'
-                }`}
-            >
-                {t('calendar.view_list')}
-            </button>
-          </Tooltip>
+        <div className="flex items-center gap-4">
+          <div className="hidden md:flex items-center gap-4 text-xs text-gray-500 dark:text-gray-400">
+            <span className="inline-flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-success" />{t('requests.status_approved')}</span>
+            <span className="inline-flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-warning" />{t('requests.status_pending')}</span>
+          </div>
+          <div className="segmented" role="group">
+            <button onClick={() => setViewMode('GRID')} aria-pressed={viewMode === 'GRID'} className={`segmented-item ${viewMode === 'GRID' ? 'segmented-item-active' : ''}`}><Icons.Grid size={16} />{t('calendar.view_grid')}</button>
+            <button onClick={() => setViewMode('LIST')} aria-pressed={viewMode === 'LIST'} className={`segmented-item ${viewMode === 'LIST' ? 'segmented-item-active' : ''}`}><Icons.List size={16} />{t('calendar.view_list')}</button>
+          </div>
         </div>
-      </div>
+      </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
         
         {/* Calendar Widget */}
-        <div className="lg:col-span-2 bg-white dark:bg-gray-800 rounded-[2.5rem] p-6 shadow-sm border border-gray-200 dark:border-gray-700">
+        <div className="lg:col-span-2 card p-4 sm:p-6">
           {/* Month Navigation */}
           <div className="flex justify-between items-center mb-6 px-2">
             <Tooltip content={t('calendar.prev_month')}>
@@ -116,7 +100,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ requests }) => {
                 <svg className="w-5 h-5 text-gray-600 dark:text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" /></svg>
                 </button>
             </Tooltip>
-            <h3 className="text-xl font-black text-gray-900 dark:text-white capitalize">
+            <h3 className="text-xl font-bold text-gray-900 dark:text-white capitalize">
               {Array.isArray(monthNames) ? monthNames[month] : monthNames} <span className="text-gray-400">{year}</span>
             </h3>
             <Tooltip content={t('calendar.next_month')}>
@@ -131,7 +115,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ requests }) => {
               {/* Weekday Headers */}
               <div className="grid grid-cols-7 mb-2">
                 {Array.isArray(weekDays) && weekDays.map(d => (
-                  <div key={d} className="text-center text-[10px] font-bold text-gray-400 uppercase tracking-widest py-2">
+                  <div key={d} className="text-center text-xs font-bold text-gray-400 py-2">
                     {d}
                   </div>
                 ))}
@@ -153,23 +137,25 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ requests }) => {
                       key={date.toISOString()}
                       onClick={() => setSelectedDate(date)}
                       className={`
-                        aspect-square rounded-2xl flex flex-col items-center justify-center relative cursor-pointer transition-all border
+                        aspect-square sm:aspect-auto sm:h-16 rounded-xl flex flex-col items-center justify-center relative cursor-pointer transition-colors border
                         ${isSelected 
-                          ? 'bg-brand-yellow text-brand-dark border-brand-yellow shadow-lg shadow-brand-yellow/20 z-10 scale-105' 
-                          : 'bg-gray-50 dark:bg-gray-900/50 text-gray-700 dark:text-gray-300 border-transparent hover:border-gray-200 dark:hover:border-gray-700'}
+                          ? 'bg-gray-900 text-white border-gray-900 dark:bg-brand-yellow-500 dark:text-gray-900 dark:border-brand-yellow-500' 
+                          : isToday
+                            ? 'bg-brand-yellow-50 dark:bg-brand-yellow-500/10 text-gray-900 dark:text-white border-brand-yellow-500/60'
+                            : 'bg-transparent text-gray-700 dark:text-gray-300 border-transparent hover:bg-gray-100 dark:hover:bg-gray-700/50'}
                       `}
                     >
-                      <span className={`text-sm font-bold ${isToday && !isSelected ? 'text-brand-yellow' : ''}`}>
+                      <span className={`text-sm tabular ${isToday || isSelected ? 'font-semibold' : 'font-medium'}`}>
                         {date.getDate()}
                       </span>
                       
                       {/* Dots Indicators */}
                       <div className="flex gap-1 mt-1">
                         {hasApproved && (
-                          <div className={`w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-black/30' : 'bg-green-500'}`}></div>
+                          <div className={`w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-current opacity-60' : 'bg-success'}`}></div>
                         )}
                         {hasPending && (
-                          <div className={`w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-black/30' : 'bg-orange-400'}`}></div>
+                          <div className={`w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-current opacity-60' : 'bg-warning'}`}></div>
                         )}
                       </div>
                     </div>
@@ -190,11 +176,11 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ requests }) => {
                      onClick={() => setSelectedDate(d)}
                      className={`flex items-center p-3 rounded-2xl cursor-pointer transition-colors border ${
                        selectedDate?.toDateString() === d.toDateString()
-                        ? 'bg-brand-yellow/10 border-brand-yellow'
-                        : 'bg-gray-50 dark:bg-gray-900/50 border-transparent hover:bg-gray-100 dark:hover:bg-gray-700/50'
+                        ? 'bg-brand-yellow-50 dark:bg-brand-yellow-500/10 border-brand-yellow-500/60'
+                        : 'bg-transparent border-transparent hover:bg-gray-100 dark:hover:bg-gray-700/50'
                      }`}
                    >
-                     <div className={`w-10 text-center font-bold ${isToday ? 'text-brand-yellow' : 'text-gray-500 dark:text-gray-400'}`}>
+                     <div className={`w-10 text-center font-bold ${isToday ? 'text-accent' : 'text-gray-500 dark:text-gray-400'}`}>
                         {d.getDate()}
                      </div>
                      <div className="flex-1 ml-4">
@@ -224,38 +210,34 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ requests }) => {
 
         {/* Selected Day Details */}
         <div className="lg:col-span-1">
-          <div className="bg-white dark:bg-gray-800 rounded-[2.5rem] p-6 shadow-sm border border-gray-200 dark:border-gray-700 h-full">
-            <h3 className="text-lg font-black text-gray-900 dark:text-white mb-6 flex items-center gap-2">
-              <span>📅</span>
+          <div className="card p-5 sm:p-6 h-full">
+            <h3 className="text-base font-semibold mb-4 flex items-center gap-2 first-letter:uppercase">
+              <Icons.Calendar size={18} className="text-gray-400" />
               {selectedDate 
-                ? selectedDate.toLocaleDateString(useLanguage().language === 'en' ? 'en-US' : useLanguage().language === 'kz' ? 'kk-KZ' : 'ru-RU', { day: 'numeric', month: 'long', weekday: 'long' }) 
+                ? selectedDate.toLocaleDateString(language === 'en' ? 'en-US' : language === 'kz' ? 'kk-KZ' : 'ru-RU', { day: 'numeric', month: 'long', weekday: 'long' }) 
                 : t('calendar.select_date')}
             </h3>
 
-            <div className="space-y-4">
+            <div className="space-y-3">
               {selectedDayRequests.length > 0 ? (
                 selectedDayRequests.map(req => (
-                  <div key={req.id} className="bg-gray-50 dark:bg-gray-900/50 p-4 rounded-2xl border border-gray-100 dark:border-gray-700/50">
+                  <div key={req.id} className={`p-4 rounded-2xl bg-gray-50 dark:bg-gray-900/50 border-l-[3px] ${req.status === RequestStatus.APPROVED ? 'border-success' : 'border-warning'}`}>
                     <div className="flex justify-between items-start mb-2">
-                      <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-md ${
-                        req.status === RequestStatus.APPROVED 
-                          ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' 
-                          : 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400'
-                      }`}>
+                      <span className={`badge ${req.status === RequestStatus.APPROVED ? 'badge-success' : 'badge-warning'}`}>
                         {req.status === RequestStatus.APPROVED ? t('requests.status_approved') : t('requests.status_pending')}
                       </span>
-                      <span className="text-[10px] text-gray-400 font-bold">
-                         {new Date(req.startDate).getHours()}:00 - {new Date(req.endDate).getHours()}:00
+                      <span className="text-xs text-gray-500 tabular">
+                         {new Date(req.startDate).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}–{new Date(req.endDate).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}
                       </span>
                     </div>
-                    <h4 className="font-bold text-gray-900 dark:text-white text-sm leading-tight mb-1">{req.equipmentName}</h4>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">{req.userName}</p>
+                    <h4 className="font-semibold text-gray-900 dark:text-white text-sm leading-snug mb-1">{req.equipmentName}</h4>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 m-0">{req.userName}</p>
                   </div>
                 ))
               ) : (
-                <div className="text-center py-12 opacity-50">
-                  <div className="text-4xl mb-2">💤</div>
-                  <p className="text-sm font-bold text-gray-500">{t('calendar.no_bookings')}</p>
+                <div className="text-center py-10">
+                  <span className="w-11 h-11 mx-auto rounded-2xl bg-gray-100 dark:bg-gray-700/60 text-gray-400 flex items-center justify-center mb-3"><Icons.Calendar size={20} /></span>
+                  <p className="text-sm text-gray-500 m-0">{t('calendar.no_bookings')}</p>
                 </div>
               )}
             </div>

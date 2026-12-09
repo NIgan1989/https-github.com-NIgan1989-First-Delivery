@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Button } from './Button';
 import { Input } from './Input';
+import { Icons } from './Icons';
 import { Equipment, EquipmentType, RentRequest } from '../types';
 
 interface RentModalProps {
@@ -67,122 +68,82 @@ export const RentModal: React.FC<RentModalProps> = ({ equipment, existingRequest
   const isEditable = true; // Always allow booking attempt (backend/logic should validate dates)
   const isDark = document.documentElement.classList.contains('dark');
 
+  // Close on Escape (accessibility)
+  React.useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
   return (
-    <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center px-0 sm:px-4">
-      <div className="absolute inset-0 bg-brand-dark-900/80 backdrop-blur-md animate-fade-in" onClick={onClose}></div>
-      
-      <div className="bg-white dark:bg-brand-dark-900 w-full max-w-lg rounded-t-[2.5rem] sm:rounded-[2.5rem] p-0 animate-slide-up sm:scale-100 shadow-2xl relative border border-gray-200 dark:border-brand-dark-700 transition-colors max-h-[90vh] flex flex-col overflow-hidden">
-        <div className="absolute top-3 left-1/2 -translate-x-1/2 w-12 h-1 bg-gray-300 dark:bg-brand-dark-700 rounded-full sm:hidden z-10"></div>
-        
-        <div className="p-8 pb-0 overflow-y-auto custom-scrollbar flex-1">
-            <header className="flex items-center gap-5 mb-6">
-            <div className="relative group">
-                <img src={equipment.imageUrl} className={`w-24 h-24 rounded-3xl object-cover bg-gray-200 dark:bg-brand-dark-800 shadow-xl ${!isAvailable && !initialData ? 'grayscale' : ''}`} alt=""/>
-                {!isAvailable && !initialData && (
-                    <div className="absolute -bottom-2 -right-2 bg-error text-white text-[10px] font-black uppercase px-2 py-1 rounded-lg shadow-md">
-                        Занят
-                    </div>
-                )}
+    <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center sm:px-4" role="dialog" aria-modal="true" aria-labelledby="rent-title">
+      <div className="absolute inset-0 bg-gray-950/60 backdrop-blur-sm animate-fade-in" onClick={onClose}></div>
+
+      <div className="bg-white dark:bg-gray-900 w-full max-w-lg rounded-t-3xl sm:rounded-3xl animate-slide-up shadow-2xl relative border border-gray-200/80 dark:border-gray-800 max-h-[92vh] flex flex-col overflow-hidden">
+        <div className="absolute top-2.5 left-1/2 -translate-x-1/2 w-10 h-1 bg-gray-300 dark:bg-gray-700 rounded-full sm:hidden z-10"></div>
+
+        <button onClick={onClose} aria-label="Закрыть" className="absolute top-4 right-4 w-9 h-9 rounded-full flex items-center justify-center text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors z-10">
+          <Icons.X size={18} />
+        </button>
+
+        <div className="p-5 sm:p-6 pt-7 sm:pt-6 pb-0 overflow-y-auto flex-1">
+          <header className="flex items-center gap-4 mb-5 pr-10">
+            <img src={equipment.imageUrl} className={`w-20 h-20 rounded-2xl object-cover bg-gray-100 dark:bg-gray-800 shrink-0 ${!isAvailable && !initialData ? 'grayscale' : ''}`} alt="" />
+            <div className="min-w-0">
+              <h3 id="rent-title" className="text-lg font-semibold leading-snug mb-1">{equipment.name}</h3>
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-xl font-bold text-gray-900 dark:text-white tabular">{equipment.pricePerHour.toLocaleString('ru-RU')} ₸</span>
+                <span className="text-sm text-gray-500">/ час</span>
+              </div>
+              {!isAvailable && (
+                <span className="badge badge-warning mt-2"><Icons.Alert size={12} />Сейчас занята — выберите другое время</span>
+              )}
             </div>
-            <div className="flex-1">
-                <h3 className="text-xl font-display font-black text-gray-900 dark:text-white leading-tight mb-1">{equipment.name}</h3>
-                <div className="flex items-center gap-2">
-                <span className="text-brand-yellow-500 font-display font-black text-2xl">{equipment.pricePerHour.toLocaleString()} ₸</span>
-                <span className="text-[10px] text-gray-500 font-bold uppercase">/ час</span>
-                </div>
-                {!isAvailable && (
-                    <p className="text-orange-500 text-xs font-bold mt-2 bg-orange-500/10 inline-block px-3 py-1 rounded-lg">
-                        ⚠️ Техника занята.
-                    </p>
-                )}
+          </header>
+
+          {equipment.description && (
+            <p className="text-sm text-gray-600 dark:text-gray-400 mb-4 line-clamp-3">{equipment.description}</p>
+          )}
+          {equipment.aiSummary && (
+            <div className="mb-5 p-3.5 rounded-2xl bg-violet-50 dark:bg-violet-500/10 border border-violet-100 dark:border-violet-500/20">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-violet-700 dark:text-violet-300 mb-1"><Icons.Sparkles size={14} />AI-совет</div>
+              <p className="text-xs text-violet-900/80 dark:text-violet-200/80 m-0">{equipment.aiSummary}</p>
             </div>
-            </header>
+          )}
 
-            {isEditable ? (
-                <>
-                    {/* Equipment Description Section */}
-                    <div className="bg-brand-dark-50 dark:bg-brand-dark-800 border border-gray-200 dark:border-brand-dark-700 rounded-3xl p-5 mb-6">
-                        <h4 className="text-xs font-black text-gray-400 uppercase tracking-widest mb-2">Описание</h4>
-                        <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed font-medium line-clamp-4 hover:line-clamp-none transition-all cursor-pointer">
-                            {equipment.description || "Описание отсутствует"}
-                        </p>
-                        {equipment.aiSummary && (
-                            <div className="mt-3 pt-3 border-t border-gray-200 dark:border-brand-dark-700">
-                                <div className="flex items-center gap-2 mb-1">
-                                    <span className="text-sm">✨</span>
-                                    <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">AI Совет</span>
-                                </div>
-                                <p className="text-xs text-indigo-700 dark:text-indigo-300 italic">"{equipment.aiSummary}"</p>
-                            </div>
-                        )}
-                    </div>
+          {isEditable && (
+            <>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                <Input id="start-date" name="start-date" label="Начало аренды" type="datetime-local" value={startStr} onChange={(e) => setStartStr(e.target.value)} style={{ colorScheme: isDark ? 'dark' : 'light' }} />
+                <Input id="end-date" name="end-date" label="Окончание аренды" type="datetime-local" value={endStr} onChange={(e) => setEndStr(e.target.value)} style={{ colorScheme: isDark ? 'dark' : 'light' }} />
+                {overlapError && (
+                  <div role="alert" className="sm:col-span-2 flex items-start gap-2 text-error-dark dark:text-red-400 text-sm bg-error/10 border border-error/20 p-3 rounded-xl">
+                    <Icons.Alert size={16} className="mt-0.5 shrink-0" />
+                    <span>{overlapError}</span>
+                  </div>
+                )}
+              </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
-                        <Input
-                            id="start-date"
-                            name="start-date"
-                            label="Начало аренды"
-                            type="datetime-local"
-                            value={startStr}
-                            onChange={(e) => setStartStr(e.target.value)}
-                            style={{ colorScheme: isDark ? 'dark' : 'light' }}
-                        />
-                        <Input
-                            id="end-date"
-                            name="end-date"
-                            label="Окончание аренды"
-                            type="datetime-local"
-                            value={endStr}
-                            onChange={(e) => setEndStr(e.target.value)}
-                            style={{ colorScheme: isDark ? 'dark' : 'light' }}
-                        />
-                        {overlapError && (
-                            <div className="col-span-1 sm:col-span-2 text-error text-xs font-bold bg-error/10 p-3 rounded-xl animate-pulse">
-                                ⚠️ {overlapError}
-                            </div>
-                        )}
-                    </div>
-
-                    <div className="bg-brand-dark-50 dark:bg-brand-dark-800/50 p-5 rounded-3xl border border-gray-200 dark:border-brand-dark-700 mb-6">
-                        <div className="flex justify-between items-center mb-1">
-                        <span className="text-xs text-gray-500 font-bold uppercase">Длительность</span>
-                        <span className={`font-black font-display ${diffMs <= 0 ? 'text-error' : 'text-gray-900 dark:text-white'}`}>{hoursCount} ч.</span>
-                        </div>
-                        <div className="h-px bg-gray-200 dark:bg-brand-dark-700 my-3"></div>
-                        <div className="flex justify-between items-end">
-                        <span className="text-xs text-gray-400 font-bold uppercase mb-1">Итого</span>
-                        <span className="text-3xl font-display font-black text-brand-yellow-500 leading-none">{totalPrice.toLocaleString()} ₸</span>
-                        </div>
-                    </div>
-                </>
-            ) : (
-                <div className="space-y-4 mb-8">
-                    <div className="bg-brand-dark-50 dark:bg-brand-dark-800 border border-gray-200 dark:border-brand-dark-700 rounded-3xl p-6">
-                        <h4 className="text-xs font-black text-gray-400 uppercase tracking-widest mb-3">Описание и характеристики</h4>
-                        <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed font-medium">
-                            {equipment.description}
-                        </p>
-                    </div>
-
-                    {equipment.aiSummary && (
-                        <div className="bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-500/20 rounded-3xl p-6">
-                            <h4 className="text-xs font-black text-indigo-400 uppercase tracking-widest mb-3 flex items-center gap-2">
-                                <span>✨</span> AI Заключение
-                            </h4>
-                            <p className="text-sm text-indigo-800 dark:text-indigo-300 leading-relaxed italic">
-                                "{equipment.aiSummary}"
-                            </p>
-                        </div>
-                    )}
+              <div className="rounded-2xl bg-gray-50 dark:bg-gray-800/60 p-4 mb-5">
+                <div className="flex justify-between items-center text-sm">
+                  <span className="text-gray-500 dark:text-gray-400">Длительность</span>
+                  <span className={`font-medium tabular ${diffMs <= 0 ? 'text-error' : 'text-gray-900 dark:text-white'}`}>{hoursCount} ч × {equipment.pricePerHour.toLocaleString('ru-RU')} ₸</span>
                 </div>
-            )}
+                <div className="h-px bg-gray-200 dark:bg-gray-700 my-3"></div>
+                <div className="flex justify-between items-baseline">
+                  <span className="text-sm font-medium text-gray-900 dark:text-white">Итого</span>
+                  <span className="text-2xl font-bold text-gray-900 dark:text-white tabular">{totalPrice.toLocaleString('ru-RU')} ₸</span>
+                </div>
+              </div>
+            </>
+          )}
         </div>
 
-        <div className="p-6 pt-4 bg-white dark:bg-brand-dark-900 border-t border-gray-100 dark:border-brand-dark-800/50 flex gap-3 z-20 shadow-[0_-10px_40px_rgba(0,0,0,0.1)]">
-          <Button variant="secondary" className="flex-1 h-12 text-xs" onClick={onClose}>Закрыть</Button>
+        <div className="p-4 sm:p-5 bg-white dark:bg-gray-900 border-t border-gray-100 dark:border-gray-800 flex gap-3" style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}>
+          <Button variant="secondary" className="flex-1" size="lg" onClick={onClose}>Закрыть</Button>
           {isEditable && (
-            <Button variant="primary" className="flex-[2] h-12 text-xs" onClick={handleSubmit} disabled={diffMs <= 0 || !!overlapError}>
-                {initialData ? 'Сохранить' : 'Забронировать'}
+            <Button variant="primary" className="flex-[2]" size="lg" onClick={handleSubmit} disabled={diffMs <= 0 || !!overlapError}>
+              {initialData ? 'Сохранить' : 'Забронировать'}
             </Button>
           )}
         </div>

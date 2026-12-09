@@ -29,8 +29,8 @@ export const RentalTimer: React.FC<RentalTimerProps> = ({ startDate, endDate, st
     const timeStr = startDateObj.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
 
     return (
-      <div className="mt-3 bg-blue-50 dark:bg-blue-900/20 px-3 py-2 rounded-xl border border-blue-100 dark:border-blue-900/30">
-        <p className="text-[10px] font-bold text-blue-500 uppercase tracking-wider text-center">
+      <div className="mt-4 flex items-center gap-2 bg-sky-50 dark:bg-sky-500/10 px-3 py-2 rounded-xl text-sky-700 dark:text-sky-300">
+        <p className="text-xs font-medium m-0 text-inherit">
           Аренда начнется {dateStr} в {timeStr}
         </p>
       </div>
@@ -57,42 +57,31 @@ export const RentalTimer: React.FC<RentalTimerProps> = ({ startDate, endDate, st
   const isExpired = percentage >= 100;
   
   // Определение цвета в зависимости от времени (Зеленый -> Желтый -> Красный)
-  let progressColor = "bg-green-500";
+  let progressColor = "bg-success";
   if (percentage > 75) progressColor = "bg-orange-500";
   if (percentage > 90) progressColor = "bg-red-500";
   if (isExpired) progressColor = "bg-gray-500";
 
   return (
-    <div className="mt-4">
-      <div className="flex justify-between items-end mb-1.5">
-        <span className="text-[10px] font-black uppercase tracking-widest text-gray-400 dark:text-gray-500">
-          {isExpired ? 'Аренда завершена' : 'Статус аренды'}
+    <div className="mt-4 p-3 rounded-2xl bg-gray-50 dark:bg-gray-900/50">
+      <div className="flex justify-between items-center mb-2 text-xs">
+        <span className="inline-flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
+          {!isExpired && <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />}
+          {isExpired ? 'Аренда завершена' : 'Идёт аренда'}
         </span>
-        <span className={`text-[10px] font-bold uppercase tracking-wider ${isExpired ? 'text-red-500' : 'text-gray-900 dark:text-white'}`}>
+        <span className={`font-semibold tabular ${isExpired ? 'text-error' : 'text-gray-900 dark:text-white'}`}>
           {formatTimeLeft(timeLeft)}
         </span>
       </div>
-      
-      <div className="h-2.5 w-full bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden relative">
-        {/* Background stripe pattern for visual flair */}
-        <div className="absolute inset-0 opacity-30 bg-[linear-gradient(45deg,rgba(0,0,0,0.1)_25%,transparent_25%,transparent_50%,rgba(0,0,0,0.1)_50%,rgba(0,0,0,0.1)_75%,transparent_75%,transparent)] bg-[length:10px_10px]"></div>
-        
-        <div 
-          className={`h-full ${progressColor} rounded-full transition-all duration-1000 ease-out relative`}
-          style={{ width: `${percentage}%` }}
-        >
-          {/* Animated shine effect */}
-          {!isExpired && (
-             <div className="absolute top-0 left-0 bottom-0 right-0 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-[shimmer_2s_infinite] w-full -skew-x-12"></div>
-          )}
-        </div>
+      <div
+        className="h-1.5 w-full bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden"
+        role="progressbar"
+        aria-valuenow={Math.round(percentage)}
+        aria-valuemin={0}
+        aria-valuemax={100}
+      >
+        <div className={`h-full ${progressColor} rounded-full transition-all duration-1000 ease-out`} style={{ width: `${percentage}%` }} />
       </div>
-      
-      {!isExpired && (
-        <div className="flex justify-between mt-1">
-           <span className="text-[9px] font-bold text-gray-400">{percentage.toFixed(0)}%</span>
-        </div>
-      )}
     </div>
   );
 };

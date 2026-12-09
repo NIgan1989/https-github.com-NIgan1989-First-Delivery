@@ -4,6 +4,7 @@ import { User, UserRole, RentRequest, RequestStatus, EquipmentType, Equipment } 
 import { updateProfile } from '../services/supabase';
 import { AdminDashboardView } from './AdminDashboardView';
 import { useLanguage } from '../context/LanguageContext';
+import { Icons } from '../components/Icons';
 
 interface ProfileViewProps {
   user: User | null;
@@ -122,10 +123,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   // 1. ADMIN DASHBOARD VIEW (Rendered inside Profile)
   if (viewMode === 'ANALYTICS' && isAdmin) {
       return (
-          <div className="pt-2 pb-20">
-              <div className="px-4 mb-4">
-                  <Button variant="secondary" onClick={() => setViewMode('PROFILE')} className="text-xs py-2">
-                      ← {t('common.back')}
+          <div>
+              <div className="mb-4">
+                  <Button variant="ghost" size="sm" onClick={() => setViewMode('PROFILE')} leftIcon={<Icons.ChevronLeft size={16} />} className="-ml-2">
+                      {t('nav.profile')}
                   </Button>
               </div>
               <AdminDashboardView 
@@ -141,26 +142,25 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   // 2. PARTNER STATISTICS VIEW
   if (viewMode === 'ANALYTICS' && !isAdmin) {
       return (
-        <div className="pt-8 pb-24 px-4 max-w-2xl mx-auto animate-fade-in">
+        <div className="max-w-3xl">
              <div className="flex justify-between items-center mb-8">
-                <Button variant="secondary" onClick={() => setViewMode('PROFILE')} className="text-xs py-2">
-                      ← {t('common.back')}
+                <h1 className="page-title m-0">{t('analytics.my_stats')}</h1>
+                <Button variant="secondary" size="sm" onClick={() => setViewMode('PROFILE')} leftIcon={<Icons.ChevronLeft size={16} />}>
+                      {t('common.back')}
                 </Button>
-                <h2 className="text-2xl font-black text-gray-900 dark:text-white">{t('analytics.my_stats')}</h2>
              </div>
 
-             <div className="rounded-[2rem] p-6 shadow-xl relative overflow-hidden mb-6 bg-gradient-to-br from-blue-500 via-blue-600 to-blue-700 shadow-blue-500/20">
-                <div className="relative z-10 text-white">
-                    <p className="font-bold text-xs uppercase tracking-wider opacity-80 mb-1">{t('analytics.total_spent')}</p>
-                    <h3 className="text-4xl font-black tracking-tight mb-4 text-white">
-                        {totalMoney.toLocaleString()} <span className="text-2xl opacity-70">₸</span>
-                    </h3>
-                    <div className="flex items-center gap-2 text-sm font-bold bg-black/10 inline-flex px-3 py-1.5 rounded-lg">
-                        <span>↘ {t('analytics.expenses')}</span>
-                        <span className="opacity-60 font-normal">{t('analytics.all_time')}</span>
+             <div className="rounded-3xl p-6 relative overflow-hidden mb-4 bg-gray-950 text-white border border-gray-800">
+                <div className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-brand-yellow-500/20 blur-3xl" />
+                <div className="relative z-10">
+                    <p className="text-sm text-white/60 mb-1 m-0">{t('analytics.total_spent')}</p>
+                    <div className="text-4xl font-bold tracking-tight mb-4 tabular">
+                        {totalMoney.toLocaleString('ru-RU')} <span className="text-2xl text-brand-yellow-500">₸</span>
                     </div>
+                    <span className="inline-flex items-center gap-2 text-xs font-medium bg-white/10 px-2.5 py-1 rounded-full">
+                        {t('analytics.expenses')} <span className="text-white/50">· {t('analytics.all_time')}</span>
+                    </span>
                 </div>
-                <div className="absolute -right-6 -bottom-10 text-9xl opacity-10 rotate-12 text-white">💳</div>
             </div>
 
             <div className="grid grid-cols-2 gap-3 mb-6">
@@ -168,32 +168,32 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     <div className="w-10 h-10 bg-orange-500/20 text-orange-500 dark:text-orange-400 rounded-xl flex items-center justify-center mb-3">
                         <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                     </div>
-                    <h4 className="text-2xl font-black text-gray-900 dark:text-white">{pendingCount}</h4>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 font-bold uppercase">{t('requests.status_pending')}</p>
+                    <h4 className="text-2xl font-bold text-gray-900 dark:text-white">{pendingCount}</h4>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 font-bold ">{t('requests.status_pending')}</p>
                 </div>
 
                 <div className="bg-white dark:bg-gray-800 p-4 rounded-3xl border border-gray-200 dark:border-gray-700 shadow-sm">
                     <div className="w-10 h-10 bg-green-500/20 text-green-500 dark:text-green-400 rounded-xl flex items-center justify-center mb-3">
                         <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                     </div>
-                    <h4 className="text-lg font-black text-gray-900 dark:text-white truncate">{getFavoriteCategory()}</h4>
-                    <p className="text-[10px] text-gray-500 dark:text-gray-400 font-bold uppercase">{t('analytics.favorite_category')}</p>
+                    <h4 className="text-lg font-bold text-gray-900 dark:text-white truncate">{getFavoriteCategory()}</h4>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 font-bold ">{t('analytics.favorite_category')}</p>
                 </div>
 
                 <div className="bg-white dark:bg-gray-800 p-4 rounded-3xl border border-gray-200 dark:border-gray-700 shadow-sm">
                     <div className="w-10 h-10 bg-purple-500/20 text-purple-500 dark:text-purple-400 rounded-xl flex items-center justify-center mb-3">
                         <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
                     </div>
-                    <h4 className="text-lg font-black text-gray-900 dark:text-white">{averageOrder.toLocaleString()} ₸</h4>
-                    <p className="text-[10px] text-gray-500 dark:text-gray-400 font-bold uppercase">{t('analytics.average_check')}</p>
+                    <h4 className="text-lg font-bold text-gray-900 dark:text-white">{averageOrder.toLocaleString()} ₸</h4>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 font-bold ">{t('analytics.average_check')}</p>
                 </div>
 
                 <div className="bg-white dark:bg-gray-800 p-4 rounded-3xl border border-gray-200 dark:border-gray-700 shadow-sm">
                     <div className="w-10 h-10 bg-red-500/20 text-red-500 dark:text-red-400 rounded-xl flex items-center justify-center mb-3">
                         <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>
                     </div>
-                    <h4 className="text-2xl font-black text-gray-900 dark:text-white">{rejectedCount}</h4>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 font-bold uppercase">{t('requests.status_rejected')}</p>
+                    <h4 className="text-2xl font-bold text-gray-900 dark:text-white">{rejectedCount}</h4>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 font-bold ">{t('requests.status_rejected')}</p>
                 </div>
             </div>
         </div>
@@ -201,155 +201,114 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   }
 
   // 3. MAIN PROFILE VIEW
-  return (
-    <div className="pt-8 pb-24 px-4 max-w-2xl mx-auto">
-        {/* Header */}
-        <div className="flex justify-between items-end mb-8">
-            <div>
-            <h2 className="text-3xl font-black text-gray-900 dark:text-white">{t('profile.title')}</h2>
-            <p className="text-gray-500 text-sm">{t('requests.subtitle_user')}</p>
-            </div>
-            <button onClick={onLogout} className="text-red-500 font-bold text-xs uppercase tracking-wider hover:bg-red-50 dark:hover:bg-red-900/20 px-3 py-2 rounded-xl transition-colors">
-            {t('nav.logout')}
-            </button>
-        </div>
+  const fields: Array<{ key: string; label: string; value: string; set?: (v: string) => void; placeholder?: string; type?: string }> = [
+    { key: 'name', label: t('auth.name'), value: name, set: setName },
+    { key: 'job', label: t('profile.job_title'), value: jobTitle, set: setJobTitle },
+    { key: 'company', label: t('profile.company'), value: companyName, set: setCompanyName },
+    { key: 'city', label: t('catalog.filter_city'), value: city, set: setCity },
+    { key: 'phone', label: t('profile.phone'), value: phone, set: setPhone, placeholder: '+7 (___) ___-__-__', type: 'tel' },
+  ];
 
-        {/* Main Card */}
-        <div className="bg-white dark:bg-gray-800 rounded-[2.5rem] p-8 shadow-sm border border-gray-200 dark:border-gray-700">
-            {/* Avatar */}
-            <div className="flex flex-col items-center mb-8">
-            <div className="relative group">
-                <div className="w-24 h-24 rounded-3xl overflow-hidden bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-3xl font-bold text-gray-400">
-                    {avatar ? <img src={avatar} className="w-full h-full object-cover" alt="" /> : (name ? name[0] : 'U')}
+  return (
+    <div className="max-w-2xl">
+        <header className="page-header">
+            <div>
+              <h1 className="page-title">{t('profile.title')}</h1>
+              <p className="page-subtitle">{isAdmin ? t('profile.role_admin') : t('profile.role_partner')}{companyName ? ` · ${companyName}` : ''}</p>
+            </div>
+        </header>
+
+        {/* Identity */}
+        <section className="card p-5 sm:p-6 flex items-center gap-4 sm:gap-5">
+            <div className="relative group shrink-0">
+                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-brand-yellow-100 dark:bg-brand-yellow-500/15 text-brand-yellow-800 dark:text-brand-yellow-400 flex items-center justify-center text-2xl font-bold">
+                    {avatar ? <img src={avatar} className="w-full h-full object-cover" alt="" /> : (name ? name[0].toUpperCase() : 'U')}
                 </div>
                 {isEditing && (
-                    <label className="absolute inset-0 bg-black/50 flex items-center justify-center cursor-pointer opacity-0 group-hover:opacity-100 transition-opacity rounded-3xl">
-                        <span className="text-white text-xs font-bold uppercase">{t('admin_equipment.edit')}</span>
+                    <label className="absolute inset-0 bg-black/55 flex items-center justify-center cursor-pointer rounded-2xl text-white" aria-label="Изменить фото">
+                        <Icons.Edit size={18} />
                         <input type="file" className="hidden" accept="image/*" onChange={handleAvatarChange} />
                     </label>
                 )}
             </div>
+            <div className="min-w-0 flex-1">
+                <h2 className="text-lg sm:text-xl font-semibold m-0 truncate">{name}</h2>
+                <p className="text-sm text-gray-500 dark:text-gray-400 m-0 truncate">{email}</p>
+                <span className="badge badge-warning mt-2">{isAdmin ? t('profile.role_admin') : t('profile.role_partner')}</span>
+            </div>
             {!isEditing && (
-                <div className="mt-4 text-center">
-                    <h3 className="text-xl font-bold text-gray-900 dark:text-white">{name}</h3>
-                    <p className="text-brand-yellow font-bold text-xs uppercase tracking-wider mt-1">{isAdmin ? t('profile.role_admin') : t('profile.role_partner')}</p>
-                </div>
+              <Button variant="secondary" size="sm" onClick={() => setIsEditing(true)} leftIcon={<Icons.Edit size={14} />} className="hidden sm:inline-flex">
+                {t('profile.edit_profile')}
+              </Button>
             )}
-            </div>
+        </section>
 
-            {/* Form */}
-            <div className="space-y-5">
-            <div>
-                <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-1 mb-1 block">{t('auth.name')}</label>
-                {isEditing ? (
-                    <input 
-                        value={name} 
-                        onChange={e => setName(e.target.value)} 
-                        className="w-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl p-3 outline-none focus:border-brand-yellow text-gray-900 dark:text-white transition-colors text-sm shadow-sm" 
-                    />
-                ) : (
-                    <div className="text-gray-900 dark:text-white font-medium p-3 bg-gray-50 dark:bg-gray-700/50 rounded-xl border border-transparent">{name}</div>
-                )}
-            </div>
-            
-            <div>
-                <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-1 mb-1 block">{t('profile.job_title')}</label>
-                {isEditing ? (
-                    <input 
-                        value={jobTitle} 
-                        onChange={e => setJobTitle(e.target.value)} 
-                        className="w-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl p-3 outline-none focus:border-brand-yellow text-gray-900 dark:text-white transition-colors text-sm shadow-sm" 
-                    />
-                ) : (
-                    <div className="text-gray-900 dark:text-white font-medium p-3 bg-gray-50 dark:bg-gray-700/50 rounded-xl border border-transparent">{jobTitle || 'Не указана'}</div>
-                )}
-            </div>
-            
-            <div>
-                <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-1 mb-1 block">{t('profile.company')}</label>
-                {isEditing ? (
-                    <input 
-                        value={companyName} 
-                        onChange={e => setCompanyName(e.target.value)} 
-                        className="w-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl p-3 outline-none focus:border-brand-yellow text-gray-900 dark:text-white transition-colors text-sm shadow-sm" 
-                    />
-                ) : (
-                    <div className="text-gray-900 dark:text-white font-medium p-3 bg-gray-50 dark:bg-gray-700/50 rounded-xl border border-transparent">{companyName || 'Не указана'}</div>
-                )}
-            </div>
-            
-            <div>
-                <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-1 mb-1 block">{t('auth.email')}</label>
-                <div className="text-gray-500 font-medium p-3 bg-gray-50 dark:bg-gray-700/50 rounded-xl border border-transparent flex flex-wrap justify-between items-center gap-2">
-                    <span className="break-all text-sm">{email}</span>
-                    <span className="text-[10px] bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 px-2 py-0.5 rounded-md uppercase font-bold whitespace-nowrap">Подтвержден</span>
+        {/* Details */}
+        <section className="card mt-4 overflow-hidden">
+          {isEditing ? (
+            <div className="p-5 sm:p-6 space-y-4">
+              {fields.map(f => (
+                <div key={f.key}>
+                  <label htmlFor={`pf-${f.key}`} className="label">{f.label}</label>
+                  <input id={`pf-${f.key}`} type={f.type || 'text'} value={f.value} placeholder={f.placeholder} onChange={e => f.set && f.set(e.target.value)} className="field" />
                 </div>
+              ))}
+              <div className="flex gap-3 pt-2">
+                <Button variant="secondary" onClick={() => setIsEditing(false)} className="flex-1">{t('common.cancel')}</Button>
+                <Button variant="primary" onClick={handleSave} isLoading={loading} disabled={loading} className="flex-1">
+                  {t('common.save')}
+                </Button>
+              </div>
             </div>
-            
-            <div>
-                <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-1 mb-1 block">{t('catalog.filter_city')}</label>
-                {isEditing ? (
-                    <input 
-                        value={city} 
-                        onChange={e => setCity(e.target.value)} 
-                        className="w-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl p-3 outline-none focus:border-brand-yellow text-gray-900 dark:text-white transition-colors text-sm shadow-sm" 
-                    />
-                ) : (
-                    <div className="text-gray-900 dark:text-white font-medium p-3 bg-gray-50 dark:bg-gray-700/50 rounded-xl border border-transparent">{city || 'Не указан'}</div>
-                )}
-            </div>
-            
-            <div>
-                <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-1 mb-1 block">{t('profile.phone')}</label>
-                {isEditing ? (
-                    <input 
-                        value={phone} 
-                        onChange={e => setPhone(e.target.value)} 
-                        placeholder="+7 (___) ___-__-__" 
-                        className="w-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl p-3 outline-none focus:border-brand-yellow text-gray-900 dark:text-white transition-colors text-sm shadow-sm" 
-                    />
-                ) : (
-                    <div className="text-gray-900 dark:text-white font-medium p-3 bg-gray-50 dark:bg-gray-700/50 rounded-xl border border-transparent">{phone || 'Не указан'}</div>
-                )}
-            </div>
+          ) : (
+            <dl className="divide-y divide-gray-100 dark:divide-gray-700/60">
+              {fields.map(f => (
+                <div key={f.key} className="flex items-center justify-between gap-4 px-5 sm:px-6 py-3.5">
+                  <dt className="text-sm text-gray-500 dark:text-gray-400">{f.label}</dt>
+                  <dd className={`text-sm text-right truncate ${f.value ? 'text-gray-900 dark:text-white font-medium' : 'text-gray-400'}`}>{f.value || 'Не указано'}</dd>
+                </div>
+              ))}
+              <div className="flex items-center justify-between gap-4 px-5 sm:px-6 py-3.5">
+                <dt className="text-sm text-gray-500 dark:text-gray-400">{t('auth.email')}</dt>
+                <dd className="text-sm text-right flex items-center gap-2 min-w-0">
+                  <span className="truncate text-gray-900 dark:text-white font-medium">{email}</span>
+                  <Icons.CheckCircle size={16} className="text-success shrink-0" aria-label="Подтвержден" />
+                </dd>
+              </div>
+            </dl>
+          )}
+        </section>
 
-            {/* Actions */}
-            <div className="pt-4 flex gap-3">
-                {isEditing ? (
-                    <>
-                    <Button variant="secondary" onClick={() => setIsEditing(false)} className="flex-1">{t('common.cancel')}</Button>
-                    <Button variant="primary" onClick={handleSave} disabled={loading} className="flex-1">
-                        {loading ? t('common.loading') : t('common.save')}
-                    </Button>
-                    </>
-                ) : (
-                    <Button variant="secondary" onClick={() => setIsEditing(true)} fullWidth>{t('profile.edit_profile')}</Button>
-                )}
-            </div>
-            </div>
-        </div>
+        {!isEditing && (
+          <Button variant="secondary" onClick={() => setIsEditing(true)} fullWidth leftIcon={<Icons.Edit size={16} />} className="mt-4 sm:hidden">
+            {t('profile.edit_profile')}
+          </Button>
+        )}
 
-        {/* Stats / Dashboard Button */}
-        <div className="mt-6">
-            <button 
-                onClick={() => setViewMode('ANALYTICS')}
-                className="w-full bg-gradient-to-r from-gray-900 to-gray-800 dark:from-gray-800 dark:to-gray-700 text-white p-6 rounded-[2rem] shadow-xl relative overflow-hidden group transition-transform active:scale-[0.98]"
-            >
-                <div className="absolute top-0 right-0 p-6 opacity-10 group-hover:opacity-20 transition-opacity">
-                    <svg className="w-24 h-24 transform rotate-12" fill="currentColor" viewBox="0 0 24 24"><path d="M3 3v18h18v-2H5V3H3zm4 14h2v-4H7v4zm4 0h2V7h-2v10zm4 0h2v-7h-2v7z"/></svg>
-                </div>
-                <div className="relative z-10 text-left">
-                    <h3 className="text-xl font-black mb-1">{isAdmin ? t('analytics.admin_panel') : t('analytics.my_stats')}</h3>
-                    <p className="text-gray-400 text-sm font-medium">
-                        {isAdmin ? t('analytics.admin_desc') : t('analytics.partner_desc')}
-                    </p>
-                    <div className="mt-4 inline-flex items-center gap-2 text-brand-yellow font-bold text-xs uppercase tracking-widest">
-                        <span>{t('analytics.open')}</span>
-                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
-                    </div>
-                </div>
-            </button>
-        </div>
+        {/* Stats / Admin panel entry */}
+        <button
+            onClick={() => setViewMode('ANALYTICS')}
+            className="mt-4 w-full text-left rounded-3xl p-5 sm:p-6 bg-gray-950 text-white border border-gray-800 relative overflow-hidden group transition-transform active:scale-[0.99]"
+        >
+            <div className="absolute -top-20 -right-20 w-56 h-56 rounded-full bg-brand-yellow-500/15 blur-3xl" />
+            <div className="relative z-10 flex items-center gap-4">
+                <span className="w-12 h-12 rounded-2xl bg-brand-yellow-500 text-gray-900 flex items-center justify-center shrink-0">
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" viewBox="0 0 24 24"><path d="M3 3v18h18" /><path d="M7 15v2M11 10v7M15 6v11M19 12v5" /></svg>
+                </span>
+                <span className="flex-1 min-w-0">
+                  <span className="block text-base font-semibold">{isAdmin ? t('analytics.admin_panel') : t('analytics.my_stats')}</span>
+                  <span className="block text-sm text-white/60">{isAdmin ? t('analytics.admin_desc') : t('analytics.partner_desc')}</span>
+                </span>
+                <Icons.ChevronRight size={20} className="text-white/50 group-hover:text-white group-hover:translate-x-0.5 transition-all" />
+            </div>
+        </button>
+
+        <button
+          onClick={onLogout}
+          className="mt-4 w-full h-12 rounded-2xl border border-gray-200 dark:border-gray-700/60 text-error font-medium text-sm inline-flex items-center justify-center gap-2 hover:bg-error/5 transition-colors"
+        >
+          <Icons.Logout size={18} /> {t('nav.logout')}
+        </button>
     </div>
   );
 };
