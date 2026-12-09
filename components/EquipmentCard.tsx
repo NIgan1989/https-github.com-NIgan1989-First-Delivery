@@ -3,6 +3,7 @@ import { Equipment, EquipmentType, UserRole } from '../types';
 import { generateEquipmentAdvice } from '../services/geminiService';
 import { useLanguage } from '../context/LanguageContext';
 import { Icons } from './Icons';
+import { useFavorites } from '../lib/rental';
 
 interface EquipmentCardProps {
   equipment: Equipment;
@@ -11,6 +12,8 @@ interface EquipmentCardProps {
   userRole: UserRole;
   onDelete?: (id: string) => void;
   viewMode?: 'GRID' | 'LIST';
+  /** Opens the detail sheet; falls back to onRent */
+  onOpen?: (equipment: Equipment) => void;
 }
 
 export const EquipmentCard: React.FC<EquipmentCardProps> = ({ 
@@ -19,8 +22,11 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
   userRole, 
   onUpdateAI, 
   onDelete,
-  viewMode = 'GRID'
+  viewMode = 'GRID',
+  onOpen
 }) => {
+  const { isFav, toggle } = useFavorites();
+  const fav = isFav(equipment.id);
   const { t, language } = useLanguage();
   const [loadingAi, setLoadingAi] = useState(false);
   const [tempAiSummary, setTempAiSummary] = useState<string | null>(null);
@@ -115,10 +121,23 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
   );
 
   const handleCardClick = () => {
-    if (onRent) {
-      onRent(equipment);
-    }
+    if (onOpen) onOpen(equipment);
+    else if (onRent) onRent(equipment);
   };
+
+  const FavButton = ({ overlay = false }: { overlay?: boolean }) => (
+    <button
+      onClick={(e) => { e.stopPropagation(); toggle(equipment.id); }}
+      aria-pressed={fav}
+      aria-label={fav ? t('x.remove_fav') : t('x.add_fav')}
+      title={fav ? t('x.remove_fav') : t('x.add_fav')}
+      className={overlay
+        ? 'w-9 h-9 rounded-full bg-black/35 backdrop-blur-md text-white flex items-center justify-center transition-transform active:scale-90'
+        : 'w-8 h-8 -mr-1 rounded-full flex items-center justify-center text-gray-400 hover:text-rose-500 transition-transform active:scale-90'}
+    >
+      <Icons.Heart size={overlay ? 18 : 17} className={fav ? 'fill-rose-500 text-rose-500' : ''} />
+    </button>
+  );
 
   const ReadMore = ({ limit }: { limit: number }) => displayDescription && displayDescription.length > limit ? (
     <button
@@ -142,11 +161,11 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
 
         <div className="flex-1 min-w-0 flex flex-col">
           <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <div className="flex items-center gap-3 mb-1"><TypeLabel /></div>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center justify-between gap-3 mb-1"><TypeLabel /><span className="sm:hidden"><FavButton /></span></div>
               <h3 className="text-[15px] sm:text-lg font-semibold leading-snug m-0 line-clamp-2">{displayName}</h3>
             </div>
-            <div className="hidden sm:block"><Price /></div>
+            <div className="hidden sm:flex items-start gap-2"><Price /><FavButton /></div>
           </div>
           <p className={`text-sm text-gray-500 dark:text-gray-400 mt-1 mb-0 ${isDescriptionExpanded ? '' : 'line-clamp-1'}`}>{displayDescription}</p>
           <div className="mt-auto pt-2 flex items-center justify-between gap-3">
@@ -175,6 +194,7 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
         />
         {!equipment.isAvailable && <div className="absolute inset-0 bg-gray-950/35" />}
         <div className="absolute top-3 left-3"><StatusBadge /></div>
+        <div className="absolute top-2.5 right-2.5"><FavButton overlay /></div>
       </div>
 
       <div className="p-4 sm:p-5 flex-1 flex flex-col">
@@ -199,14 +219,14 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
           <div className="mt-4 pt-4 border-t border-gray-100 dark:border-white/[0.07] flex items-end justify-between gap-3">
             <Price large />
             {onRent && (
-              <span className={`inline-flex items-center gap-1 h-10 px-4 rounded-xl text-sm font-semibold transition-colors ${
+              <button onClick={(e) => { e.stopPropagation(); onRent(equipment); }} className={`inline-flex items-center gap-1 h-10 px-4 rounded-xl text-sm font-semibold transition-colors ${
                 equipment.isAvailable
                   ? 'bg-brand-yellow-500 dark:bg-brand-yellow-400 text-gray-900 group-hover:bg-brand-yellow-400 dark:group-hover:bg-brand-yellow-300'
                   : 'bg-gray-100 text-gray-600 dark:bg-white/[0.08] dark:text-gray-200'
               }`}>
                 {equipment.isAvailable ? t('catalog.rent_btn') : t('catalog.book_btn')}
                 <Icons.ChevronRight size={16} />
-              </span>
+              </button>
             )}
           </div>
         </div>

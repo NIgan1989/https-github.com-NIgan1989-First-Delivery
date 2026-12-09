@@ -6,6 +6,7 @@ import { RentModal } from './components/RentModal';
 import { Toast, ToastType } from './components/Toast';
 import { MobileHeader } from './components/MobileHeader';
 import { LogoMark } from './components/Logo';
+import { EquipmentSheet } from './components/EquipmentSheet';
 import { User, UserRole, Equipment, RentRequest, RequestStatus } from './types';
 import { mockService } from './services/mockService';
 import { 
@@ -63,6 +64,8 @@ const AppContent: React.FC = () => {
   const [requests, setRequests] = useState<RentRequest[]>([]);
   
   const [selectedEquipment, setSelectedEquipment] = useState<Equipment | null>(null);
+  const [detailEquipment, setDetailEquipment] = useState<Equipment | null>(null);
+  const [equipmentLoading, setEquipmentLoading] = useState(true);
   const [adminEditingEquipment, setAdminEditingEquipment] = useState<Equipment | null>(null);
   const [editingRequest, setEditingRequest] = useState<RentRequest | null>(null);
   const [toast, setToast] = useState<{ message: string; type: ToastType } | null>(null);
@@ -121,10 +124,14 @@ const AppContent: React.FC = () => {
     if (storedVersion !== APP_VERSION) {
         console.log(`🚀 New version detected (${APP_VERSION}). Clearing cache...`);
         
-        // 1. Clear Local Storage (except theme)
-        const theme = localStorage.getItem('fd_theme');
+        // 1. Clear Local Storage, but keep the user's own preferences (fd_*: theme, language, favorites, view)
+        const keep: Record<string, string> = {};
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith('fd_')) keep[k] = localStorage.getItem(k) || '';
+        }
         localStorage.clear();
-        if (theme) localStorage.setItem('fd_theme', theme);
+        Object.entries(keep).forEach(([k, v]) => localStorage.setItem(k, v));
         localStorage.setItem('app_version', APP_VERSION);
 
         // 2. Unregister Service Workers (to force reload index.html)
@@ -179,6 +186,8 @@ const AppContent: React.FC = () => {
     } catch (e) {
       console.error("Load equipment error", e);
       // setEquipmentList(mockService.getEquipment()); // DISABLED MOCKS
+    } finally {
+      setEquipmentLoading(false);
     }
   };
 
@@ -647,6 +656,8 @@ const AppContent: React.FC = () => {
               onRent={(eq) => setSelectedEquipment(eq)} 
               onUpdateAI={updateAI} 
               onDelete={user.role === UserRole.ADMIN ? handleDeleteEquipment : undefined}
+              onOpen={setDetailEquipment}
+              isLoading={equipmentLoading}
             />
           )}
           {view === 'my_requests' && (
@@ -656,6 +667,11 @@ const AppContent: React.FC = () => {
               onEditRequest={handleEditRequest}
               isAdmin={user.role === UserRole.ADMIN}
               onStatusChange={handleStatusChange}
+              onRepeat={(req) => {
+                const eq = equipmentList.find(e => e.id === req.equipmentId);
+                if (eq) { setEditingRequest(null); setSelectedEquipment(eq); }
+                else showToast('Эта техника больше не доступна', 'warning');
+              }}
             />
           )}
           {view === 'admin_equipment' && (
@@ -665,6 +681,7 @@ const AppContent: React.FC = () => {
               onEditClick={handleAdminEditClick}
               onToggleAvailability={handleAvailabilityToggle}
               onDeleteEquipment={handleDeleteEquipment}
+              onOpen={setDetailEquipment}
             />
           )}
           {view === 'equipment_form' && (
@@ -686,7 +703,7 @@ const AppContent: React.FC = () => {
               onUpdateEquipment={handleUpdateEquipment}
             />
           )}
-          {view === 'calendar' && <CalendarView requests={requests} />}
+          {view === 'calendar' && <CalendarView requests={requests} equipmentList={equipmentList} isAdmin={user.role === UserRole.ADMIN} />}
         </main>
         </div>
 
@@ -695,6 +712,17 @@ const AppContent: React.FC = () => {
       </div>
       
       
+      {detailEquipment && (
+        <EquipmentSheet
+          equipment={equipmentList.find(e => e.id === detailEquipment.id) || detailEquipment}
+          requests={requests}
+          isAdmin={user.role === UserRole.ADMIN}
+          onClose={() => setDetailEquipment(null)}
+          onRent={(eq) => { setDetailEquipment(null); setEditingRequest(null); setSelectedEquipment(eq); }}
+          onEdit={user.role === UserRole.ADMIN ? (eq) => { setDetailEquipment(null); handleAdminEditClick(eq); } : undefined}
+        />
+      )}
+
       {selectedEquipment && (
         <RentModal 
           equipment={selectedEquipment} 

@@ -171,6 +171,8 @@ async function partnerFlow(browser, mobile) {
     await toggles.nth(0).click();
   });
   await step(page, tag + 'Карточка: AI-совет', async () => {
+    // phones open the compact list by default; the AI button lives on grid cards
+    const grid = page.locator('main [aria-label=Grid]'); if (await grid.count()) { await grid.first().click(); await page.waitForTimeout(300); }
     const b = page.locator('main button', { hasText: /AI/i }).first();
     expect(await b.count(), 'нет кнопки AI');
     await b.click(); await page.waitForTimeout(1500);
@@ -179,18 +181,38 @@ async function partnerFlow(browser, mobile) {
     const close = page.getByRole('button', { name: 'Закрыть', exact: true }); if (await close.count()) await close.first().click();
   });
 
+  // Card tap opens the detail sheet; its main button opens the booking form
+  const openRent = async (name) => {
+    await page.locator('main h3', { hasText: name }).first().click(); await page.waitForTimeout(400);
+    const sheet = page.locator('[role=dialog][aria-labelledby=eq-title]');
+    if (await sheet.count()) { await sheet.locator('button', { hasText: /Арендовать|Забронировать/ }).last().click(); await page.waitForTimeout(400); }
+  };
+  await step(page, tag + 'Карточка: детали, занятость и избранное', async () => {
+    await page.locator('main h3', { hasText: 'JCB' }).first().click(); await page.waitForTimeout(400);
+    const sheet = page.locator('[role=dialog][aria-labelledby=eq-title]');
+    expect(await sheet.count(), 'не открылась карточка техники');
+    expect(/Занятость на 2 недели/.test(await sheet.innerText()), 'нет полосы занятости');
+    await shot(page, P + '06b-equipment-sheet');
+    await sheet.getByRole('button', { name: 'В избранное' }).click(); await page.waitForTimeout(200);
+    await sheet.getByRole('button', { name: 'Закрыть' }).click(); await page.waitForTimeout(300);
+    const favChip = page.locator('main button', { hasText: 'Избранное' });
+    expect(await favChip.count(), 'нет фильтра «Избранное»');
+    await favChip.first().click(); await page.waitForTimeout(300);
+    const n = await page.locator('main h3').count(); expect(n === 1, 'в избранном ожидалась 1 единица, а их ' + n);
+    await favChip.first().click(); await page.waitForTimeout(200);
+  });
   await step(page, tag + 'Бронирование: пересечение с занятым временем (JCB)', async () => {
-    await page.locator('main h3', { hasText: 'JCB' }).first().click(); await page.waitForTimeout(500);
+    await openRent('JCB');
     await shot(page, P + '07-rent-modal-busy');
     const t = await text(page); note(/уже есть бронь/.test(t) ? 'предупреждение о брони показано' : 'предупреждения нет');
-    const btn = page.getByRole('button', { name: 'Забронировать' });
+    const btn = page.locator('[role=dialog]').getByRole('button', { name: 'Забронировать' });
     expect(await btn.isDisabled(), 'кнопка брони активна при пересечении');
     await page.getByRole('button', { name: 'Закрыть', exact: true }).first().click();
   });
   await step(page, tag + 'Бронирование: конец раньше начала', async () => {
-    await page.locator('main h3', { hasText: 'ZOOMLION' }).first().click(); await page.waitForTimeout(400);
+    await openRent('ZOOMLION');
     await page.fill('#end-date', '2020-01-01T10:00');
-    const btn = page.getByRole('button', { name: 'Забронировать' });
+    const btn = page.locator('[role=dialog]').getByRole('button', { name: 'Забронировать' });
     expect(await btn.isDisabled(), 'кнопка активна при неверных датах');
   });
   await step(page, tag + 'Бронирование: создание заявки (Zoomlion, 3 дня вперёд, 5 ч.)', async () => {
@@ -200,7 +222,7 @@ async function partnerFlow(browser, mobile) {
     const t = await text(page); note('итого в окне: ' + (t.match(/Итого\s*\n?\s*([\d\s ]+₸)/)?.[1] || '?'));
     expect(/150[\s ]?000/.test(t), 'сумма не 150 000 ₸');
     await shot(page, P + '08-rent-modal-filled');
-    await page.getByRole('button', { name: 'Забронировать' }).click(); await page.waitForTimeout(1500);
+    await page.locator('[role=dialog]').getByRole('button', { name: 'Забронировать' }).click(); await page.waitForTimeout(1500);
     const req = fake.db.tables.requests.find(r => r.equipment_id === 'h-zoomlion-700' && r.total_price === 150000);
     expect(req, 'заявка не сохранилась в базе'); note('в базе: статус ' + req.status + ', детали «' + req.rent_details + '»');
     const t2 = await text(page); expect(/Заявка успешно создана/.test(t2), 'нет уведомления об успехе');

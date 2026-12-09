@@ -11,6 +11,7 @@ interface AdminEquipmentViewProps {
   onEditClick: (eq: Equipment) => void;
   onToggleAvailability: (id: string, currentStatus: boolean) => void;
   onDeleteEquipment: (id: string) => void;
+  onOpen?: (eq: Equipment) => void;
 }
 
 export const AdminEquipmentView: React.FC<AdminEquipmentViewProps> = ({ 
@@ -18,7 +19,8 @@ export const AdminEquipmentView: React.FC<AdminEquipmentViewProps> = ({
   onAddClick, 
   onEditClick, 
   onToggleAvailability, 
-  onDeleteEquipment 
+  onDeleteEquipment,
+  onOpen
 }) => {
   const { t } = useLanguage();
 
@@ -38,7 +40,7 @@ export const AdminEquipmentView: React.FC<AdminEquipmentViewProps> = ({
 
   const renderEquipmentCard = (eq: Equipment) => (
     <div key={eq.id} className="card flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 p-3 sm:pr-4 transition-colors hover:border-gray-300 dark:hover:border-white/[0.14]">
-     <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
+     <div className={`flex items-center gap-3 sm:gap-4 flex-1 min-w-0 ${onOpen ? 'cursor-pointer' : ''}`} onClick={onOpen ? () => onOpen(eq) : undefined} role={onOpen ? 'button' : undefined} tabIndex={onOpen ? 0 : undefined} onKeyDown={onOpen ? (e) => { if (e.key === 'Enter') onOpen(eq); } : undefined}>
       <div className="relative shrink-0">
         <img
           src={eq.imageUrl}

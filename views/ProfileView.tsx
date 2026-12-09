@@ -3,6 +3,7 @@ import { Button } from '../components/Button';
 import { User, UserRole, RentRequest, RequestStatus, EquipmentType, Equipment } from '../types';
 import { updateProfile } from '../services/supabase';
 import { AdminDashboardView } from './AdminDashboardView';
+import { InstallAppCard } from '../components/InstallAppCard';
 import { useLanguage } from '../context/LanguageContext';
 import { Icons } from '../components/Icons';
 
@@ -284,6 +285,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             {t('profile.edit_profile')}
           </Button>
         )}
+
+        <InstallAppCard />
 
         {/* Stats / Admin panel entry */}
         <button
