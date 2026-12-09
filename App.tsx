@@ -42,6 +42,12 @@ const AppContent: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [loadingText, setLoadingText] = useState('');
   const [view, setView] = useState<string>('catalog');
+  // Mobile: content scrolls inside this container so header and tab bar stay put
+  const scrollRef = React.useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0 });
+  }, [view]);
   
   // Track user ID in ref to access it in closures without stale state
   const userIdRef = React.useRef<string | null>(null);
@@ -583,7 +589,7 @@ const AppContent: React.FC = () => {
   const isAdmin = user.role === UserRole.ADMIN;
 
   return (
-    <div className="min-h-screen bg-surface-canvas text-gray-900 dark:text-gray-100 flex">
+    <div className="app-shell bg-surface-canvas text-gray-900 dark:text-gray-100 flex">
       {/* Desktop sidebar */}
       <Sidebar 
         currentView={view} 
@@ -596,7 +602,7 @@ const AppContent: React.FC = () => {
       />
 
       {/* Main content area */}
-      <div className="flex-1 flex flex-col min-w-0 lg:pl-[264px]">
+      <div className="flex-1 flex flex-col min-w-0 min-h-0 lg:pl-[264px]">
         <MobileHeader
           user={user}
           isAdmin={isAdmin}
@@ -606,6 +612,7 @@ const AppContent: React.FC = () => {
         />
 
         {/* Dynamic Content View */}
+        <div ref={scrollRef} className="app-scroll">
         <main key={view} className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-10 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-12 pt-5 lg:pt-10 animate-fade-in">
           {view === 'catalog' && (
             <CatalogView 
@@ -655,6 +662,7 @@ const AppContent: React.FC = () => {
           )}
           {view === 'calendar' && <CalendarView requests={requests} />}
         </main>
+        </div>
 
         {/* Mobile Bottom Nav - Visible only on small/medium screens */}
         <NavBar currentView={view} onNavigate={setView} isAdmin={user.role === UserRole.ADMIN} />

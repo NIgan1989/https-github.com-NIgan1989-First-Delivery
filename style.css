@@ -21,7 +21,33 @@
 }
 
 @layer base {
-  html { -webkit-tap-highlight-color: transparent; }
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  /* Native-app feel on phones and tablets: the page itself never moves.
+     No rubber-band bounce, no sideways drift, no double-tap zoom.
+     Only the content area scrolls; header and tab bar stay fixed. */
+  @media (max-width: 1023px) {
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+    }
+    /* Login and loading screens scroll here; the app shell fills it exactly */
+    #root { height: 100%; overflow-y: auto; overscroll-behavior: none; -webkit-overflow-scrolling: touch; }
+    body { touch-action: manipulation; }
+    /* 16px stops iOS Safari from zooming in when a field gets focus */
+    input, select, textarea { font-size: 16px !important; }
+    /* Chrome-like UI (nav, header, buttons) is not selectable, like in an app */
+    header, nav, button { -webkit-user-select: none; user-select: none; }
+    img { -webkit-user-drag: none; -webkit-touch-callout: none; }
+  }
 
   :focus-visible {
     @apply outline-none ring-2 ring-brand-yellow-500/80 ring-offset-2 ring-offset-white dark:ring-offset-[#1F2023] rounded-lg;
@@ -66,6 +92,19 @@
 }
 
 @layer components {
+  .app-shell { min-height: 100vh; }
+  .app-scroll { flex: 1 1 auto; }
+  @media (max-width: 1023px) {
+    .app-shell { height: 100%; min-height: 0; overflow: hidden; }
+    .app-scroll {
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+  }
+
   /* Surfaces */
   .card {
     @apply bg-white border border-gray-200/80 rounded-3xl shadow-card dark:bg-surface dark:border-white/[0.06] dark:shadow-none;
