@@ -1,82 +1,132 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sora:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* ---------- Design tokens ---------- */
+:root {
+  --fd-accent-text: 148 111 0;     /* #946F00 — AA on white */
+  --fd-surface: 255 255 255;
+  --fd-surface-muted: 247 248 250;
+  --fd-canvas: 244 245 248;
+  color-scheme: light;
+}
+.dark {
+  --fd-accent-text: 250 210 70;    /* softened brand yellow on dark */
+  --fd-surface: 43 44 49;          /* #2B2C31 cards */
+  --fd-surface-muted: 37 38 42;    /* #25262A */
+  --fd-canvas: 31 32 35;           /* #1F2023 page, iOS-like dark grey, not black */
+  color-scheme: dark;
+}
+
 @layer base {
-  /* Global Reset & Accessibility */
+  html { -webkit-tap-highlight-color: transparent; }
+
   :focus-visible {
-    @apply outline-none ring-4 ring-brand-yellow-500/40 rounded-sm transition-shadow;
+    @apply outline-none ring-2 ring-brand-yellow-500/80 ring-offset-2 ring-offset-white dark:ring-offset-[#1F2023] rounded-lg;
   }
 
   body {
-    @apply font-sans antialiased bg-brand-light text-brand-dark dark:bg-brand-dark dark:text-gray-100;
+    @apply font-sans antialiased bg-surface-canvas text-gray-900 dark:text-gray-100;
+    font-feature-settings: 'cv11', 'ss01', 'tnum' 0;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
   }
 
-  /* Typography Hierarchy - Updated for cleaner look */
   h1, h2, h3, h4, h5, h6 {
-    @apply font-display font-bold text-brand-dark dark:text-white tracking-tight;
-  }
-  
-  h1 { @apply text-4xl sm:text-5xl mb-4 sm:mb-6 leading-[1.1] tracking-[-0.02em]; } /* Reduced mobile size */
-  h2 { @apply text-3xl sm:text-4xl mb-3 sm:mb-5 leading-[1.2]; }
-  h3 { @apply text-2xl sm:text-3xl mb-3 sm:mb-4 leading-[1.3]; }
-  h4 { @apply text-xl sm:text-2xl mb-2 sm:mb-3 font-semibold; } /* Less bold */
-  
-  /* Body Text Optimization */
-  p {
-    @apply text-sm sm:text-base text-gray-600 dark:text-gray-300 mb-4; /* 14px on mobile, 16px desktop */
-    max-width: 65ch;
-    line-height: 1.5;
+    @apply font-display font-bold text-gray-900 dark:text-white tracking-tight;
+    text-wrap: balance;
   }
 
-  /* Links */
-  a {
-    @apply transition-colors duration-200;
+  h1 { @apply text-4xl sm:text-5xl mb-4; }
+  h2 { @apply text-3xl mb-3; }
+  h3 { @apply text-xl mb-2; }
+  h4 { @apply text-lg mb-2 font-semibold; }
+
+  p {
+    @apply text-sm sm:text-base text-gray-600 dark:text-gray-400;
+    text-wrap: pretty;
   }
-  a:focus-visible {
-    @apply rounded-sm;
+
+  a { @apply transition-colors duration-200; }
+
+  /* Numbers in tables and prices line up */
+  .tabular { font-variant-numeric: tabular-nums; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
+}
+
+@layer components {
+  /* Surfaces */
+  .card {
+    @apply bg-white border border-gray-200/80 rounded-3xl shadow-card dark:bg-surface dark:border-white/[0.06] dark:shadow-none;
+  }
+  .dark .card { box-shadow: inset 0 1px 0 0 rgba(255,255,255,0.04), 0 1px 2px 0 rgba(0,0,0,0.25); }
+  .card-interactive {
+    @apply card transition-all duration-200 hover:shadow-raised hover:border-gray-300 dark:hover:border-white/[0.12] dark:hover:bg-[#313237];
+  }
+
+  /* Page header */
+  .page-header { @apply mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4; }
+  .page-title { @apply text-2xl sm:text-3xl font-bold tracking-tight text-gray-900 dark:text-white mb-1; }
+  .page-subtitle { @apply text-sm text-gray-500 dark:text-gray-400 m-0; }
+
+  /* Small section label (sentence case, not shouty caps) */
+  .label { @apply block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5; }
+
+  /* Segmented control / chips */
+  .segmented { @apply inline-flex p-1 bg-gray-100 border border-gray-200/70 rounded-xl dark:bg-white/[0.04] dark:border-white/[0.06]; }
+  .segmented-item { @apply px-3 h-8 inline-flex items-center gap-1.5 rounded-lg text-sm font-medium text-gray-500 dark:text-gray-400 transition-all hover:text-gray-900 dark:hover:text-gray-100; }
+  .segmented-item-active { @apply bg-white text-gray-900 shadow-soft dark:bg-white/[0.09] dark:text-gray-100 dark:shadow-none; }
+
+  .chip { @apply inline-flex items-center gap-2 h-9 px-4 rounded-full border text-sm font-medium whitespace-nowrap transition-all; }
+  .chip-idle { @apply bg-white text-gray-600 border-gray-200 hover:border-gray-300 dark:bg-transparent dark:text-gray-400 dark:border-white/[0.08] dark:hover:text-gray-200 dark:hover:border-white/[0.16]; }
+  .chip-active { @apply bg-gray-900 text-white border-gray-900 dark:bg-brand-yellow-500/[0.14] dark:text-brand-yellow-300 dark:border-brand-yellow-500/30; }
+
+  /* Form fields */
+  .field {
+    @apply w-full h-11 px-3.5 bg-white border border-gray-200 rounded-xl text-[15px] text-gray-900 placeholder-gray-400 outline-none transition-all hover:border-gray-300 focus:border-brand-yellow-500 focus:ring-4 focus:ring-brand-yellow-500/15 dark:bg-white/[0.04] dark:border-white/[0.08] dark:text-gray-100 dark:placeholder-gray-500 dark:hover:border-white/[0.14] dark:focus:border-brand-yellow-500/60 dark:focus:ring-brand-yellow-500/10;
+  }
+
+  /* Status badges */
+  .badge { @apply inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full text-xs font-medium border whitespace-nowrap; }
+  .badge-success { @apply bg-success-light/70 text-success-dark border-success/20 dark:bg-emerald-400/10 dark:text-emerald-300/90 dark:border-transparent; }
+  .badge-warning { @apply bg-warning-light/70 text-warning-dark border-warning/20 dark:bg-amber-400/10 dark:text-amber-300/90 dark:border-transparent; }
+  .badge-error { @apply bg-error-light/70 text-error-dark border-error/20 dark:bg-rose-400/10 dark:text-rose-300/90 dark:border-transparent; }
+  .badge-neutral { @apply bg-gray-100 text-gray-600 border-gray-200 dark:bg-white/[0.06] dark:text-gray-300 dark:border-transparent; }
+
+  /* Empty state */
+  .empty-state { @apply col-span-full flex flex-col items-center justify-center text-center py-20 px-6 rounded-3xl border border-dashed border-gray-300 bg-white/60 dark:border-white/[0.08] dark:bg-white/[0.02]; }
 }
 
 @layer utilities {
   .glass {
-    @apply bg-white/70 dark:bg-gray-900/70 backdrop-blur-xl border border-white/20 dark:border-gray-700/30;
+    @apply bg-white/80 dark:bg-[#1F2023]/80 backdrop-blur-xl backdrop-saturate-150;
   }
-  
   .glass-card {
-    @apply bg-white/80 dark:bg-gray-800/80 backdrop-blur-md border border-white/50 dark:border-gray-700/50 shadow-soft;
+    @apply bg-white/85 dark:bg-gray-800/85 backdrop-blur-md border border-gray-200/70 dark:border-gray-700/60 shadow-soft;
   }
-
-  .text-shadow {
-    text-shadow: 0 2px 4px rgba(0,0,0,0.1);
-  }
-
+  .text-shadow { text-shadow: 0 1px 2px rgba(0,0,0,0.15); }
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-  /* Typography Utilities */
-  .text-balance {
-    text-wrap: balance; /* Prevents widows/orphans in headings */
-  }
+  .text-balance { text-wrap: balance; }
+  .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
 }
 
-/* Custom transitions */
-.page-transition-enter { opacity: 0; transform: translateY(10px); }
-.page-transition-enter-active { opacity: 1; transform: translateY(0); transition: opacity 300ms, transform 300ms; }
-.page-transition-exit { opacity: 1; }
-.page-transition-exit-active { opacity: 0; transition: opacity 200ms; }
+/* Dark mode native date picker icon */
+.dark ::-webkit-calendar-picker-indicator { cursor: pointer; opacity: 0.8; filter: invert(1); }
+.dark ::-webkit-calendar-picker-indicator:hover { opacity: 1; }
 
-/* Dark mode inputs date picker icon fix */
-.dark ::-webkit-calendar-picker-indicator {
-  cursor: pointer;
-  opacity: 0.8;
-  filter: invert(1);
-}
-.dark ::-webkit-calendar-picker-indicator:hover {
-  opacity: 1;
+@keyframes fdLoad {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(200%); }
 }

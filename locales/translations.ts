@@ -14,15 +14,15 @@ export const translations = {
     },
     nav: {
       catalog: 'Каталог',
-      my_requests: 'Мои Аренды',
+      my_requests: 'Мои аренды',
       requests: 'Заявки',
-      park: 'Парк Техники',
+      park: 'Парк техники',
       calendar: 'Календарь',
       profile: 'Профиль',
       logout: 'Выйти',
       dark_mode: 'Темная тема',
       light_mode: 'Светлая тема',
-      machinery: 'MACHINERY'
+      machinery: 'Аренда спецтехники'
     },
     auth: {
       welcome: 'С возвращением!',
@@ -54,7 +54,18 @@ export const translations = {
       busy: 'Занят',
       category_heavy: 'ГПМ',
       category_light: 'Спецтехника',
-      category_cars: 'Машины'
+      category_cars: 'Машины',
+      per_hour_label: 'в час',
+      book_btn: 'Забронировать',
+      empty_title: 'Ничего не найдено',
+      empty_desc: 'Техника в этой категории временно отсутствует. Попробуйте изменить фильтры или поиск.',
+      reset_filters: 'Сбросить фильтры',
+      ai_advice: 'AI-совет',
+      ai_ask: 'AI-совет по технике',
+      read_more: 'Читать далее',
+      collapse: 'Свернуть',
+      sort_price: 'По цене',
+      available_now: 'свободно сейчас'
     },
     requests: {
       title_admin: 'Все заявки',
@@ -150,7 +161,7 @@ export const translations = {
       logout: 'Шығу',
       dark_mode: 'Күңгірт режим',
       light_mode: 'Жарық режим',
-      machinery: 'MACHINERY'
+      machinery: 'Арнайы техника жалға беру'
     },
     auth: {
       welcome: 'Қайта оралуыңызбен!',
@@ -182,7 +193,18 @@ export const translations = {
       busy: 'Бос емес',
       category_heavy: 'Жүк көтергіш',
       category_light: 'Арнайы техника',
-      category_cars: 'Көліктер'
+      category_cars: 'Көліктер',
+      per_hour_label: 'сағатына',
+      book_btn: 'Брондау',
+      empty_title: 'Ештеңе табылмады',
+      empty_desc: 'Бұл санатта техника уақытша жоқ. Сүзгілерді немесе іздеуді өзгертіп көріңіз.',
+      reset_filters: 'Сүзгілерді тазалау',
+      ai_advice: 'AI кеңесі',
+      ai_ask: 'Техника бойынша AI кеңесі',
+      read_more: 'Толығырақ',
+      collapse: 'Жасыру',
+      sort_price: 'Баға бойынша',
+      available_now: 'қазір бос'
     },
     requests: {
       title_admin: 'Барлық өтінімдер',
@@ -278,7 +300,7 @@ export const translations = {
       logout: 'Logout',
       dark_mode: 'Dark Mode',
       light_mode: 'Light Mode',
-      machinery: 'MACHINERY'
+      machinery: 'Equipment rental'
     },
     auth: {
       welcome: 'Welcome Back!',
@@ -310,7 +332,18 @@ export const translations = {
       busy: 'Busy',
       category_heavy: 'Heavy',
       category_light: 'Light',
-      category_cars: 'Cars'
+      category_cars: 'Cars',
+      per_hour_label: 'per hour',
+      book_btn: 'Book',
+      empty_title: 'Nothing found',
+      empty_desc: 'No equipment in this category right now. Try changing the filters or search.',
+      reset_filters: 'Reset filters',
+      ai_advice: 'AI tip',
+      ai_ask: 'AI tip for this machine',
+      read_more: 'Read more',
+      collapse: 'Show less',
+      sort_price: 'By price',
+      available_now: 'available now'
     },
     requests: {
       title_admin: 'All Requests',

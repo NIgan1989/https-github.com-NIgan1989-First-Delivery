@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { Icons } from './Icons';
 
 export type ToastType = 'success' | 'error' | 'info' | 'warning';
 
@@ -18,34 +19,25 @@ export const Toast: React.FC<ToastProps> = ({ message, type = 'info', onClose, d
     return () => clearTimeout(timer);
   }, [duration, onClose]);
 
-  const getIcon = () => {
-    switch (type) {
-      case 'success': return '✅';
-      case 'error': return '❌';
-      case 'warning': return '⚠️';
-      default: return 'ℹ️';
-    }
-  };
-
-  const getColors = () => {
-    switch (type) {
-      case 'success': return 'bg-green-500 shadow-green-500/30';
-      case 'error': return 'bg-red-500 shadow-red-500/30';
-      case 'warning': return 'bg-orange-500 shadow-orange-500/30';
-      default: return 'bg-blue-500 shadow-blue-500/30';
-    }
-  };
+  const styles = {
+    success: { icon: Icons.CheckCircle, cls: 'text-success' },
+    error: { icon: Icons.XCircle, cls: 'text-error' },
+    warning: { icon: Icons.Alert, cls: 'text-warning' },
+    info: { icon: Icons.Info, cls: 'text-sky-500' },
+  }[type];
+  const Icon = styles.icon;
 
   return (
-    <div className="fixed top-4 right-4 z-[200] animate-slide-in-right">
-      <div className={`${getColors()} text-white px-6 py-4 rounded-2xl shadow-xl flex items-center gap-3 min-w-[300px] backdrop-blur-md bg-opacity-90`}>
-        <span className="text-xl">{getIcon()}</span>
-        <p className="font-bold text-sm">{message}</p>
-        <button 
+    <div className="fixed top-4 inset-x-4 sm:inset-x-auto sm:right-6 sm:top-6 z-[200] flex justify-center sm:block animate-slide-in-right" role={type === 'error' ? 'alert' : 'status'} aria-live="polite">
+      <div className="flex items-center gap-3 w-full sm:w-auto sm:min-w-[320px] max-w-md pl-4 pr-2 py-3 rounded-2xl bg-gray-900 text-white dark:bg-white dark:text-gray-900 shadow-raised">
+        <Icon size={20} className={`${styles.cls} shrink-0`} />
+        <p className="text-sm font-medium m-0 text-inherit flex-1">{message}</p>
+        <button
           onClick={onClose}
-          className="ml-auto text-white/60 hover:text-white transition-colors"
+          aria-label="Закрыть"
+          className="w-8 h-8 rounded-full flex items-center justify-center opacity-60 hover:opacity-100 transition-opacity"
         >
-          ✕
+          <Icons.X size={16} />
         </button>
       </div>
     </div>
