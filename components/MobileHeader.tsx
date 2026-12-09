@@ -20,7 +20,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({ user, isAdmin, isDar
     'w-10 h-10 rounded-full flex items-center justify-center text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/[0.05] transition-colors';
 
   return (
-    <header className="lg:hidden sticky top-0 z-40 glass border-b border-gray-200/80 dark:border-white/[0.07]" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+    <header className="lg:hidden shrink-0 sticky top-0 z-40 glass border-b border-gray-200/80 dark:border-white/[0.07]" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
       <div className="px-4 h-14 flex items-center justify-between">
         <button
           className="flex items-center gap-2.5"
