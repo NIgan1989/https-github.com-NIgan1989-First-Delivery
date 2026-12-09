@@ -2,8 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Button } from '../components/Button';
 import { User, UserRole, RentRequest, RequestStatus, EquipmentType, Equipment } from '../types';
 import { updateProfile } from '../services/supabase';
-import { AdminDashboardView } from './AdminDashboardView';
-import { InstallAppCard } from '../components/InstallAppCard';
 import { useLanguage } from '../context/LanguageContext';
 import { Icons } from '../components/Icons';
 
@@ -121,25 +119,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
   // --- RENDER ---
 
-  // 1. ADMIN DASHBOARD VIEW (Rendered inside Profile)
-  if (viewMode === 'ANALYTICS' && isAdmin) {
-      return (
-          <div>
-              <div className="mb-4">
-                  <Button variant="ghost" size="sm" onClick={() => setViewMode('PROFILE')} leftIcon={<Icons.ChevronLeft size={16} />} className="-ml-2">
-                      {t('nav.profile')}
-                  </Button>
-              </div>
-              <AdminDashboardView 
-                  requests={requests}
-                  equipmentList={equipmentList}
-                  onStatusChange={onStatusChange || (() => {})}
-                  onUpdateEquipment={onUpdateEquipment || (async () => {})}
-              />
-          </div>
-      );
-  }
-
   // 2. PARTNER STATISTICS VIEW
   if (viewMode === 'ANALYTICS' && !isAdmin) {
       return (
@@ -211,7 +190,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   ];
 
   return (
-    <div className="max-w-2xl">
+    <div className="max-w-2xl mx-auto">
         <header className="page-header">
             <div>
               <h1 className="page-title">{t('profile.title')}</h1>
@@ -286,29 +265,33 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           </Button>
         )}
 
-        <InstallAppCard />
-
-        {/* Stats / Admin panel entry */}
-        <button
-            onClick={() => setViewMode('ANALYTICS')}
-            className="mt-4 w-full text-left rounded-3xl p-5 sm:p-6 bg-gray-950 text-white border border-gray-800 dark:bg-surface dark:border-white/[0.07] relative overflow-hidden group transition-transform active:scale-[0.99]"
-        >
-            <div className="absolute -top-20 -right-20 w-56 h-56 rounded-full bg-brand-yellow-500/15 blur-3xl" />
-            <div className="relative z-10 flex items-center gap-4">
-                <span className="w-12 h-12 rounded-2xl bg-brand-yellow-500 text-gray-900 flex items-center justify-center shrink-0">
-                  <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" viewBox="0 0 24 24"><path d="M3 3v18h18" /><path d="M7 15v2M11 10v7M15 6v11M19 12v5" /></svg>
-                </span>
-                <span className="flex-1 min-w-0">
-                  <span className="block text-base font-semibold">{isAdmin ? t('analytics.admin_panel') : t('analytics.my_stats')}</span>
-                  <span className="block text-sm text-white/60">{isAdmin ? t('analytics.admin_desc') : t('analytics.partner_desc')}</span>
-                </span>
-                <Icons.ChevronRight size={20} className="text-white/50 group-hover:text-white group-hover:translate-x-0.5 transition-all" />
-            </div>
-        </button>
+        {/* Shortcuts (iOS grouped list) */}
+        <section className="card mt-4 overflow-hidden divide-y divide-gray-100">
+          {[
+            ...(isAdmin
+              ? [{ id: 'home', label: 'Отчёты и учёт', sub: 'Выручка, ТО, путевые листы', icon: <Icons.BarChart size={19} />, tint: 'bg-brand-yellow-100 text-brand-yellow-800', run: () => onNavigate?.('home') }]
+              : [
+                  { id: 'stats', label: t('analytics.my_stats'), sub: t('analytics.partner_desc'), icon: <Icons.BarChart size={19} />, tint: 'bg-brand-yellow-100 text-brand-yellow-800', run: () => setViewMode('ANALYTICS') },
+                  { id: 'favorites', label: 'Избранное', sub: 'Сохранённая техника', icon: <Icons.Heart size={19} />, tint: 'bg-rose-50 text-rose-500', run: () => onNavigate?.('favorites') },
+                ]),
+            { id: 'notifications', label: 'Уведомления', sub: 'Статусы заявок и напоминания', icon: <Icons.Bell size={19} />, tint: 'bg-sky-50 text-sky-600', run: () => onNavigate?.('notifications') },
+            { id: 'settings', label: 'Настройки', sub: 'Тема, язык, приложение', icon: <Icons.Settings size={19} />, tint: 'bg-gray-100 text-gray-600', run: () => onNavigate?.('settings') },
+            { id: 'support', label: 'Помощь', sub: 'WhatsApp, звонок, частые вопросы', icon: <Icons.Help size={19} />, tint: 'bg-emerald-50 text-emerald-600', run: () => onNavigate?.('support') },
+          ].map(m => (
+            <button key={m.id} onClick={m.run} className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-gray-50 active:bg-gray-100 transition-colors">
+              <span className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${m.tint}`}>{m.icon}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[15px] font-medium text-gray-900">{m.label}</span>
+                <span className="block text-xs text-gray-500 truncate">{m.sub}</span>
+              </span>
+              <Icons.ChevronRight size={18} className="text-gray-300 shrink-0" />
+            </button>
+          ))}
+        </section>
 
         <button
           onClick={onLogout}
-          className="mt-4 w-full h-12 rounded-2xl border border-gray-200 dark:border-white/[0.07] text-error font-medium text-sm inline-flex items-center justify-center gap-2 hover:bg-error/5 transition-colors"
+          className="mt-4 w-full h-12 rounded-2xl bg-white border border-gray-200 text-error font-medium text-sm inline-flex items-center justify-center gap-2 hover:bg-error/5 transition-colors"
         >
           <Icons.Logout size={18} /> {t('nav.logout')}
         </button>

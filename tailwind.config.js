@@ -28,7 +28,8 @@ export default {
   ],
   // Hover styles only on devices with a real pointer: no "stuck" hover after a tap on phones
   future: { hoverOnlyWhenSupported: true },
-  darkMode: 'class',
+  // Dark theme removed (Dec 2026): dark: utilities stay in markup but never match.
+  darkMode: ['class', '.fd-dark-disabled'],
   theme: {
     extend: {
       fontFamily: {
