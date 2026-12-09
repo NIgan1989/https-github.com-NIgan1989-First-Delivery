@@ -4,7 +4,7 @@ import { RentalTimer } from '../components/RentalTimer';
 import { Button } from '../components/Button';
 import { useLanguage } from '../context/LanguageContext';
 import { Icons } from '../components/Icons';
-import { Avatar } from '../components/Sidebar';
+import { Avatar } from '../components/Avatar';
 import { StatusTimeline } from '../components/StatusTimeline';
 import { findConflicts, getPhase } from '../lib/rental';
 import { SUPPORT_WHATSAPP_URL } from '../components/navItems';

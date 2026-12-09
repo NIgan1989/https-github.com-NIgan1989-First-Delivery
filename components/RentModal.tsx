@@ -68,7 +68,7 @@ export const RentModal: React.FC<RentModalProps> = ({ equipment, existingRequest
 
   const isAvailable = equipment.isAvailable;
   const isEditable = true; // Always allow booking attempt (backend/logic should validate dates)
-  const isDark = document.documentElement.classList.contains('dark');
+  const isDark = false;
 
   useBackToClose(onClose);
   const { sheetRef, handlers } = useDragToClose(onClose);

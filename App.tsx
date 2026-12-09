@@ -1,7 +1,11 @@
 
 import React, { useState, useEffect } from 'react';
 import { NavBar } from './components/NavBar';
-import { Sidebar } from './components/Sidebar';
+import { TopBar } from './components/TopBar';
+import { CommandPalette } from './components/CommandPalette';
+import { PAGE_TITLES, PARENT_TAB } from './components/navItems';
+import { useTheme } from './lib/theme';
+import { useNotices } from './lib/notifications';
 import { RentModal } from './components/RentModal';
 import { Toast, ToastType } from './components/Toast';
 import { MobileHeader } from './components/MobileHeader';
@@ -35,6 +39,11 @@ import { AdminEquipmentView } from './views/AdminEquipmentView';
 import { EquipmentFormView } from './views/EquipmentFormView';
 import { ProfileView } from './views/ProfileView';
 import { CalendarView } from './views/CalendarView';
+import { HomeView } from './views/HomeView';
+import { NotificationsView } from './views/NotificationsView';
+import { FavoritesView } from './views/FavoritesView';
+import { SettingsView } from './views/SettingsView';
+import { SupportView } from './views/SupportView';
 import { LanguageProvider } from './context/LanguageContext';
 
 const ADMIN_EMAILS = [
@@ -48,7 +57,7 @@ const AppContent: React.FC = () => {
   // True after the user opens the "reset password" link from the email.
   const [isRecovery, setIsRecovery] = useState(OPENED_FROM_RECOVERY_LINK);
   const [loadingText, setLoadingText] = useState('');
-  const [view, setView] = useState<string>('catalog');
+  const [view, setView] = useState<string>('home');
   // Mobile: content scrolls inside this container so header and tab bar stay put
   const scrollRef = React.useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -96,8 +105,9 @@ const AppContent: React.FC = () => {
   // Track user ID in ref to access it in closures without stale state
   const userIdRef = React.useRef<string | null>(null);
   
-  // Theme State
-  const [isDarkMode, setIsDarkMode] = useState(true);
+  // Theme: white or neutral (dark theme removed)
+  const { theme, setTheme } = useTheme();
+  const [paletteOpen, setPaletteOpen] = useState(false);
   
   const [equipmentList, setEquipmentList] = useState<Equipment[]>([]);
   const [requests, setRequests] = useState<RentRequest[]>([]);
@@ -187,23 +197,21 @@ const AppContent: React.FC = () => {
         // but clearing localStorage handles the persistence part mostly.
     }
 
-    // Check local storage for theme
-    const savedTheme = localStorage.getItem('fd_theme');
-    if (savedTheme) {
-      setIsDarkMode(savedTheme === 'dark');
-    }
   }, []);
 
+  // ⌘K / Ctrl+K opens search from anywhere
   useEffect(() => {
-    // Apply theme to html element
-    if (isDarkMode) {
-      document.documentElement.classList.add('dark');
-      localStorage.setItem('fd_theme', 'dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-      localStorage.setItem('fd_theme', 'light');
-    }
-  }, [isDarkMode]);
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setPaletteOpen(v => !v); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  // Browser tab title follows the screen
+  useEffect(() => {
+    document.title = `${PAGE_TITLES[view] || 'First Delivery'} · First Delivery`;
+  }, [view]);
 
   // Load Public Data (Equipment) immediately
   const loadEquipment = async () => {
@@ -468,9 +476,7 @@ const AppContent: React.FC = () => {
       }
       
       // Auto-redirect admin to dashboard only on initial load
-      if (isActualAdmin && view === 'catalog' && loading) {
-          setView('profile'); // Redirect to profile (where dashboard is)
-      }
+      // (Admins and partners both start on "home": overview for admins, dashboard for partners)
     } catch (err) {
       console.error(err);
     }
@@ -633,6 +639,8 @@ const AppContent: React.FC = () => {
   };
 
   const computedEquipmentList = getComputedEquipmentList();
+  const notices = useNotices(requests, equipmentList, user?.id || '', user?.role === UserRole.ADMIN);
+  const pendingCount = requests.filter(r => r.status === RequestStatus.PENDING && new Date(r.endDate) > new Date()).length;
 
   if (loading) {
     return (
@@ -661,28 +669,32 @@ const AppContent: React.FC = () => {
   if (!user) return <LoginView />;
 
   const isAdmin = user.role === UserRole.ADMIN;
+  const primaryAction = () => (isAdmin ? handleAdminAddClick() : navigate('catalog'));
+  const goBack = () => navigate(PARENT_TAB[view] || 'home');
 
   return (
-    <div className="app-shell bg-surface-canvas text-gray-900 dark:text-gray-100 flex">
-      {/* Desktop sidebar */}
-      <Sidebar 
-        currentView={view} 
-        onNavigate={setView} 
-        isAdmin={isAdmin} 
-        user={user}
-        onLogout={handleLogout}
-        isDarkMode={isDarkMode}
-        onToggleTheme={() => setIsDarkMode(!isDarkMode)}
-      />
-
-      {/* Main content area */}
-      <div className="flex-1 flex flex-col min-w-0 min-h-0 lg:pl-[264px]">
-        <MobileHeader
+    <div className="app-shell bg-surface-canvas text-gray-900 flex">
+      {/* Main content area (no sidebar: floating top bar on desktop, floating tab bar on phones) */}
+      <div className="flex-1 flex flex-col min-w-0 min-h-0">
+        <TopBar
           user={user}
           isAdmin={isAdmin}
-          isDarkMode={isDarkMode}
-          onToggleTheme={() => setIsDarkMode(!isDarkMode)}
-          onNavigate={setView}
+          currentView={view}
+          onNavigate={navigate}
+          onOpenSearch={() => setPaletteOpen(true)}
+          unread={notices.unread}
+          onPrimaryAction={primaryAction}
+          onLogout={handleLogout}
+          theme={theme}
+          onThemeChange={setTheme}
+        />
+        <MobileHeader
+          user={user}
+          currentView={view}
+          onNavigate={navigate}
+          onBack={goBack}
+          onOpenSearch={() => setPaletteOpen(true)}
+          unread={notices.unread}
         />
 
         {/* Dynamic Content View */}
@@ -693,7 +705,37 @@ const AppContent: React.FC = () => {
             <Icons.Repeat size={16} />
           </span>
         </div>
-        <main key={view} className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-10 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-12 pt-5 lg:pt-10 animate-fade-in">
+        <main key={view} className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-6 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-12 pt-5 lg:pt-6 animate-fade-in">
+          {view === 'home' && (
+            <HomeView
+              user={user}
+              isAdmin={isAdmin}
+              requests={requests}
+              equipmentList={computedEquipmentList}
+              notices={notices.items}
+              isUnread={notices.isUnread}
+              onNavigate={navigate}
+              onOpenEquipment={setDetailEquipment}
+              onOpenSearch={() => setPaletteOpen(true)}
+              onPrimaryAction={primaryAction}
+              adminDashboard={isAdmin ? (
+                <AdminDashboardView
+                  requests={requests}
+                  equipmentList={equipmentList}
+                  onStatusChange={handleStatusChange}
+                  onUpdateEquipment={handleUpdateEquipment}
+                />
+              ) : undefined}
+            />
+          )}
+          {view === 'notifications' && (
+            <NotificationsView items={notices.items} isUnread={notices.isUnread} unread={notices.unread} markAllRead={notices.markAllRead} onNavigate={navigate} />
+          )}
+          {view === 'favorites' && (
+            <FavoritesView equipmentList={computedEquipmentList} userRole={user.role} onOpen={setDetailEquipment} onRent={(eq) => setSelectedEquipment(eq)} onNavigate={navigate} />
+          )}
+          {view === 'settings' && <SettingsView theme={theme} onThemeChange={setTheme} onLogout={handleLogout} />}
+          {view === 'support' && <SupportView />}
           {view === 'catalog' && (
             <CatalogView 
               equipmentList={computedEquipmentList} 
@@ -744,7 +786,7 @@ const AppContent: React.FC = () => {
               onUpdateUser={handleUserUpdate} 
               requests={requests} 
               equipmentList={equipmentList}
-              onNavigate={setView}
+              onNavigate={navigate}
               onStatusChange={handleStatusChange}
               onUpdateEquipment={handleUpdateEquipment}
             />
@@ -754,7 +796,7 @@ const AppContent: React.FC = () => {
         </div>
 
         {/* Mobile Bottom Nav - Visible only on small/medium screens */}
-        {!keyboardOpen && <NavBar currentView={view} onNavigate={navigate} isAdmin={user.role === UserRole.ADMIN} />}
+        {!keyboardOpen && <NavBar currentView={view} onNavigate={navigate} isAdmin={isAdmin} badges={isAdmin ? { my_requests: pendingCount } : {}} />}
       </div>
       
       
@@ -776,6 +818,17 @@ const AppContent: React.FC = () => {
           initialData={editingRequest || undefined}
           onClose={() => { setSelectedEquipment(null); setEditingRequest(null); }} 
           onSubmit={handleRentSubmit} 
+        />
+      )}
+
+      {paletteOpen && (
+        <CommandPalette
+          isAdmin={isAdmin}
+          equipment={computedEquipmentList}
+          onClose={() => setPaletteOpen(false)}
+          onNavigate={navigate}
+          onOpenEquipment={setDetailEquipment}
+          onPrimaryAction={primaryAction}
         />
       )}
 

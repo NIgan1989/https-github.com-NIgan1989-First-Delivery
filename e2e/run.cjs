@@ -51,9 +51,10 @@ async function login(page, email, mobile) {
   await page.waitForTimeout(800);
 }
 async function nav(page, label, mobile) {
-  // desktop: sidebar aside; mobile: bottom nav
+  // desktop: top pill bar; mobile: floating tab bar (icon-only tabs carry aria-label)
+  const alias = { 'Мои аренды': 'Аренды', 'Парк техники': 'Парк' };
   const scope = page.locator('nav[aria-label=Main]:visible').first();
-  await scope.getByText(label, { exact: true }).first().click();
+  await scope.getByRole('button', { name: alias[label] || label, exact: true }).first().click();
   await page.waitForTimeout(500);
 }
 
@@ -113,8 +114,13 @@ async function partnerFlow(browser, mobile) {
     u.password = 'test1234';
     await page.evaluate(() => localStorage.clear());
   });
-  await step(page, tag + 'Вход партнёра → каталог', async () => {
+  await step(page, tag + 'Вход партнёра → главная', async () => {
     await login(page, 'partner.pvl@test.kz', mobile);
+    const t0 = await text(page); expect(/Доброе|Добрый|Доброй/.test(t0), 'главная не открылась');
+    await shot(page, P + '03-home');
+  });
+  await step(page, tag + 'Главная → каталог', async () => {
+    await nav(page, 'Каталог', mobile);
     const t = await text(page); expect(/Каталог|Catalog/.test(t), 'каталог не открылся');
     const cards = await page.locator('main h3').count(); note('карточек техники: ' + cards);
     expect(cards >= 7, 'мало карточек: ' + cards);
@@ -163,7 +169,7 @@ async function partnerFlow(browser, mobile) {
     await target.click();
   });
   if (!mobile) await step(page, tag + 'Каталог: режим списка', async () => {
-    await page.goto(BASE); await page.waitForSelector('main'); await page.waitForTimeout(800);
+    await page.goto(BASE); await page.waitForSelector('main'); await page.waitForTimeout(800); await nav(page, 'Каталог', mobile);
     const toggles = page.locator('main [aria-label=Grid], main [aria-label=List]');
     await toggles.nth(1).click(); await page.waitForTimeout(400);
     await shot(page, P + '06-catalog-list');
@@ -291,28 +297,55 @@ async function partnerFlow(browser, mobile) {
   if (!mobile) {
     await step(page, tag + 'Смена языка (KZ / EN / RU)', async () => {
       for (const l of ['KZ', 'EN', 'RU']) {
-        const b = page.locator('aside [aria-label=Language] button', { hasText: new RegExp('^' + l + '$', 'i') }).first();
+        await page.getByRole('button', { name: 'Аккаунт' }).click(); await page.waitForTimeout(200);
+        const b = page.locator('[role=menu] [aria-label=Language] button', { hasText: new RegExp('^' + l + '$', 'i') }).first();
         await b.click(); await page.waitForTimeout(300);
+        await page.keyboard.press('Escape');
 
         if (l !== 'RU') await shot(page, P + '16-lang-' + l);
         note(l + ': ' + (await page.locator('main h2').first().innerText().catch(() => '?')));
       }
     });
-    await step(page, tag + 'Клик по логотипу в боковом меню', async () => {
-      await page.locator('aside [aria-label="First Delivery"]').first().click(); await page.waitForTimeout(400);
-      expect(await page.locator('main h3').count() > 0, 'пустой экран');
+    await step(page, tag + 'Клик по логотипу → главная', async () => {
+      await page.locator('header:visible [aria-label="First Delivery"]').first().click(); await page.waitForTimeout(400);
+      expect(/Доброе|Добрый|Доброй/.test(await text(page)), 'главная не открылась');
+    });
+    await step(page, tag + 'Поиск ⌘K: найти технику и открыть', async () => {
+      await page.keyboard.press('Control+k'); await page.waitForTimeout(300);
+      await page.keyboard.type('Hilux'); await page.waitForTimeout(300);
+      await shot(page, P + '16-search');
+      await page.keyboard.press('Enter'); await page.waitForTimeout(500);
+      expect(await page.locator('[role=dialog]').count() > 0, 'карточка не открылась');
+      await page.getByRole('button', { name: 'Закрыть', exact: true }).first().click(); await page.waitForTimeout(300);
     });
   }
-  await step(page, tag + 'Светлая тема', async () => {
-    const b = page.locator('button:visible[aria-label="Светлая тема"], button:visible[aria-label="Темная тема"]').first();
-    await b.click(); await page.waitForTimeout(400);
-    const dark = await page.evaluate(() => document.documentElement.classList.contains('dark')); note('dark=' + dark);
-    await nav(page, 'Каталог', mobile);
-    await shot(page, P + '17-light-catalog');
-    await page.locator('main h3', { hasText: 'Hilux' }).first().click(); await page.waitForTimeout(400);
-    await shot(page, P + '18-light-rent-modal');
-    await page.getByRole('button', { name: 'Закрыть', exact: true }).first().click();
-    await page.locator('button:visible[aria-label="Темная тема"]').first().click();
+  await step(page, tag + 'Уведомления', async () => {
+    await page.locator('header:visible button[aria-label^="Уведомления"]').first().click(); await page.waitForTimeout(500);
+    expect(/Уведомления/.test(await text(page)), 'экран уведомлений не открылся');
+    note(((await text(page)).match(/Заявка [а-яё]+/gi) || []).slice(0, 3).join(', '));
+    await shot(page, P + '17-notifications');
+  });
+  await step(page, tag + 'Настройки: нейтральная тема', async () => {
+    await nav(page, 'Профиль', mobile);
+    await page.locator('main button', { hasText: 'Настройки' }).first().click(); await page.waitForTimeout(400);
+    await page.getByRole('radio', { name: /Нейтральная/ }).click(); await page.waitForTimeout(300);
+    const neutral = await page.evaluate(() => document.documentElement.classList.contains('theme-neutral'));
+    const dark = await page.evaluate(() => document.documentElement.classList.contains('dark'));
+    expect(neutral && !dark, 'тема не переключилась'); note('neutral=' + neutral + ' dark=' + dark);
+    await shot(page, P + '18-settings-neutral');
+    await nav(page, 'Главная', mobile); await shot(page, P + '18-home-neutral');
+    await nav(page, 'Профиль', mobile);
+    await page.locator('main button', { hasText: 'Настройки' }).first().click(); await page.waitForTimeout(300);
+    await page.getByRole('radio', { name: /Белая/ }).click(); await page.waitForTimeout(200);
+  });
+  await step(page, tag + 'Помощь и Избранное', async () => {
+    await nav(page, 'Профиль', mobile);
+    await page.locator('main button', { hasText: 'Помощь' }).first().click(); await page.waitForTimeout(300);
+    await page.locator('main summary').first().click(); await shot(page, P + '19-support');
+    await nav(page, 'Профиль', mobile);
+    await page.locator('main button', { hasText: 'Избранное' }).first().click(); await page.waitForTimeout(300);
+    note('в избранном: ' + await page.locator('main h3').count());
+    await shot(page, P + '20-favorites');
   });
   await step(page, tag + 'Выход', async () => {
     await nav(page, 'Профиль', mobile);
@@ -410,8 +443,7 @@ async function adminFlow(browser, mobile) {
     await nav(page, 'Календарь', mobile); await shot(page, P + '07-calendar');
   });
   await step(page, tag + 'Панель управления: обзор', async () => {
-    await nav(page, 'Профиль', mobile);
-    await page.getByText(/Панель/).first().click(); await page.waitForTimeout(400);
+    await nav(page, 'Обзор', mobile); await page.waitForTimeout(400);
     await shot(page, P + '08-dashboard');
     note(((await text(page)).match(/Общая выручка\s*\n?\s*([\d\s ]+)/) || [])[1] || '');
   });
@@ -468,9 +500,9 @@ async function adminFlow(browser, mobile) {
     await page.locator('.fixed button[title="Закрыть"]').first().click();
   });
   if (!mobile) {
-    await step(page, tag + 'Клик по логотипу в боковом меню', async () => {
+    await step(page, tag + 'Клик по логотипу → обзор', async () => {
       await page.locator('.fixed button', { hasText: /Закрыть|✕|×/ }).first().click().catch(() => { });
-      await page.locator('aside [aria-label="First Delivery"]').first().click(); await page.waitForTimeout(400);
+      await page.locator('header:visible [aria-label="First Delivery"]').first().click(); await page.waitForTimeout(400);
       const html = await page.locator('main').innerText(); note('текст главной области: ' + html.trim().slice(0, 60).replace(/\n/g, ' ') || '(пусто)');
       await shot(page, P + '15-logo-click');
       expect(html.trim().length > 0, 'пустой экран после клика по логотипу');
