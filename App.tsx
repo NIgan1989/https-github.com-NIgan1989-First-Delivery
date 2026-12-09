@@ -336,11 +336,19 @@ const AppContent: React.FC = () => {
         // Data fetching will happen in background.
         // On initial load, initAuth handles the loading state.
         // On login, the LoginView handles its own loading state until user is set.
-        await Promise.all([
-            fetchUserData(session.user),
+        // IMPORTANT: never await Supabase calls directly inside onAuthStateChange.
+        // The callback runs while supabase-js holds its auth lock, so awaiting
+        // supabase.from(...) here deadlocks (page reload hung ~20s, then logged the user out).
+        // Defer the work to the next tick so the lock is released first.
+        const authUser = session.user;
+        setTimeout(() => {
+          if (!isMounted) return;
+          Promise.all([
+            fetchUserData(authUser),
             loadRequests(),
             loadEquipment() // Refresh equipment on login just in case
-        ]);
+          ]);
+        }, 0);
       } else {
         setUser(null);
         userIdRef.current = null;

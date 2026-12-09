@@ -184,7 +184,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     <div className="w-10 h-10 bg-purple-500/20 text-purple-500 dark:text-purple-400 rounded-xl flex items-center justify-center mb-3">
                         <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
                     </div>
-                    <h4 className="text-lg font-bold text-gray-900 dark:text-gray-100">{averageOrder.toLocaleString()} ₸</h4>
+                    <h4 className="text-lg font-bold text-gray-900 dark:text-gray-100">{averageOrder.toLocaleString('ru-RU')} ₸</h4>
                     <p className="text-xs text-gray-500 dark:text-gray-400 font-bold ">{t('analytics.average_check')}</p>
                 </div>
 

@@ -94,6 +94,12 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
     setIsDownloading(true);
 
     try {
+      // On phones the document is hidden while the "Ввод" tab is open; show it first,
+      // otherwise html2canvas captures an empty element.
+      if (printRef.current.offsetParent === null) {
+        setActiveTab('preview');
+        await new Promise((resolve) => setTimeout(resolve, 300));
+      }
       const canvas = await html2canvas(printRef.current, {
         scale: 2,
         useCORS: true,
@@ -101,13 +107,22 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
         backgroundColor: '#ffffff'
       });
 
-      const imgData = canvas.toDataURL('image/png');
+      // JPEG keeps the file around 1–2 MB (PNG at scale 2 was ~20 MB).
+      const imgData = canvas.toDataURL('image/jpeg', 0.9);
       const pdf = new jsPDF('l', 'mm', 'a4');
       const pdfWidth = pdf.internal.pageSize.getWidth();
       const pdfHeight = pdf.internal.pageSize.getHeight();
 
-      pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
-      pdf.save(`Путевой_лист_${request.id.slice(-6)}.pdf`);
+      pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
+      // Download through our own link so the file keeps its name and .pdf extension.
+      const url = URL.createObjectURL(pdf.output('blob'));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `Putevoy_list_${request.id.slice(-6).toUpperCase()}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (error) {
       console.error("Error generating PDF:", error);
       alert("Не удалось скачать PDF.");
@@ -163,6 +178,16 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
                         <span className="hidden sm:inline ml-2">{isSaving ? '...' : 'Сохранить'}</span>
                     </button>
                  )}
+                 <button 
+                    onClick={handleDownload} 
+                    disabled={isDownloading}
+                    className="bg-gray-900 hover:bg-gray-800 dark:bg-white/[0.12] dark:hover:bg-white/[0.18] text-white p-2 sm:px-4 sm:py-2 rounded-lg font-bold text-sm flex items-center justify-center transition-all shadow-sm disabled:opacity-60"
+                    title="Скачать PDF"
+                    aria-label="Скачать PDF"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
+                    <span className="hidden sm:inline ml-2">{isDownloading ? '...' : 'PDF'}</span>
+                </button>
                  <button 
                     onClick={handlePrint} 
                     className="bg-brand-yellow hover:bg-yellow-400 text-brand-dark p-2 sm:px-4 sm:py-2 rounded-lg font-bold text-sm flex items-center justify-center transition-all shadow-sm"

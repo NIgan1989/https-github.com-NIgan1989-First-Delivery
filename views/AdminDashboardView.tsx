@@ -15,6 +15,20 @@ interface AdminDashboardViewProps {
   onUpdateEquipment: (item: Equipment) => Promise<void>;
 }
 
+const TYPE_LABELS: Record<string, string> = {
+  [EquipmentType.HEAVY]: 'ГПМ',
+  [EquipmentType.LIGHT]: 'Спецтехника',
+  [EquipmentType.CARS]: 'Машины',
+};
+
+// 1 запись, 2 записи, 5 записей
+const pluralRecords = (n: number) => {
+  const m10 = n % 10, m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return 'запись';
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'записи';
+  return 'записей';
+};
+
 export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ 
   requests, 
   equipmentList, 
@@ -247,15 +261,15 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                             <div>
                                 <h4 className="font-semibold text-gray-900 dark:text-gray-100 text-base m-0">{eq.name}</h4>
                                 <div className="flex items-center gap-2 mt-1">
-                                    <span className="text-xs text-gray-500 ">{eq.type}</span>
-                                    <span className="badge badge-neutral">{historyCount} записей</span>
+                                    <span className="text-xs text-gray-500 ">{TYPE_LABELS[eq.type] || eq.type}</span>
+                                    <span className="badge badge-neutral">{historyCount} {pluralRecords(historyCount)}</span>
                                 </div>
                             </div>
                         </div>
                         <div className="text-right pl-4">
                             <p className="text-xs text-gray-500 mb-0.5">Последнее ТО</p>
                             <p className={`text-base font-semibold tabular m-0 ${isOverdue ? 'text-error' : 'text-gray-900 dark:text-gray-100'}`}>
-                                {lastMaint ? lastMaint.toLocaleDateString() : '—'}
+                                {lastMaint ? lastMaint.toLocaleDateString('ru-RU') : '—'}
                             </p>
                         </div>
                     </div>
@@ -281,12 +295,16 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                     >
                         <div className="flex justify-between items-start mb-2">
                             <span className="text-xs text-gray-500 tabular">Заявка #{req.id.slice(-6).toUpperCase()}</span>
-                            <span className="badge badge-warning">Создать путевой лист</span>
+                            {req.waybillData ? (
+                                <span className="badge badge-success">Путевой лист заполнен</span>
+                            ) : (
+                                <span className="badge badge-warning">Создать путевой лист</span>
+                            )}
                         </div>
                         <h4 className="font-semibold text-gray-900 dark:text-gray-100 text-base mb-1">{req.equipmentName}</h4>
                         <div className="flex justify-between items-center text-sm text-gray-500 dark:text-gray-400">
                             <span>{req.userName}</span>
-                            <span>{new Date(req.startDate).toLocaleDateString()}</span>
+                            <span>{new Date(req.startDate).toLocaleDateString('ru-RU')}</span>
                         </div>
                     </div>
                 ))
