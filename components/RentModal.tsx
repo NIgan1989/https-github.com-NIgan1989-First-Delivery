@@ -4,6 +4,7 @@ import { Input } from './Input';
 import { Icons } from './Icons';
 import { Equipment, EquipmentType, RentRequest } from '../types';
 import { BusyStrip } from './BusyStrip';
+import { useBackToClose, useDragToClose } from '../lib/mobile';
 
 interface RentModalProps {
   equipment: Equipment;
@@ -69,6 +70,9 @@ export const RentModal: React.FC<RentModalProps> = ({ equipment, existingRequest
   const isEditable = true; // Always allow booking attempt (backend/logic should validate dates)
   const isDark = document.documentElement.classList.contains('dark');
 
+  useBackToClose(onClose);
+  const { sheetRef, handlers } = useDragToClose(onClose);
+
   // Close on Escape (accessibility)
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -80,8 +84,8 @@ export const RentModal: React.FC<RentModalProps> = ({ equipment, existingRequest
     <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center sm:px-4" role="dialog" aria-modal="true" aria-labelledby="rent-title">
       <div className="absolute inset-0 bg-gray-950/60 backdrop-blur-sm animate-fade-in" onClick={onClose}></div>
 
-      <div className="bg-white dark:bg-[#3A3B41] w-full max-w-lg rounded-t-3xl sm:rounded-3xl animate-slide-up shadow-2xl relative border border-gray-200/80 dark:border-white/[0.07] max-h-[92vh] flex flex-col overflow-hidden">
-        <div className="absolute top-2.5 left-1/2 -translate-x-1/2 w-10 h-1 bg-gray-300 dark:bg-white/[0.08] rounded-full sm:hidden z-10"></div>
+      <div ref={sheetRef} className="bg-white dark:bg-[#3A3B41] w-full max-w-lg rounded-t-3xl sm:rounded-3xl animate-slide-up shadow-2xl relative border border-gray-200/80 dark:border-white/[0.07] max-h-[92vh] flex flex-col overflow-hidden">
+        <div {...handlers} className="sm:hidden absolute top-0 inset-x-0 h-7 z-10 flex justify-center pt-2.5 touch-none" aria-hidden="true"><span className="w-10 h-1 bg-gray-300 dark:bg-white/[0.15] rounded-full" /></div>
 
         <button onClick={onClose} aria-label="Закрыть" className="absolute top-4 right-4 w-9 h-9 rounded-full flex items-center justify-center text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/[0.05] transition-colors z-10">
           <Icons.X size={18} />

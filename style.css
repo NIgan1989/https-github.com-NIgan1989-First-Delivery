@@ -92,6 +92,8 @@
 }
 
 @layer components {
+  /* The printed waybill is always black on white, whatever the app theme */
+  [data-waybill-doc], [data-waybill-doc] * { color: #000 !important; }
   /* Loading placeholder with a soft shimmer */
   .skeleton {
     @apply rounded-lg bg-gray-200/80 dark:bg-white/[0.07] relative overflow-hidden;
@@ -124,8 +126,11 @@
   }
   .dark .card { box-shadow: inset 0 1px 0 0 rgba(255,255,255,0.04), 0 1px 2px 0 rgba(0,0,0,0.25); }
   .card-interactive {
-    @apply card transition-all duration-200 hover:shadow-raised hover:border-gray-300 dark:hover:border-white/[0.12] dark:hover:bg-[#313237];
+    @apply card transition-all duration-200 hover:shadow-raised hover:border-gray-300 dark:hover:border-white/[0.12] dark:hover:bg-[#3B3C42];
   }
+  /* Pressed feedback on touch */
+  .card-interactive:active { transform: scale(0.985); }
+  button:not(:disabled):active { transition-duration: 75ms; }
 
   /* Page header */
   .page-header { @apply mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4; }

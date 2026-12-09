@@ -129,7 +129,8 @@ export const mapEquipment = (dbItem: any): Equipment => {
     type: type,
     description: dbItem.description,
     pricePerHour: dbItem.price_per_day, 
-    imageUrl: dbItem.image_url,
+    imageUrl: (dbItem.images && dbItem.images[0]) || dbItem.image_url,
+    images: dbItem.images && dbItem.images.length ? dbItem.images : (dbItem.image_url ? [dbItem.image_url] : []),
     isAvailable: dbItem.is_available,
     aiSummary: dbItem.ai_summary,
     lastMaintenanceDate: dbItem.last_maintenance_date,
@@ -168,6 +169,7 @@ export const createEquipment = async (item: Omit<Equipment, 'id'>) => {
     description: item.description,
     price_per_day: item.pricePerHour,
     image_url: item.imageUrl,
+    images: item.images && item.images.length ? item.images : (item.imageUrl ? [item.imageUrl] : []),
     is_available: item.isAvailable,
     last_maintenance_date: item.lastMaintenanceDate,
     maintenance_history: item.maintenanceHistory || [],
@@ -178,18 +180,20 @@ export const createEquipment = async (item: Omit<Equipment, 'id'>) => {
 };
 
 export const updateEquipmentInDb = async (item: Equipment) => {
-  await supabase.from('equipment').update({
+  const { error } = await supabase.from('equipment').update({
     name: item.name,
     type: item.type,
     description: item.description,
     price_per_day: item.pricePerHour,
     image_url: item.imageUrl,
+    images: item.images && item.images.length ? item.images : (item.imageUrl ? [item.imageUrl] : []),
     is_available: item.isAvailable,
     ai_summary: item.aiSummary,
     last_maintenance_date: item.lastMaintenanceDate,
     maintenance_history: item.maintenanceHistory,
     city: item.city
   }).eq('id', item.id);
+  if (error) throw error;
 };
 
 export const deleteEquipmentFromDb = async (id: string) => {
@@ -272,5 +276,6 @@ export const updateRequestStatusInDb = async (id: string, status: RequestStatus)
 };
 
 export const updateWaybillDataInDb = async (requestId: string, data: WaybillData) => {
-    await supabase.from('requests').update({ waybill_data: data }).eq('id', requestId);
+    const { error } = await supabase.from('requests').update({ waybill_data: data }).eq('id', requestId);
+    if (error) throw error;
 };

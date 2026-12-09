@@ -83,7 +83,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         
     } catch (e) {
         console.error(e);
-        alert('Ошибка при сохранении данных путевого листа');
+        throw e; // the waybill screen shows the error
     }
   };
 
@@ -433,6 +433,9 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           customer={allUsers.find(u => u.id === selectedWaybillRequest.userId)}
           onClose={() => setSelectedWaybillRequest(null)}
           onSave={handleWaybillSave}
+          previous={requests
+            .filter(r => r.id !== selectedWaybillRequest.id && r.equipmentId === selectedWaybillRequest.equipmentId && r.waybillData && +new Date(r.startDate) < +new Date(selectedWaybillRequest.startDate))
+            .sort((a, b) => +new Date(b.startDate) - +new Date(a.startDate))[0]?.waybillData}
         />
       )}
 

@@ -4,6 +4,8 @@ import { useLanguage } from '../context/LanguageContext';
 import { Icons, WhatsAppIcon } from './Icons';
 import { Button } from './Button';
 import { BusyStrip } from './BusyStrip';
+import { PhotoGallery } from './PhotoGallery';
+import { useBackToClose, useDragToClose, haptic } from '../lib/mobile';
 import { useFavorites, maintenanceDue, hoursOf } from '../lib/rental';
 import { SUPPORT_WHATSAPP_URL } from './navItems';
 
@@ -35,6 +37,9 @@ export const EquipmentSheet: React.FC<Props> = ({ equipment, requests, isAdmin, 
 
   const waText = encodeURIComponent(`Здравствуйте! Вопрос по технике «${equipment.name}».`);
 
+  useBackToClose(onClose);
+  const { sheetRef, handlers } = useDragToClose(onClose);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     window.addEventListener('keydown', onKey);
@@ -44,21 +49,29 @@ export const EquipmentSheet: React.FC<Props> = ({ equipment, requests, isAdmin, 
   return (
     <div className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center sm:px-4" role="dialog" aria-modal="true" aria-labelledby="eq-title">
       <div className="absolute inset-0 bg-gray-950/60 backdrop-blur-sm animate-fade-in" onClick={onClose} />
-      <div className="relative w-full max-w-xl bg-white dark:bg-[#3A3B41] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-gray-200/80 dark:border-white/[0.07] max-h-[92vh] flex flex-col overflow-hidden animate-slide-up">
+      <div ref={sheetRef} className="relative w-full max-w-xl bg-white dark:bg-[#3A3B41] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-gray-200/80 dark:border-white/[0.07] max-h-[92vh] flex flex-col overflow-hidden animate-slide-up">
+        {/* Grab handle: drag down to close (phones) */}
+        <div {...handlers} className="sm:hidden absolute top-0 inset-x-0 h-7 z-20 flex justify-center pt-2 touch-none" aria-hidden="true">
+          <span className="w-10 h-1 rounded-full bg-white/70 shadow" />
+        </div>
         <div className="overflow-y-auto overscroll-contain flex-1">
-          <div className="relative aspect-[16/10] bg-gray-100 dark:bg-surface-muted">
-            <img src={equipment.imageUrl} alt={name} className="w-full h-full object-cover text-transparent" />
-            <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/40 to-transparent" />
-            <div className="absolute top-3 inset-x-3 flex justify-between">
-              <button onClick={() => toggle(equipment.id)} aria-pressed={fav} aria-label={fav ? t('x.remove_fav') : t('x.add_fav')}
-                className="w-10 h-10 rounded-full bg-black/40 backdrop-blur-md text-white flex items-center justify-center">
-                <Icons.Heart size={18} className={fav ? 'fill-rose-500 text-rose-500' : ''} />
-              </button>
-              <button onClick={onClose} aria-label="Закрыть" className="w-10 h-10 rounded-full bg-black/40 backdrop-blur-md text-white flex items-center justify-center">
-                <Icons.X size={18} />
-              </button>
-            </div>
-          </div>
+          <PhotoGallery
+            photos={equipment.images && equipment.images.length ? equipment.images : [equipment.imageUrl]}
+            alt={name}
+            className="aspect-[16/10]"
+            overlay={<>
+              <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/40 to-transparent pointer-events-none" />
+              <div className="absolute top-3 inset-x-3 flex justify-between">
+                <button onClick={() => { haptic(); toggle(equipment.id); }} aria-pressed={fav} aria-label={fav ? t('x.remove_fav') : t('x.add_fav')}
+                  className="w-10 h-10 rounded-full bg-black/40 backdrop-blur-md text-white flex items-center justify-center">
+                  <Icons.Heart size={18} className={fav ? 'fill-rose-500 text-rose-500' : ''} />
+                </button>
+                <button onClick={onClose} aria-label="Закрыть" className="w-10 h-10 rounded-full bg-black/40 backdrop-blur-md text-white flex items-center justify-center">
+                  <Icons.X size={18} />
+                </button>
+              </div>
+            </>}
+          />
 
           <div className="p-5 sm:p-6 space-y-5">
             <div>

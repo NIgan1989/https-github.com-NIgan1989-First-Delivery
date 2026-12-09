@@ -251,7 +251,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               {fields.map(f => (
                 <div key={f.key}>
                   <label htmlFor={`pf-${f.key}`} className="label">{f.label}</label>
-                  <input id={`pf-${f.key}`} type={f.type || 'text'} value={f.value} placeholder={f.placeholder} onChange={e => f.set && f.set(e.target.value)} className="field" />
+                  <input id={`pf-${f.key}`} type={f.type || 'text'} inputMode={f.type === 'tel' ? 'tel' : undefined} autoComplete={({ name: 'name', job: 'organization-title', company: 'organization', city: 'address-level2', phone: 'tel' } as Record<string, string>)[f.key]} value={f.value} placeholder={f.placeholder} onChange={e => f.set && f.set(e.target.value)} className="field" />
                 </div>
               ))}
               <div className="flex gap-3 pt-2">
