@@ -11,6 +11,11 @@ console.log('🔌 Supabase Config:', {
   keyPrefix: supabaseAnonKey?.substring(0, 10) + '...'
 });
 
+// Read before createClient: supabase-js strips the token from the URL while it starts up,
+// so later code can no longer tell that the page was opened from a "reset password" email.
+export const OPENED_FROM_RECOVERY_LINK =
+  typeof window !== 'undefined' && /type=recovery/.test(window.location.hash);
+
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {
     persistSession: true,

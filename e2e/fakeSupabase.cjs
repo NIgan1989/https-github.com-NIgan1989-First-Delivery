@@ -67,6 +67,7 @@ function createFake(opts = {}) {
   const db = seed();
   const log = [];
   const sessions = new Map(); // token -> user
+  const recoveries = []; // emails a reset link was requested for
   const json = (route, status, body, headers = {}) =>
     route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', ...headers }, body: body === undefined ? '' : JSON.stringify(body) });
   const authUser = (u) => ({ id: u.id, aud: 'authenticated', role: 'authenticated', email: u.email, email_confirmed_at: '2025-01-01T00:00:00Z', user_metadata: { full_name: u.name }, app_metadata: { provider: 'email' }, created_at: '2025-01-01T00:00:00Z' });
@@ -103,7 +104,13 @@ function createFake(opts = {}) {
     if (path === '/auth/v1/user') {
       const tok = (req.headers()['authorization'] || '').replace('Bearer ', '');
       const u = sessions.get(tok);
-      return u ? json(route, 200, authUser(u)) : json(route, 401, { msg: 'invalid token' });
+      if (!u) return json(route, 401, { msg: 'invalid token' });
+      if (method === 'PUT' && body?.password) u.password = body.password;
+      return json(route, 200, authUser(u));
+    }
+    if (path === '/auth/v1/recover') {
+      recoveries.push(body.email);
+      return json(route, 200, {});
     }
     if (path === '/auth/v1/logout') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*' } });
     if (path === '/auth/v1/signup') {
@@ -157,7 +164,13 @@ function createFake(opts = {}) {
     }
     return json(route, 404, { message: 'unhandled ' + path });
   }
-  return { db, log, handle };
+  // Simulates opening the link from the reset email: returns the URL hash Supabase would add.
+  const recoveryHash = (email) => {
+    const u = db.users.find(x => x.email === email);
+    const s = issue(u);
+    return `#access_token=${s.access_token}&expires_at=${s.expires_at}&expires_in=86400&refresh_token=${s.refresh_token}&token_type=bearer&type=recovery`;
+  };
+  return { db, log, handle, recoveries, recoveryHash };
 }
 
 const COLORS = ['#f59e0b', '#3b82f6', '#10b981', '#ef4444', '#8b5cf6', '#ec4899'];

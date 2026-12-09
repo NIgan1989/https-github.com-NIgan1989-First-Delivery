@@ -14,6 +14,7 @@ const ADMIN_EMAILS = [
 
 export const LoginView: React.FC = () => {
   const [isSignUp, setIsSignUp] = useState(false);
+  const [isReset, setIsReset] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -36,6 +37,27 @@ export const LoginView: React.FC = () => {
   }, []);
 
   const [connectionStatus, setConnectionStatus] = useState<string | null>(null);
+
+  const handleResetRequest = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+    setSuccessMessage(null);
+    try {
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: window.location.origin,
+      });
+      if (resetError) throw resetError;
+      setSuccessMessage('Если такой аккаунт есть, мы отправили на почту ссылку для смены пароля. Проверьте также папку «Спам».');
+    } catch (err: any) {
+      const msg = String(err?.message || '');
+      setError(/rate limit|seconds/i.test(msg)
+        ? 'Слишком много запросов. Подождите минуту и попробуйте снова.'
+        : 'Не удалось отправить письмо. Проверьте адрес почты и попробуйте снова.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -178,6 +200,36 @@ export const LoginView: React.FC = () => {
             <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Аренда спецтехники · Павлодар, Атырау</p>
           </div>
 
+          {isReset ? (
+            <>
+              <header className="mb-8">
+                <h2 className="text-3xl font-bold mb-2">Восстановление пароля</h2>
+                <p className="text-sm text-gray-500 dark:text-gray-400">Укажите почту, с которой входите. Пришлём ссылку для смены пароля.</p>
+              </header>
+              <form onSubmit={handleResetRequest} className="space-y-4">
+                {error && (
+                  <div role="alert" className="flex items-start gap-3 bg-error/10 border border-error/20 text-error-dark dark:text-red-400 text-sm p-3.5 rounded-xl">
+                    <Icons.Alert size={18} className="mt-0.5 shrink-0" />
+                    <span>{error}</span>
+                  </div>
+                )}
+                {successMessage && (
+                  <div role="status" className="flex items-start gap-3 bg-success/10 border border-success/20 text-success-dark dark:text-green-400 text-sm p-3.5 rounded-xl">
+                    <Icons.CheckCircle size={18} className="mt-0.5 shrink-0" />
+                    <span>{successMessage}</span>
+                  </div>
+                )}
+                <Input id="reset-email" name="email" label="Электронная почта" required type="email" inputMode="email" placeholder="name@company.kz" value={email} autoComplete="email" leftIcon={inputIcon(Icons.Mail)} onChange={e => setEmail(e.target.value)} />
+                <Button type="submit" disabled={loading || !email} variant="primary" fullWidth isLoading={loading} size="lg" className="!mt-6">
+                  Отправить ссылку
+                </Button>
+                <button type="button" onClick={() => { setIsReset(false); setError(null); setSuccessMessage(null); }} className="w-full text-sm font-medium text-accent hover:underline">
+                  ← Вернуться ко входу
+                </button>
+              </form>
+            </>
+          ) : (
+          <>
           <header className="mb-8">
             <h2 className="text-3xl font-bold mb-2">{isSignUp ? 'Создать аккаунт' : 'Вход в систему'}</h2>
             <p className="text-sm text-gray-500 dark:text-gray-400">
@@ -235,7 +287,7 @@ export const LoginView: React.FC = () => {
                   />
                   Запомнить меня
                 </label>
-                <a href={SUPPORT_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-accent hover:underline">Забыли пароль?</a>
+                <button type="button" onClick={() => { setIsReset(true); setError(null); setSuccessMessage(null); }} className="text-sm font-medium text-accent hover:underline">Забыли пароль?</button>
               </div>
             )}
 
@@ -243,6 +295,8 @@ export const LoginView: React.FC = () => {
               {isSignUp ? 'Зарегистрироваться' : 'Войти'}
             </Button>
           </form>
+          </>
+          )}
 
           <p className="mt-8 text-center text-xs text-gray-500 dark:text-gray-400">
             Нужна помощь со входом?{' '}

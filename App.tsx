@@ -10,6 +10,7 @@ import { User, UserRole, Equipment, RentRequest, RequestStatus } from './types';
 import { mockService } from './services/mockService';
 import { 
   supabase, 
+  OPENED_FROM_RECOVERY_LINK,
   getProfile, 
   fetchEquipment, 
   createEquipment, 
@@ -23,6 +24,7 @@ import {
 
 // Import Views
 import { LoginView } from './views/LoginView';
+import { SetNewPasswordView } from './views/SetNewPasswordView';
 import { CatalogView } from './views/CatalogView';
 import { RequestsView } from './views/RequestsView';
 import { AdminDashboardView } from './views/AdminDashboardView';
@@ -40,6 +42,8 @@ const ADMIN_EMAILS = [
 const AppContent: React.FC = () => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  // True after the user opens the "reset password" link from the email.
+  const [isRecovery, setIsRecovery] = useState(OPENED_FROM_RECOVERY_LINK);
   const [loadingText, setLoadingText] = useState('');
   const [view, setView] = useState<string>('catalog');
   // Mobile: content scrolls inside this container so header and tab bar stay put
@@ -324,6 +328,8 @@ const AppContent: React.FC = () => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (!isMounted) return;
 
+      if (event === 'PASSWORD_RECOVERY') setIsRecovery(true);
+
       // Don't trigger full reload on TOKEN_REFRESHED if we already have a user
       if (event === 'TOKEN_REFRESHED' || event === 'SIGNED_IN') {
          // If just refreshing token or signing in and we already have a user (checked via ref), do nothing
@@ -589,6 +595,18 @@ const AppContent: React.FC = () => {
         </div>
         {loadingText && <p className="text-gray-500 dark:text-gray-400 text-sm">{loadingText}</p>}
       </div>
+    );
+  }
+
+  if (isRecovery) {
+    return (
+      <SetNewPasswordView
+        onDone={() => {
+          setIsRecovery(false);
+          // Drop the recovery token from the address bar.
+          window.history.replaceState(null, '', window.location.pathname);
+        }}
+      />
     );
   }
 
