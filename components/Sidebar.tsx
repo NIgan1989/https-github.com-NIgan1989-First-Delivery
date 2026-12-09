@@ -20,7 +20,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentView, onNavigate, isAdm
   const items = getNavItems(isAdmin);
 
   return (
-    <aside className="hidden lg:flex flex-col fixed inset-y-0 left-0 w-[264px] bg-white dark:bg-[#141416] border-r border-gray-200/80 dark:border-white/[0.06] z-50">
+    <aside className="hidden lg:flex flex-col fixed inset-y-0 left-0 w-[264px] bg-white dark:bg-[#26272B] border-r border-gray-200/80 dark:border-white/[0.06] z-50">
       {/* Brand */}
       <button
         className="h-[72px] px-5 flex items-center text-left border-b border-gray-100 dark:border-white/[0.07]"

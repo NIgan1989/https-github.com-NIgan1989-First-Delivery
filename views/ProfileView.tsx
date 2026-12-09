@@ -150,7 +150,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 </Button>
              </div>
 
-             <div className="rounded-3xl p-6 relative overflow-hidden mb-4 bg-gray-950 text-white border border-gray-800">
+             <div className="rounded-3xl p-6 relative overflow-hidden mb-4 bg-gray-950 text-white border border-gray-800 dark:bg-surface dark:border-white/[0.07]">
                 <div className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-brand-yellow-500/20 blur-3xl" />
                 <div className="relative z-10">
                     <p className="text-sm text-white/60 mb-1 m-0">{t('analytics.total_spent')}</p>
@@ -288,7 +288,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         {/* Stats / Admin panel entry */}
         <button
             onClick={() => setViewMode('ANALYTICS')}
-            className="mt-4 w-full text-left rounded-3xl p-5 sm:p-6 bg-gray-950 text-white border border-gray-800 relative overflow-hidden group transition-transform active:scale-[0.99]"
+            className="mt-4 w-full text-left rounded-3xl p-5 sm:p-6 bg-gray-950 text-white border border-gray-800 dark:bg-surface dark:border-white/[0.07] relative overflow-hidden group transition-transform active:scale-[0.99]"
         >
             <div className="absolute -top-20 -right-20 w-56 h-56 rounded-full bg-brand-yellow-500/15 blur-3xl" />
             <div className="relative z-10 flex items-center gap-4">

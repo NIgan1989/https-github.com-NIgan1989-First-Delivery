@@ -155,7 +155,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
   const renderOverview = () => (
     <div className="space-y-4">
-        <div className="rounded-3xl p-6 sm:p-8 relative overflow-hidden bg-gray-950 text-white border border-gray-800">
+        <div className="rounded-3xl p-6 sm:p-8 relative overflow-hidden bg-gray-950 text-white border border-gray-800 dark:bg-surface dark:border-white/[0.07]">
           <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-brand-yellow-500/20 blur-3xl" />
           <div
             className="absolute bottom-0 inset-x-0 h-1.5 opacity-80"
