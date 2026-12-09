@@ -91,7 +91,7 @@ export const EquipmentFormView: React.FC<EquipmentFormViewProps> = ({ initialDat
       <form className="card p-5 sm:p-6 space-y-5" onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
         {/* Photo */}
         <div className="flex items-center gap-4">
-          <div className="w-24 h-[72px] rounded-xl flex items-center justify-center overflow-hidden bg-gray-100 dark:bg-gray-900 border border-dashed border-gray-300 dark:border-white/[0.07] text-gray-400 shrink-0">
+          <div className="w-24 h-[72px] rounded-xl flex items-center justify-center overflow-hidden bg-gray-100 dark:bg-surface-muted border border-dashed border-gray-300 dark:border-white/[0.07] text-gray-400 shrink-0">
             {image ? <img src={image} alt="" className="w-full h-full object-cover" /> : <Icons.Truck size={28} />}
           </div>
           <div className="min-w-0">

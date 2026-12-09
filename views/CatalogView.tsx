@@ -27,7 +27,18 @@ export const CatalogView: React.FC<CatalogViewProps> = ({ equipmentList, userRol
   const [activeTab, setActiveTab] = useState<'ALL' | EquipmentType>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortOrder, setSortOrder] = useState<'ASC' | 'DESC' | null>(null);
-  const [viewMode, setViewMode] = useState<'GRID' | 'LIST'>('GRID');
+  // Phones default to the compact list; the choice is remembered
+  const [viewMode, setViewModeState] = useState<'GRID' | 'LIST'>(() => {
+    try {
+      const saved = localStorage.getItem('fd_catalog_view');
+      if (saved === 'GRID' || saved === 'LIST') return saved;
+    } catch {}
+    return typeof window !== 'undefined' && window.innerWidth < 640 ? 'LIST' : 'GRID';
+  });
+  const setViewMode = (m: 'GRID' | 'LIST') => {
+    setViewModeState(m);
+    try { localStorage.setItem('fd_catalog_view', m); } catch {}
+  };
   
   // Filters
   const [selectedCity, setSelectedCity] = useState<string>('ALL');
@@ -134,14 +145,14 @@ export const CatalogView: React.FC<CatalogViewProps> = ({ equipmentList, userRol
 
   return (
     <div>
-      <header className="page-header">
-        <div>
+      <header className="page-header !flex-row items-end">
+        <div className="min-w-0">
           <h1 className="page-title">{t('catalog.title')}</h1>
           <p className="page-subtitle">
             {t('catalog.subtitle')} · <span className="text-gray-900 dark:text-gray-100 font-medium tabular">{availableCount}</span> {t('catalog.available_now')}
           </p>
         </div>
-        <div className="hidden sm:flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <div className="segmented" role="group" aria-label="View">
             <button onClick={() => setViewMode('GRID')} aria-pressed={viewMode === 'GRID'} className={`segmented-item ${viewMode === 'GRID' ? 'segmented-item-active' : ''}`} aria-label="Grid"><Icons.Grid size={16} /></button>
             <button onClick={() => setViewMode('LIST')} aria-pressed={viewMode === 'LIST'} className={`segmented-item ${viewMode === 'LIST' ? 'segmented-item-active' : ''}`} aria-label="List"><Icons.List size={16} /></button>
@@ -231,7 +242,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({ equipmentList, userRol
       </div>
 
       {/* Results */}
-      <div className={viewMode === 'GRID' ? "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 lg:gap-6" : "flex flex-col gap-3 max-w-4xl"}>
+      <div className={viewMode === 'GRID' ? "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 lg:gap-6" : "flex flex-col gap-2.5 sm:gap-3 max-w-4xl"}>
         {processedList.length > 0 ? (
           processedList.map(eq => (
             <EquipmentCard 

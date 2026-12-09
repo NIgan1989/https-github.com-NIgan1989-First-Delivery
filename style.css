@@ -14,9 +14,9 @@
 }
 .dark {
   --fd-accent-text: 250 210 70;    /* softened brand yellow on dark */
-  --fd-surface: 43 44 49;          /* #2B2C31 cards */
-  --fd-surface-muted: 37 38 42;    /* #25262A */
-  --fd-canvas: 31 32 35;           /* #1F2023 page, iOS-like dark grey, not black */
+  --fd-surface: 54 55 61;          /* #36373D cards */
+  --fd-surface-muted: 48 49 54;    /* #303136 */
+  --fd-canvas: 42 43 48;           /* #2A2B30 page: soft graphite, clearly not black */
   color-scheme: dark;
 }
 
@@ -50,7 +50,7 @@
   }
 
   :focus-visible {
-    @apply outline-none ring-2 ring-brand-yellow-500/80 ring-offset-2 ring-offset-white dark:ring-offset-[#1F2023] rounded-lg;
+    @apply outline-none ring-2 ring-brand-yellow-500/80 ring-offset-2 ring-offset-white dark:ring-offset-[#2A2B30] rounded-lg;
   }
 
   body {
@@ -149,7 +149,7 @@
 
 @layer utilities {
   .glass {
-    @apply bg-white/80 dark:bg-[#1F2023]/80 backdrop-blur-xl backdrop-saturate-150;
+    @apply bg-white/80 dark:bg-[#2A2B30]/80 backdrop-blur-xl backdrop-saturate-150;
   }
   .glass-card {
     @apply bg-white/85 dark:bg-gray-800/85 backdrop-blur-md border border-gray-200/70 dark:border-gray-700/60 shadow-soft;
