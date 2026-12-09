@@ -13,6 +13,15 @@ interface CatalogViewProps {
   onDelete?: (id: string) => void;
 }
 
+// Approximate city centres, used for "Near me" when a unit has no exact coordinates.
+const CITY_COORDS: Record<string, { lat: number; lng: number }> = {
+  'павлодар': { lat: 52.2873, lng: 76.9674 },
+  'атырау': { lat: 47.0945, lng: 51.9238 },
+  'экибастуз': { lat: 51.7298, lng: 75.3266 },
+  'алматы': { lat: 43.2389, lng: 76.8897 },
+  'астана': { lat: 51.1694, lng: 71.4491 },
+};
+
 export const CatalogView: React.FC<CatalogViewProps> = ({ equipmentList, userRole, onRent, onUpdateAI, onDelete }) => {
   const { t, language } = useLanguage();
   const [activeTab, setActiveTab] = useState<'ALL' | EquipmentType>('ALL');
@@ -87,10 +96,15 @@ export const CatalogView: React.FC<CatalogViewProps> = ({ equipmentList, userRol
 
     // Geo Filter (e.g., within 50km)
     let matchesGeo = true;
-    if (isNearMeActive && userLocation && e.latitude && e.longitude) {
-       const dist = getDistanceFromLatLonInKm(userLocation.lat, userLocation.lng, e.latitude, e.longitude);
+    // Use the unit's own coordinates, or fall back to the coordinates of its city
+    // (most units have only a city set, so without this "Near me" hid everything).
+    const cityCoords = e.city ? CITY_COORDS[e.city.trim().toLowerCase()] : undefined;
+    const lat = e.latitude ?? cityCoords?.lat;
+    const lng = e.longitude ?? cityCoords?.lng;
+    if (isNearMeActive && userLocation && lat != null && lng != null) {
+       const dist = getDistanceFromLatLonInKm(userLocation.lat, userLocation.lng, lat, lng);
        matchesGeo = dist < 50; // 50km radius
-    } else if (isNearMeActive && (!e.latitude || !e.longitude)) {
+    } else if (isNearMeActive && (lat == null || lng == null)) {
        matchesGeo = false; // Hide items without location if Near Me is active
     }
 

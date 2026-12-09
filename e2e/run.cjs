@@ -1,0 +1,449 @@
+// End-to-end walk through every rental scenario of First Delivery against a fake backend.
+const { chromium } = require('playwright');
+const { createFake, placeholderImage } = require('./fakeSupabase.cjs');
+const fs = require('fs');
+
+const BASE = process.env.BASE || 'http://localhost:5173';
+const OUT = process.env.OUT || '/tmp/shots';
+for (const d of ['', '/partner', '/admin', '/mobile']) fs.mkdirSync(OUT + d, { recursive: true });
+const results = [];
+let cur = null;
+
+async function setup(browser, { mobile = false, fakeOpts = {} } = {}) {
+  const ctx = await browser.newContext(mobile
+    ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1, permissions: ['geolocation'], geolocation: { latitude: 52.2873, longitude: 76.9674 } }
+    : { viewport: { width: 1440, height: 900 }, permissions: ['geolocation'], geolocation: { latitude: 52.2873, longitude: 76.9674 } });
+  const fake = createFake(fakeOpts);
+  await ctx.route(/supabase\.co/, r => fake.handle(r));
+  await ctx.route(/upload\.wikimedia|freepik|alicdn|grainy-gradients|picsum/, placeholderImage);
+  await ctx.route(/\/api\/generate-advice/, r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ advice: 'Тестовый AI-совет: техника подходит для работ.' }) }));
+  const page = await ctx.newPage(); page.setDefaultTimeout(6000);
+  page.errors = []; page.dialogs = [];
+  page.on('console', m => { if (m.type() === 'error' && !/WebSocket|favicon|ERR_TUNNEL|Failed to load resource/.test(m.text())) page.errors.push(m.text().slice(0, 300)); });
+  page.on('pageerror', e => page.errors.push('PAGEERROR ' + e.message));
+  page.on('dialog', async d => { page.dialogs.push(d.type() + ': ' + d.message()); await d.accept(); });
+  page.on('download', d => page.dialogs.push('download: ' + d.suggestedFilename()));
+  return { ctx, page, fake };
+}
+
+async function step(page, name, fn) {
+  const r = { name, ok: true, notes: [] };
+  cur = r;
+  const e0 = page.errors.length, d0 = page.dialogs.length;
+  try { await fn(r); } catch (e) { r.ok = false; r.notes.push('FAIL: ' + e.message.split('\n')[0]); }
+  const newErr = page.errors.slice(e0); if (newErr.length) r.notes.push('console errors: ' + newErr.join(' | '));
+  const newDlg = page.dialogs.slice(d0); if (newDlg.length) r.notes.push('dialogs: ' + newDlg.join(' | '));
+  results.push(r);
+  console.log((r.ok ? 'OK  ' : 'FAIL') + ' ' + name + (r.notes.length ? '\n      ' + r.notes.join('\n      ') : ''));
+}
+const note = (s) => cur.notes.push(s);
+const expect = (cond, msg) => { if (!cond) throw new Error(msg); };
+const shot = (page, file) => page.screenshot({ path: `${OUT}/${file}.png`, fullPage: false });
+const overflow = async (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+const text = (page) => page.evaluate(() => document.body.innerText);
+
+async function login(page, email, mobile) {
+  await page.goto(BASE);
+  await page.waitForSelector('#email', { timeout: 15000 });
+  await page.fill('#email', email); await page.fill('#password', 'test1234');
+  await page.click('button[type=submit]');
+  await page.waitForSelector('main', { timeout: 15000 });
+  await page.waitForTimeout(800);
+}
+async function nav(page, label, mobile) {
+  // desktop: sidebar aside; mobile: bottom nav
+  const scope = page.locator('nav[aria-label=Main]:visible').first();
+  await scope.getByText(label, { exact: true }).first().click();
+  await page.waitForTimeout(500);
+}
+
+async function partnerFlow(browser, mobile) {
+  const P = mobile ? 'mobile/partner-' : 'partner/';
+  const { ctx, page, fake } = await setup(browser, { mobile });
+  const tag = mobile ? '[моб] ' : '[ПК] ';
+
+  await step(page, tag + 'Экран входа: отображение', async () => {
+    await page.goto(BASE); await page.waitForSelector('#email'); await page.waitForTimeout(600);
+    await shot(page, P + '01-login');
+    const o = await overflow(page); if (o > 0) note('горизонтальная прокрутка ' + o + 'px');
+  });
+  await step(page, tag + 'Вход с неверным паролем показывает ошибку', async () => {
+    await page.fill('#email', 'partner.pvl@test.kz'); await page.fill('#password', 'wrong');
+    await page.click('button[type=submit]'); await page.waitForTimeout(2500);
+    const t = await text(page); note('сообщение: ' + (t.match(/Invalid[^\n]*|Ошибка[^\n]*/)?.[0] || 'нет'));
+    expect(/Invalid login credentials|Ошибка/.test(t), 'нет сообщения об ошибке');
+    await shot(page, P + '02-login-error');
+  });
+  await step(page, tag + 'Кнопка «Забыли пароль?»', async () => {
+    const a = page.getByText('Забыли пароль?');
+    expect(await a.count(), 'нет ссылки');
+    const href = await a.first().getAttribute('href'); note('ведёт на: ' + href);
+    expect(href && href.startsWith('http'), 'ссылка никуда не ведёт');
+  });
+  await step(page, tag + 'Переключение на регистрацию и обратно', async () => {
+    await page.getByRole('tab').nth(1).click(); await page.waitForTimeout(300);
+    expect(await page.locator('#name').isVisible(), 'нет поля имени');
+    await shot(page, P + '03-signup');
+    await page.fill('#name', 'Тест Тестов'); await page.fill('#company', 'ТОО Тест');
+    await page.fill('#email', 'new.user@test.kz'); await page.fill('#password', 'test1234');
+    await page.click('button[type=submit]'); await page.waitForTimeout(1500);
+    const t = await text(page); expect(/Регистрация успешна/.test(t), 'нет сообщения об успешной регистрации');
+  });
+
+  await step(page, tag + 'Вход партнёра → каталог', async () => {
+    await login(page, 'partner.pvl@test.kz', mobile);
+    const t = await text(page); expect(/Каталог|Catalog/.test(t), 'каталог не открылся');
+    const cards = await page.locator('main h3').count(); note('карточек техники: ' + cards);
+    expect(cards >= 7, 'мало карточек: ' + cards);
+    await shot(page, P + '04-catalog');
+    const o = await overflow(page); if (o > 0) note('горизонтальная прокрутка ' + o + 'px');
+  });
+  await step(page, tag + 'Каталог: вкладки категорий', async () => {
+    for (const [lab, min] of [['ГПМ', 1], ['Спецтехника', 1], ['Машины', 1]]) {
+      const b = page.locator('main button', { hasText: new RegExp('^' + lab, 'i') }).first();
+      if (!(await b.count())) { note('нет вкладки ' + lab); continue; }
+      await b.click(); await page.waitForTimeout(300);
+      const names = await page.locator('main h3').allInnerTexts(); note(lab + ': ' + names.length + ' (' + names.join('; ').slice(0, 150) + ')');
+    }
+    await page.locator('main button', { hasText: /^Все/ }).first().click();
+  });
+  await step(page, tag + 'Каталог: фильтр по городу (Павлодар/Атырау)', async () => {
+    const opts = await page.locator('main select option').allInnerTexts(); note('города в списке: ' + opts.join(', '));
+    await page.locator('main select').selectOption({ label: 'Атырау' }); await page.waitForTimeout(300);
+    const names = await page.locator('main h3').allInnerTexts(); note('Атырау: ' + names.length + ' шт.');
+    expect(names.length === 3, 'ожидалось 3 единицы в Атырау, получено ' + names.length);
+    await page.locator('main select').selectOption('ALL');
+  });
+  await step(page, tag + 'Каталог: поиск', async () => {
+    await page.locator('main input[type=search]').first().fill('кран'); await page.waitForTimeout(300);
+    const n = await page.locator('main h3').count(); note('по «кран»: ' + n);
+    expect(n === 2, 'ожидалось 2');
+    await page.locator('main input[type=search]').first().fill('');
+  });
+  await step(page, tag + 'Каталог: сортировка по цене', async () => {
+    const btn = page.locator('main button', { hasText: /По цене/i }).first();
+    note('подпись кнопки сортировки: «' + (await btn.innerText()).trim() + '»');
+    await btn.click(); await page.waitForTimeout(300);
+    const prices = await page.locator('main').evaluate(m => [...m.querySelectorAll('h3')].map(h => { let e = h; while (e && !/₸/.test(e.innerText)) e = e.parentElement; return Number((e?.innerText.match(/(\d[\d\s\u00a0]*)\s?₸/)?.[1] || '').replace(/\D/g, '')); }));
+    note('цены после сортировки: ' + prices.join(','));
+    expect(prices.every((p, i) => i === 0 || prices[i - 1] <= p), 'не отсортировано по возрастанию');
+    await btn.click(); await btn.click();
+  });
+  await step(page, tag + 'Каталог: «Рядом со мной»', async () => {
+    const b = page.locator('main button', { hasText: /Рядом|Near/i }).first();
+    const target = (await b.count()) ? b : page.locator('main button:has(svg)').nth(0);
+    await target.click(); await page.waitForTimeout(800);
+    const n = await page.locator('main h3').count(); note('карточек после «Рядом со мной»: ' + n);
+    await shot(page, P + '05-near-me');
+    const empty = /Ничего не найдено/.test(await text(page));
+    expect(!empty && n === 4, 'ожидалось 4 единицы в Павлодаре, а список ' + (empty ? 'пуст' : n));
+    await target.click();
+  });
+  if (!mobile) await step(page, tag + 'Каталог: режим списка', async () => {
+    await page.goto(BASE); await page.waitForSelector('main'); await page.waitForTimeout(800);
+    const toggles = page.locator('main [aria-label=Grid], main [aria-label=List]');
+    await toggles.nth(1).click(); await page.waitForTimeout(400);
+    await shot(page, P + '06-catalog-list');
+    const o = await overflow(page); if (o > 0) note('горизонтальная прокрутка ' + o + 'px');
+    await toggles.nth(0).click();
+  });
+  await step(page, tag + 'Карточка: AI-совет', async () => {
+    const b = page.locator('main button', { hasText: /AI/i }).first();
+    expect(await b.count(), 'нет кнопки AI');
+    await b.click(); await page.waitForTimeout(1500);
+    note('после клика: ' + ((await text(page)).match(/Тестовый AI-совет|Демо-анализ/)?.[0] || 'совет не появился'));
+    // close modal if card click opened it
+    const close = page.getByRole('button', { name: 'Закрыть', exact: true }); if (await close.count()) await close.first().click();
+  });
+
+  await step(page, tag + 'Бронирование: пересечение с занятым временем (JCB)', async () => {
+    await page.locator('main h3', { hasText: 'JCB' }).first().click(); await page.waitForTimeout(500);
+    await shot(page, P + '07-rent-modal-busy');
+    const t = await text(page); note(/уже есть бронь/.test(t) ? 'предупреждение о брони показано' : 'предупреждения нет');
+    const btn = page.getByRole('button', { name: 'Забронировать' });
+    expect(await btn.isDisabled(), 'кнопка брони активна при пересечении');
+    await page.getByRole('button', { name: 'Закрыть', exact: true }).first().click();
+  });
+  await step(page, tag + 'Бронирование: конец раньше начала', async () => {
+    await page.locator('main h3', { hasText: 'ZOOMLION' }).first().click(); await page.waitForTimeout(400);
+    await page.fill('#end-date', '2020-01-01T10:00');
+    const btn = page.getByRole('button', { name: 'Забронировать' });
+    expect(await btn.isDisabled(), 'кнопка активна при неверных датах');
+  });
+  await step(page, tag + 'Бронирование: создание заявки (Zoomlion, 3 дня вперёд, 5 ч.)', async () => {
+    const d = new Date(Date.now() + 3 * 86400e3); const pad = n => String(n).padStart(2, '0');
+    const day = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    await page.fill('#start-date', day + 'T09:00'); await page.fill('#end-date', day + 'T14:00');
+    const t = await text(page); note('итого в окне: ' + (t.match(/Итого\s*\n?\s*([\d\s ]+₸)/)?.[1] || '?'));
+    expect(/150[\s ]?000/.test(t), 'сумма не 150 000 ₸');
+    await shot(page, P + '08-rent-modal-filled');
+    await page.getByRole('button', { name: 'Забронировать' }).click(); await page.waitForTimeout(1500);
+    const req = fake.db.tables.requests.find(r => r.equipment_id === 'h-zoomlion-700' && r.total_price === 150000);
+    expect(req, 'заявка не сохранилась в базе'); note('в базе: статус ' + req.status + ', детали «' + req.rent_details + '»');
+    const t2 = await text(page); expect(/Заявка успешно создана/.test(t2), 'нет уведомления об успехе');
+    await shot(page, P + '09-my-requests-after-create');
+  });
+  await step(page, tag + 'Мои заявки: вкладки и счётчики', async () => {
+    const t = await text(page);
+    note('видно заявок «ID #»: ' + ((t.match(/ID #/g) || []).length));
+    const others = /Ерлан|Hitachi/.test(t); expect(!others, 'партнёр видит чужие заявки');
+    for (const lab of ['Ожидание', 'Одобрено', 'Отклонено', 'Все']) {
+      const b = page.locator('main button', { hasText: new RegExp('^\\s*' + lab, 'i') }).first();
+      if (await b.count()) { await b.click(); await page.waitForTimeout(200); note(lab + ': ' + (await b.innerText()).replace(/\s+/g, ' ')); }
+    }
+  });
+  await step(page, tag + 'Мои заявки: таймер активной аренды', async () => {
+    const t = await text(page); note(/Осталось|Активн|до окончания|ч\s*\d+\s*мин/i.test(t) ? 'таймер виден' : 'таймер не найден');
+    await shot(page, P + '10-my-requests');
+  });
+  await step(page, tag + 'Мои заявки: редактирование заявки в ожидании', async () => {
+    await page.locator('main button', { hasText: /Изменить|Редакт/i }).first().click(); await page.waitForTimeout(400);
+    expect(await page.getByRole('button', { name: 'Сохранить' }).count(), 'окно редактирования не открылось');
+    const s = await page.inputValue('#start-date'); const e = s.slice(0, 11) + String(Math.min(23, Number(s.slice(11, 13)) + 2)).padStart(2, '0') + ':00';
+    await page.fill('#end-date', e);
+    await page.getByRole('button', { name: 'Сохранить' }).click(); await page.waitForTimeout(1200);
+    expect(/обновлена/.test(await text(page)), 'нет уведомления об обновлении');
+  });
+  if (!mobile) await step(page, tag + 'Мои заявки: режим таблицы', async () => {
+    await page.locator('main [aria-label=Table]').click(); await page.waitForTimeout(400);
+    await shot(page, P + '11-my-requests-table');
+    const o = await overflow(page); if (o > 0) note('горизонтальная прокрутка страницы ' + o + 'px');
+  });
+  await step(page, tag + 'Календарь', async () => {
+    await nav(page, 'Мои аренды', mobile); await page.waitForTimeout(200); await nav(page, 'Календарь', mobile);
+    await shot(page, P + '12-calendar');
+    const btns = page.locator('main button');
+    note('кнопок в календаре: ' + await btns.count());
+    const o = await overflow(page); if (o > 0) note('горизонтальная прокрутка ' + o + 'px');
+  });
+  await step(page, tag + 'Календарь: листание месяцев и выбор дня', async () => {
+    const title0 = (await page.locator('main h3, main h2').allInnerTexts()).join('|');
+    await page.getByRole('button', { name: 'Следующий месяц' }).click(); await page.waitForTimeout(200);
+    const title1 = (await page.locator('main h3, main h2').allInnerTexts()).join('|');
+    expect(title0 !== title1, 'месяц не переключился');
+    await page.getByRole('button', { name: 'Предыдущий месяц' }).click(); await page.waitForTimeout(200);
+    const today = new Date().getDate();
+    await page.locator('main button', { hasText: new RegExp('^' + today + '$') }).first().click().catch(() => note('не удалось кликнуть день'));
+    await page.waitForTimeout(300);
+    await shot(page, P + '13-calendar-day');
+  });
+  await step(page, tag + 'Профиль: просмотр и редактирование', async () => {
+    await nav(page, 'Профиль', mobile);
+    await shot(page, P + '14-profile');
+    await page.getByRole('button', { name: /Редактировать профиль|Редактировать/i }).first().click(); await page.waitForTimeout(300);
+    const inputs = page.locator('main input:not([type=file])');
+    await inputs.nth(0).fill('Асқар Сұлейменов (изм.)');
+    await page.getByRole('button', { name: /Сохранить/ }).click(); await page.waitForTimeout(1000);
+    const p = fake.db.tables.profiles.find(x => x.id === 'u-p1'); note('имя в базе: ' + p.name);
+    expect(p.name.includes('изм.'), 'профиль не сохранён');
+  });
+  await step(page, tag + 'Профиль: моя статистика', async () => {
+    await page.getByText(/Моя статистика|Статистика/).first().click(); await page.waitForTimeout(400);
+    await shot(page, P + '15-stats');
+    note(((await text(page)).match(/[\d\s ]+₸/g) || []).slice(0, 3).join(', '));
+    await page.getByRole('button', { name: /Назад/ }).click();
+  });
+  if (!mobile) {
+    await step(page, tag + 'Смена языка (KZ / EN / RU)', async () => {
+      for (const l of ['KZ', 'EN', 'RU']) {
+        const b = page.locator('aside [aria-label=Language] button', { hasText: new RegExp('^' + l + '$', 'i') }).first();
+        await b.click(); await page.waitForTimeout(300);
+
+        if (l !== 'RU') await shot(page, P + '16-lang-' + l);
+        note(l + ': ' + (await page.locator('main h2').first().innerText().catch(() => '?')));
+      }
+    });
+    await step(page, tag + 'Клик по логотипу в боковом меню', async () => {
+      await page.locator('aside [aria-label="First Delivery"]').first().click(); await page.waitForTimeout(400);
+      expect(await page.locator('main h3').count() > 0, 'пустой экран');
+    });
+  }
+  await step(page, tag + 'Светлая тема', async () => {
+    const b = page.locator('button:visible[aria-label="Светлая тема"], button:visible[aria-label="Темная тема"]').first();
+    await b.click(); await page.waitForTimeout(400);
+    const dark = await page.evaluate(() => document.documentElement.classList.contains('dark')); note('dark=' + dark);
+    await nav(page, 'Каталог', mobile);
+    await shot(page, P + '17-light-catalog');
+    await page.locator('main h3', { hasText: 'Hilux' }).first().click(); await page.waitForTimeout(400);
+    await shot(page, P + '18-light-rent-modal');
+    await page.getByRole('button', { name: 'Закрыть', exact: true }).first().click();
+    await page.locator('button:visible[aria-label="Темная тема"]').first().click();
+  });
+  await step(page, tag + 'Выход', async () => {
+    await nav(page, 'Профиль', mobile);
+    await page.locator('main button:visible', { hasText: /Выйти/ }).first().click(); await page.waitForTimeout(1500);
+    expect(await page.locator('#email').count(), 'не вернулись на экран входа');
+  });
+  await ctx.close();
+  return fake;
+}
+
+async function adminFlow(browser, mobile) {
+  const P = mobile ? 'mobile/admin-' : 'admin/';
+  const tag = mobile ? '[моб][админ] ' : '[ПК][админ] ';
+  const { ctx, page, fake } = await setup(browser, { mobile });
+  await step(page, tag + 'Вход администратора', async () => {
+    await login(page, 'aidar.karabalayev@firstdelivery.kz', mobile);
+    await shot(page, P + '01-after-login');
+    note('открылся экран: ' + (await page.locator('main h2').first().innerText().catch(() => '?')));
+  });
+  await step(page, tag + 'Заявки: все заявки видны', async () => {
+    await nav(page, 'Заявки', mobile);
+    const t = await text(page); const cnt = Number((t.match(/Все\s*(\d+)/) || [])[1]); note('счётчик «Все»: ' + cnt);
+    expect(cnt === 6, 'должно быть 6 заявок');
+    await shot(page, P + '02-requests');
+  });
+  await step(page, tag + 'Заявки: одобрить заявку', async () => {
+    await page.locator('main button', { hasText: /^Ожидание/ }).first().click().catch(() => { });
+    await page.getByRole('button', { name: /Одобрить/ }).first().click(); await page.waitForTimeout(1200);
+    const n = fake.db.tables.requests.filter(r => r.status === 'APPROVED').length; note('одобренных в базе: ' + n);
+    expect(n === 4, 'статус не изменился');
+    expect(/одобрена/.test(await text(page)), 'нет уведомления');
+  });
+  await step(page, tag + 'Заявки: отклонить заявку', async () => {
+    await page.getByRole('button', { name: /Отклонить/ }).first().click(); await page.waitForTimeout(1200);
+    const n = fake.db.tables.requests.filter(r => r.status === 'REJECTED').length; note('отклонённых в базе: ' + n);
+    expect(n === 2, 'статус не изменился');
+  });
+  if (!mobile) await step(page, tag + 'Заявки: таблица', async () => {
+    await page.locator('main button', { hasText: /^Все/ }).first().click().catch(() => { });
+    await page.locator('main [aria-label=Table]').click(); await page.waitForTimeout(300);
+    await shot(page, P + '03-requests-table');
+  });
+  await step(page, tag + 'Автопарк: список', async () => {
+    await nav(page, 'Парк техники', mobile);
+    await shot(page, P + '04-park');
+    const o = await overflow(page); if (o > 0) note('горизонтальная прокрутка ' + o + 'px');
+  });
+  await step(page, tag + 'Автопарк: вкл/выкл доступность', async () => {
+    const before = fake.db.tables.equipment.find(e => e.id === 'l-shantui-sd16').is_available;
+    const row = page.locator('main div').filter({ has: page.locator('text=Shantui') }).filter({ has: page.locator('button[aria-label="Сделать доступным"], button[aria-label="Сделать недоступным"]') }).last();
+    await row.locator('button[aria-label="Сделать доступным"], button[aria-label="Сделать недоступным"]').first().click(); await page.waitForTimeout(1000);
+    const after = fake.db.tables.equipment.find(e => e.id === 'l-shantui-sd16').is_available;
+    note(`Shantui доступна: ${before} → ${after}`); expect(before !== after, 'не переключилось');
+  });
+  await step(page, tag + 'Автопарк: добавить технику (пустая форма)', async () => {
+    await page.locator('main button[aria-label="Добавить технику"]:visible, main button:visible:has-text("Добавить")').first().click(); await page.waitForTimeout(400);
+    await shot(page, P + '05-add-form');
+    const cnt = fake.db.tables.equipment.length;
+    await page.getByRole('button', { name: /Добавить в каталог|Сохранить изменения/ }).click(); await page.waitForTimeout(500);
+    note(fake.db.tables.equipment.length === cnt ? 'ничего не создано' : 'создано без данных!');
+    const invalid = await page.evaluate(() => !document.querySelector('#eq-name').checkValidity());
+    note(invalid ? 'браузер подсвечивает обязательное поле' : 'подсказки нет');
+    expect(fake.db.tables.equipment.length === cnt && invalid, 'пустая форма обработана неверно');
+  });
+  await step(page, tag + 'Автопарк: добавить технику', async () => {
+    const inputs = page.locator('main input:not([type=file]), main textarea');
+    const n = await inputs.count(); note('полей формы: ' + n);
+    const labels = await page.locator('main label').allInnerTexts(); note('подписи: ' + labels.join(' | '));
+    await page.fill('#eq-name', 'Манипулятор Hyundai HD120 (тест)');
+    await page.fill('#eq-price', '9000');
+    await page.selectOption('#eq-type', 'CARS');
+    await page.fill('#eq-city', 'Атырау');
+    await page.getByRole('button', { name: /Добавить в каталог|Сохранить изменения/ }).click(); await page.waitForTimeout(1200);
+    const item = fake.db.tables.equipment.find(e => e.name.includes('Hyundai'));
+    expect(item, 'не сохранено'); note(`в базе: тип ${item.type}, цена ${item.price_per_day}, город «${item.city}»`);
+  });
+  await step(page, tag + 'Автопарк: редактировать технику', async () => {
+    const row = page.locator('main div').filter({ has: page.locator('text=Hyundai') }).filter({ has: page.locator('button[aria-label=Редактировать]') }).last();
+    await row.locator('button[aria-label=Редактировать]').click(); await page.waitForTimeout(400);
+    await page.fill('#eq-price', '9500');
+    await page.getByRole('button', { name: /Сохранить изменения|Добавить в каталог/ }).click(); await page.waitForTimeout(1200);
+    const item = fake.db.tables.equipment.find(e => e.name.includes('Hyundai')); note('цена: ' + item.price_per_day);
+    expect(item.price_per_day === 9500, 'цена не обновилась');
+  });
+  await step(page, tag + 'Автопарк: удалить технику', async () => {
+    const row = page.locator('main div').filter({ has: page.locator('text=Hyundai') }).filter({ has: page.locator('button[aria-label=Удалить]') }).last();
+    await row.locator('button[aria-label=Удалить]').click(); await page.waitForTimeout(1200);
+    expect(!fake.db.tables.equipment.find(e => e.name.includes('Hyundai')), 'не удалено');
+  });
+  await step(page, tag + 'Каталог админа', async () => {
+    await nav(page, 'Каталог', mobile).catch(() => note('в меню админа нет пункта «Каталог»'));
+    await shot(page, P + '06-catalog');
+  });
+  await step(page, tag + 'Календарь админа', async () => {
+    await nav(page, 'Календарь', mobile); await shot(page, P + '07-calendar');
+  });
+  await step(page, tag + 'Панель управления: обзор', async () => {
+    await nav(page, 'Профиль', mobile);
+    await page.getByText(/Панель/).first().click(); await page.waitForTimeout(400);
+    await shot(page, P + '08-dashboard');
+    note(((await text(page)).match(/Общая выручка\s*\n?\s*([\d\s ]+)/) || [])[1] || '');
+  });
+  await step(page, tag + 'Панель: пользователи', async () => {
+    await page.locator('main button', { hasText: 'Пользователи' }).click(); await page.waitForTimeout(800);
+    await shot(page, P + '09-users');
+    const t = await text(page); expect(/Ерлан/.test(t) && /Асқар/.test(t), 'нет партнёров');
+  });
+  await step(page, tag + 'Панель: обслуживание (ТО)', async () => {
+    await page.locator('main button', { hasText: 'Обслуживание' }).click(); await page.waitForTimeout(400);
+    await shot(page, P + '10-maintenance');
+    await page.locator('main h4', { hasText: 'Hitachi' }).first().click(); await page.waitForTimeout(400);
+    await shot(page, P + '11-maintenance-modal');
+    await page.locator('.fixed textarea').fill('Тестовое ТО');
+    await page.getByRole('button', { name: /Сохранить/ }).last().click(); await page.waitForTimeout(1200);
+    const eq = fake.db.tables.equipment.find(e => e.id === 'l-hitachi-330');
+    note('история: ' + eq.maintenance_history.map(m => m.description).join(', '));
+    expect(eq.maintenance_history[0].description === 'Тестовое ТО', 'ТО не сохранено');
+  });
+  await step(page, tag + 'Панель: путевые листы', async () => {
+    await page.locator('main button', { hasText: 'Путевые листы' }).click(); await page.waitForTimeout(800);
+    await shot(page, P + '12-waybills');
+    const items = await page.locator('main .card-interactive').count(); note('одобренных заявок в списке: ' + items);
+    await page.locator('main .card-interactive', { hasText: /JCB/ }).first().click();
+    await page.waitForTimeout(800);
+    await shot(page, P + '13-waybill-modal');
+  });
+  await step(page, tag + 'Путевой лист: заполнить и сохранить', async () => {
+    const inputs = page.locator('.fixed input[type=text], .fixed input:not([type])');
+    const n = await inputs.count(); note('полей: ' + n);
+    expect(n > 0, 'нет полей');
+    await inputs.nth(0).fill('Тестов Водитель');
+    await page.locator('.fixed button', { hasText: /Сохранить/ }).first().click(); await page.waitForTimeout(1200);
+    const withWb = fake.db.tables.requests.filter(r => r.waybill_data && JSON.stringify(r.waybill_data).includes('Тестов Водитель'));
+    expect(withWb.length, 'данные не сохранены');
+  });
+  await step(page, tag + 'Путевой лист: вид для печати', async () => {
+    if (mobile) { await page.locator('.fixed button', { hasText: /^\s*Вид\s*$/ }).first().click(); await page.waitForTimeout(600); }
+    await shot(page, P + '14-waybill-preview');
+    await page.emulateMedia({ media: 'print' }); await page.waitForTimeout(300);
+    await page.screenshot({ path: `${OUT}/${P}14b-waybill-print.png`, fullPage: true });
+    const visibleDoc = await page.evaluate(() => { const el = document.querySelector('[class*="w-[297mm]"]'); return !!el && el.offsetParent !== null; });
+    await page.emulateMedia({ media: 'screen' });
+    note(visibleDoc ? 'при печати документ виден' : 'при печати документ скрыт');
+    expect(visibleDoc, 'при печати документ не виден');
+    if (mobile) { await page.locator('.fixed button', { hasText: /^\s*Ввод\s*$/ }).first().click(); await page.waitForTimeout(300); }
+  });
+  await step(page, tag + 'Путевой лист: скачать PDF', async () => {
+    const dl = page.waitForEvent('download', { timeout: 20000 }).catch(() => null);
+    await page.locator('.fixed button[aria-label="Скачать PDF"]').click();
+    const d = await dl; note(d ? 'скачан файл ' + d.suggestedFilename() : 'файл не скачан');
+    expect(d, 'PDF не скачался');
+    if (d) { const fp = `${OUT}/${P}waybill.pdf`; await d.saveAs(fp); note('размер ' + Math.round(fs.statSync(fp).size / 1024) + ' КБ'); }
+    await page.locator('.fixed button[title="Закрыть"]').first().click();
+  });
+  if (!mobile) {
+    await step(page, tag + 'Клик по логотипу в боковом меню', async () => {
+      await page.locator('.fixed button', { hasText: /Закрыть|✕|×/ }).first().click().catch(() => { });
+      await page.locator('aside [aria-label="First Delivery"]').first().click(); await page.waitForTimeout(400);
+      const html = await page.locator('main').innerText(); note('текст главной области: ' + html.trim().slice(0, 60).replace(/\n/g, ' ') || '(пусто)');
+      await shot(page, P + '15-logo-click');
+      expect(html.trim().length > 0, 'пустой экран после клика по логотипу');
+    });
+  }
+  await ctx.close();
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  const only = process.env.ONLY;
+  if (!only || only === 'pd') await partnerFlow(browser, false);
+  if (!only || only === 'pm') await partnerFlow(browser, true);
+  if (!only || only === 'ad') await adminFlow(browser, false);
+  if (!only || only === 'am') await adminFlow(browser, true);
+  await browser.close();
+  fs.writeFileSync(OUT + '/results.json', JSON.stringify(results, null, 2));
+  const f = results.filter(r => !r.ok).length;
+  console.log(`\n${results.length - f}/${results.length} шагов прошли`);
+  if (f > 0) process.exitCode = 1;
+})();

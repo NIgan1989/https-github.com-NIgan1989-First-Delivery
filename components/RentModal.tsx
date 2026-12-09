@@ -96,7 +96,7 @@ export const RentModal: React.FC<RentModalProps> = ({ equipment, existingRequest
                 <span className="text-sm text-gray-500">/ час</span>
               </div>
               {!isAvailable && (
-                <span className="badge badge-warning mt-2"><Icons.Alert size={12} />Сейчас занята — выберите другое время</span>
+                <span className="badge badge-warning mt-2 h-auto min-h-6 py-1 whitespace-normal leading-snug"><Icons.Alert size={12} className="shrink-0" />Сейчас занята — выберите другое время</span>
               )}
             </div>
           </header>

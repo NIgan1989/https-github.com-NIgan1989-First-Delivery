@@ -96,7 +96,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ requests }) => {
           {/* Month Navigation */}
           <div className="flex justify-between items-center mb-6 px-2">
             <Tooltip content={t('calendar.prev_month')}>
-                <button onClick={handlePrevMonth} className="p-2 hover:bg-gray-100 dark:hover:bg-white/[0.05] rounded-full transition-colors">
+                <button onClick={handlePrevMonth} aria-label={t('calendar.prev_month')} className="p-2 hover:bg-gray-100 dark:hover:bg-white/[0.05] rounded-full transition-colors">
                 <svg className="w-5 h-5 text-gray-600 dark:text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" /></svg>
                 </button>
             </Tooltip>
@@ -104,7 +104,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ requests }) => {
               {Array.isArray(monthNames) ? monthNames[month] : monthNames} <span className="text-gray-400">{year}</span>
             </h3>
             <Tooltip content={t('calendar.next_month')}>
-                <button onClick={handleNextMonth} className="p-2 hover:bg-gray-100 dark:hover:bg-white/[0.05] rounded-full transition-colors">
+                <button onClick={handleNextMonth} aria-label={t('calendar.next_month')} className="p-2 hover:bg-gray-100 dark:hover:bg-white/[0.05] rounded-full transition-colors">
                 <svg className="w-5 h-5 text-gray-600 dark:text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" /></svg>
                 </button>
             </Tooltip>

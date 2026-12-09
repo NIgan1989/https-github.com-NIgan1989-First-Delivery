@@ -86,7 +86,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({ equipment, o
             {equipment.maintenanceHistory && equipment.maintenanceHistory.length > 0 ? (
               equipment.maintenanceHistory.map((rec, idx) => (
                 <div key={idx} className="flex gap-3 text-sm">
-                  <span className="text-gray-400 font-mono text-xs pt-0.5">{new Date(rec.date).toLocaleDateString()}</span>
+                  <span className="text-gray-400 font-mono text-xs pt-0.5">{new Date(rec.date).toLocaleDateString('ru-RU')}</span>
                   <span className="text-gray-700 dark:text-gray-300">{rec.description}</span>
                 </div>
               ))

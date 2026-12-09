@@ -108,7 +108,7 @@ export const AdminEquipmentView: React.FC<AdminEquipmentViewProps> = ({
   const availableCount = equipmentList.filter(e => e.isAvailable).length;
 
   return (
-    <div className="relative">
+    <div className="relative pb-20 sm:pb-0">
       <header className="page-header">
         <div>
           <h1 className="page-title">{t('admin_equipment.title')}</h1>

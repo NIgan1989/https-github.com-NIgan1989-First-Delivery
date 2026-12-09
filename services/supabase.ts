@@ -129,7 +129,13 @@ export const mapEquipment = (dbItem: any): Equipment => {
     aiSummary: dbItem.ai_summary,
     lastMaintenanceDate: dbItem.last_maintenance_date,
     maintenanceHistory: dbItem.maintenance_history || [],
-    city: dbItem.city
+    city: dbItem.city,
+    name_kz: dbItem.name_kz || undefined,
+    name_en: dbItem.name_en || undefined,
+    description_kz: dbItem.description_kz || undefined,
+    description_en: dbItem.description_en || undefined,
+    latitude: dbItem.latitude ?? undefined,
+    longitude: dbItem.longitude ?? undefined
   };
 };
 
