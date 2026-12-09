@@ -434,7 +434,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           onClose={() => setSelectedWaybillRequest(null)}
           onSave={handleWaybillSave}
           previous={requests
-            .filter(r => r.id !== selectedWaybillRequest.id && r.equipmentId === selectedWaybillRequest.equipmentId && r.waybillData)
+            .filter(r => r.id !== selectedWaybillRequest.id && r.equipmentId === selectedWaybillRequest.equipmentId && r.waybillData && +new Date(r.startDate) < +new Date(selectedWaybillRequest.startDate))
             .sort((a, b) => +new Date(b.startDate) - +new Date(a.startDate))[0]?.waybillData}
         />
       )}

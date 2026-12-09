@@ -11,12 +11,17 @@ const stack: { close: () => void }[] = [];
 let hasEntry = false;
 let popping = false;
 
+// After a Back-driven close commits, keep one history entry while sheets remain open.
+const rearm = () => {
+  if (stack.length && !hasEntry) { window.history.pushState({ fdSheet: true }, ''); hasEntry = true; }
+};
+
 if (typeof window !== 'undefined') {
   window.addEventListener('popstate', () => {
     if (!hasEntry) return;
     hasEntry = false;
     const top = stack[stack.length - 1];
-    if (top) { popping = true; top.close(); popping = false; }
+    if (top) { popping = true; top.close(); setTimeout(() => { popping = false; rearm(); }, 0); }
   });
 }
 
@@ -34,7 +39,7 @@ export const useBackToClose = (onClose: () => void, enabled = true) => {
       if (i >= 0) stack.splice(i, 1);
       if (popping) {
         // closed by Back; re-arm if other sheets are still open
-        if (stack.length && !hasEntry) { window.history.pushState({ fdSheet: true }, ''); hasEntry = true; }
+        rearm();
         return;
       }
       // Closed with a button. Wait a tick: if another sheet opens right away, keep the entry for it.

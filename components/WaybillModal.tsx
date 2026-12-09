@@ -110,7 +110,7 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
 
   const handleSave = async () => {
       if(onSave) {
-          setIsSaving(true); setSaveError(null);
+          setIsSaving(true); setSaveError(null); setSavedAt(null);
           try {
           await onSave({
               driverName,
@@ -214,7 +214,7 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
                  <div className="min-w-0">
                    <div className="text-sm sm:text-base font-semibold text-gray-900 dark:text-gray-100 truncate"><span className="hidden sm:inline">Путевой лист </span><span className="sm:hidden">ПЛ </span>№{request.id.slice(-6).toUpperCase()}</div>
                    <div className="text-[11px] text-gray-500 truncate">
-                     {savedAt ? `Сохранено в ${savedAt.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}` : saveError || `Заполнено ${filled} из ${required.length} обязательных`}
+                     {saveError ? <span className="text-red-500">{saveError}</span> : savedAt ? `Сохранено в ${savedAt.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}` : `Заполнено ${filled} из ${required.length} обязательных`}
                    </div>
                  </div>
              </div>
