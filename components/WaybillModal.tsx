@@ -104,7 +104,20 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
         scale: 2,
         useCORS: true,
         logging: false,
-        backgroundColor: '#ffffff'
+        backgroundColor: '#ffffff',
+        // Render as on a desktop, and undo the phone preview's scale() on the
+        // cloned document, otherwise the PDF comes out garbled on phones.
+        windowWidth: 1400,
+        onclone: (doc) => {
+          let el = doc.querySelector('[data-waybill-doc]') as HTMLElement | null;
+          el = el?.parentElement ?? null;
+          while (el && el !== doc.body) {
+            el.style.transform = 'none';
+            el.style.width = 'auto';
+            el.style.height = 'auto';
+            el = el.parentElement;
+          }
+        }
       });
 
       // JPEG keeps the file around 1–2 MB (PNG at scale 2 was ~20 MB).
@@ -348,7 +361,7 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
                 transformOrigin: 'top left',
                 width: '297mm' // Ensure the transform container matches the content width
             }}>
-                <div ref={printRef} className="bg-white text-black dark:text-black [&_*]:text-black p-[10mm] w-[297mm] min-h-[210mm] shadow-2xl print:shadow-none print:w-full print:h-full print:m-0 text-xs font-serif leading-snug relative mx-auto">
+                <div ref={printRef} data-waybill-doc className="bg-white text-black dark:text-black [&_*]:text-black p-[10mm] w-[297mm] min-h-[210mm] shadow-2xl print:shadow-none print:w-full print:h-full print:m-0 text-xs font-serif leading-snug relative mx-auto">
             
                 {/* Header Right */}
             <div className="text-right mb-6">

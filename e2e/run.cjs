@@ -445,4 +445,5 @@ async function adminFlow(browser, mobile) {
   fs.writeFileSync(OUT + '/results.json', JSON.stringify(results, null, 2));
   const f = results.filter(r => !r.ok).length;
   console.log(`\n${results.length - f}/${results.length} шагов прошли`);
+  if (f > 0) process.exitCode = 1;
 })();
