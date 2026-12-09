@@ -74,12 +74,6 @@ async function partnerFlow(browser, mobile) {
     expect(/Invalid login credentials|Ошибка/.test(t), 'нет сообщения об ошибке');
     await shot(page, P + '02-login-error');
   });
-  await step(page, tag + 'Кнопка «Забыли пароль?»', async () => {
-    const a = page.getByText('Забыли пароль?');
-    expect(await a.count(), 'нет ссылки');
-    const href = await a.first().getAttribute('href'); note('ведёт на: ' + href);
-    expect(href && href.startsWith('http'), 'ссылка никуда не ведёт');
-  });
   await step(page, tag + 'Переключение на регистрацию и обратно', async () => {
     await page.getByRole('tab').nth(1).click(); await page.waitForTimeout(300);
     expect(await page.locator('#name').isVisible(), 'нет поля имени');
@@ -90,6 +84,35 @@ async function partnerFlow(browser, mobile) {
     const t = await text(page); expect(/Регистрация успешна/.test(t), 'нет сообщения об успешной регистрации');
   });
 
+  await step(page, tag + 'Забыли пароль: запрос письма', async () => {
+    await page.goto(BASE); await page.waitForSelector('#email');
+    await page.getByRole('button', { name: 'Забыли пароль?' }).click();
+    await page.fill('#reset-email', 'partner.pvl@test.kz');
+    await shot(page, P + '02b-reset-request');
+    await page.getByRole('button', { name: 'Отправить ссылку' }).click(); await page.waitForTimeout(1000);
+    expect(fake.recoveries.includes('partner.pvl@test.kz'), 'запрос на сброс не отправлен');
+    expect(/отправили на почту ссылку/.test(await text(page)), 'нет сообщения об отправке');
+    await page.getByText('Вернуться ко входу').click();
+    expect(await page.locator('#password').count(), 'не вернулись ко входу');
+  });
+  await step(page, tag + 'Забыли пароль: ссылка из письма → новый пароль → вход', async () => {
+    await page.goto('about:blank');
+    await page.goto(BASE + '/' + fake.recoveryHash('partner.pvl@test.kz')); await page.waitForTimeout(1500);
+    expect(/Новый пароль/.test(await text(page)), 'не открылся экран нового пароля');
+    await shot(page, P + '02c-set-new-password');
+    await page.fill('#new-password', 'abc'); await page.fill('#confirm-password', 'abc');
+    await page.getByRole('button', { name: 'Сохранить пароль' }).click(); await page.waitForTimeout(300);
+    expect(/не короче 6/.test(await text(page)), 'нет проверки длины');
+    await page.fill('#new-password', 'newpass1'); await page.fill('#confirm-password', 'newpass1');
+    await page.getByRole('button', { name: 'Сохранить пароль' }).click(); await page.waitForTimeout(1000);
+    const u = fake.db.users.find(x => x.email === 'partner.pvl@test.kz'); note('пароль в базе ' + (u.password === 'newpass1' ? 'обновлён' : 'НЕ обновлён'));
+    expect(u.password === 'newpass1', 'пароль не обновлён');
+    await page.getByRole('button', { name: 'Продолжить' }).click(); await page.waitForTimeout(1500);
+    expect(await page.locator('main').count(), 'после смены пароля не открылось приложение');
+    expect(!page.url().includes('access_token'), 'токен остался в адресной строке');
+    u.password = 'test1234';
+    await page.evaluate(() => localStorage.clear());
+  });
   await step(page, tag + 'Вход партнёра → каталог', async () => {
     await login(page, 'partner.pvl@test.kz', mobile);
     const t = await text(page); expect(/Каталог|Catalog/.test(t), 'каталог не открылся');
