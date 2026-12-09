@@ -1,20 +1,20 @@
 /** @type {import('tailwindcss').Config} */
 
 // First Delivery design tokens.
-// Neutral scale is a cool slate, shared by `gray` and `brand.dark`, so every
+// Neutral scale is a soft graphite (zinc-like), shared by `gray` and `brand.dark`, so every
 // screen uses one consistent set of greys in light and dark mode.
 const neutral = {
-  50: '#F7F8FA',
-  100: '#EEF0F4',
-  200: '#E1E5EB',
-  300: '#C9CFD8',
-  400: '#98A1B0',
-  500: '#6A7383',
-  600: '#4B5363',
-  700: '#2F3643',
-  800: '#1C212B',
-  900: '#12161E',
-  950: '#0B0E14',
+  50: '#F7F7F8',
+  100: '#EFEFF1',
+  200: '#E3E3E7',
+  300: '#CDCDD3',
+  400: '#A0A0A9',
+  500: '#74747E',
+  600: '#55555E',
+  700: '#3A3A41',
+  800: '#232327',
+  900: '#18181B',
+  950: '#111113',
 };
 
 export default {

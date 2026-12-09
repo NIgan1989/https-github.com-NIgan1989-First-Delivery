@@ -79,20 +79,20 @@ export const RentModal: React.FC<RentModalProps> = ({ equipment, existingRequest
     <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center sm:px-4" role="dialog" aria-modal="true" aria-labelledby="rent-title">
       <div className="absolute inset-0 bg-gray-950/60 backdrop-blur-sm animate-fade-in" onClick={onClose}></div>
 
-      <div className="bg-white dark:bg-gray-900 w-full max-w-lg rounded-t-3xl sm:rounded-3xl animate-slide-up shadow-2xl relative border border-gray-200/80 dark:border-gray-800 max-h-[92vh] flex flex-col overflow-hidden">
-        <div className="absolute top-2.5 left-1/2 -translate-x-1/2 w-10 h-1 bg-gray-300 dark:bg-gray-700 rounded-full sm:hidden z-10"></div>
+      <div className="bg-white dark:bg-[#1C1C1F] w-full max-w-lg rounded-t-3xl sm:rounded-3xl animate-slide-up shadow-2xl relative border border-gray-200/80 dark:border-white/[0.07] max-h-[92vh] flex flex-col overflow-hidden">
+        <div className="absolute top-2.5 left-1/2 -translate-x-1/2 w-10 h-1 bg-gray-300 dark:bg-white/[0.08] rounded-full sm:hidden z-10"></div>
 
-        <button onClick={onClose} aria-label="Закрыть" className="absolute top-4 right-4 w-9 h-9 rounded-full flex items-center justify-center text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors z-10">
+        <button onClick={onClose} aria-label="Закрыть" className="absolute top-4 right-4 w-9 h-9 rounded-full flex items-center justify-center text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/[0.05] transition-colors z-10">
           <Icons.X size={18} />
         </button>
 
         <div className="p-5 sm:p-6 pt-7 sm:pt-6 pb-0 overflow-y-auto flex-1">
           <header className="flex items-center gap-4 mb-5 pr-10">
-            <img src={equipment.imageUrl} className={`w-20 h-20 rounded-2xl object-cover bg-gray-100 dark:bg-gray-800 shrink-0 ${!isAvailable && !initialData ? 'grayscale' : ''}`} alt="" />
+            <img src={equipment.imageUrl} className={`w-20 h-20 rounded-2xl object-cover bg-gray-100 dark:bg-surface shrink-0 ${!isAvailable && !initialData ? 'grayscale' : ''}`} alt="" />
             <div className="min-w-0">
               <h3 id="rent-title" className="text-lg font-semibold leading-snug mb-1">{equipment.name}</h3>
               <div className="flex items-baseline gap-1.5">
-                <span className="text-xl font-bold text-gray-900 dark:text-white tabular">{equipment.pricePerHour.toLocaleString('ru-RU')} ₸</span>
+                <span className="text-xl font-bold text-gray-900 dark:text-gray-100 tabular">{equipment.pricePerHour.toLocaleString('ru-RU')} ₸</span>
                 <span className="text-sm text-gray-500">/ час</span>
               </div>
               {!isAvailable && (
@@ -124,22 +124,22 @@ export const RentModal: React.FC<RentModalProps> = ({ equipment, existingRequest
                 )}
               </div>
 
-              <div className="rounded-2xl bg-gray-50 dark:bg-gray-800/60 p-4 mb-5">
+              <div className="rounded-2xl bg-gray-50 dark:bg-white/[0.04] p-4 mb-5">
                 <div className="flex justify-between items-center text-sm">
                   <span className="text-gray-500 dark:text-gray-400">Длительность</span>
-                  <span className={`font-medium tabular ${diffMs <= 0 ? 'text-error' : 'text-gray-900 dark:text-white'}`}>{hoursCount} ч × {equipment.pricePerHour.toLocaleString('ru-RU')} ₸</span>
+                  <span className={`font-medium tabular ${diffMs <= 0 ? 'text-error' : 'text-gray-900 dark:text-gray-100'}`}>{hoursCount} ч × {equipment.pricePerHour.toLocaleString('ru-RU')} ₸</span>
                 </div>
-                <div className="h-px bg-gray-200 dark:bg-gray-700 my-3"></div>
+                <div className="h-px bg-gray-200 dark:bg-white/[0.08] my-3"></div>
                 <div className="flex justify-between items-baseline">
-                  <span className="text-sm font-medium text-gray-900 dark:text-white">Итого</span>
-                  <span className="text-2xl font-bold text-gray-900 dark:text-white tabular">{totalPrice.toLocaleString('ru-RU')} ₸</span>
+                  <span className="text-sm font-medium text-gray-900 dark:text-gray-100">Итого</span>
+                  <span className="text-2xl font-bold text-gray-900 dark:text-gray-100 tabular">{totalPrice.toLocaleString('ru-RU')} ₸</span>
                 </div>
               </div>
             </>
           )}
         </div>
 
-        <div className="p-4 sm:p-5 bg-white dark:bg-gray-900 border-t border-gray-100 dark:border-gray-800 flex gap-3" style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}>
+        <div className="p-4 sm:p-5 bg-white dark:bg-[#1C1C1F] border-t border-gray-100 dark:border-white/[0.07] flex gap-3" style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}>
           <Button variant="secondary" className="flex-1" size="lg" onClick={onClose}>Закрыть</Button>
           {isEditable && (
             <Button variant="primary" className="flex-[2]" size="lg" onClick={handleSubmit} disabled={diffMs <= 0 || !!overlapError}>

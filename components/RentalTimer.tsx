@@ -63,18 +63,18 @@ export const RentalTimer: React.FC<RentalTimerProps> = ({ startDate, endDate, st
   if (isExpired) progressColor = "bg-gray-500";
 
   return (
-    <div className="mt-4 p-3 rounded-2xl bg-gray-50 dark:bg-gray-900/50">
+    <div className="mt-4 p-3 rounded-2xl bg-gray-50 dark:bg-white/[0.03]">
       <div className="flex justify-between items-center mb-2 text-xs">
         <span className="inline-flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
           {!isExpired && <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />}
           {isExpired ? 'Аренда завершена' : 'Идёт аренда'}
         </span>
-        <span className={`font-semibold tabular ${isExpired ? 'text-error' : 'text-gray-900 dark:text-white'}`}>
+        <span className={`font-semibold tabular ${isExpired ? 'text-error' : 'text-gray-900 dark:text-gray-100'}`}>
           {formatTimeLeft(timeLeft)}
         </span>
       </div>
       <div
-        className="h-1.5 w-full bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden"
+        className="h-1.5 w-full bg-gray-200 dark:bg-white/[0.08] rounded-full overflow-hidden"
         role="progressbar"
         aria-valuenow={Math.round(percentage)}
         aria-valuemin={0}

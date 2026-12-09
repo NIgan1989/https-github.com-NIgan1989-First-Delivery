@@ -86,7 +86,7 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
     <div className="flex items-center gap-3 min-w-0">
       <Avatar user={{ name: req.userName || '?' }} size={compact ? 32 : 36} />
       <div className="min-w-0">
-        <div className="text-sm font-medium text-gray-900 dark:text-white truncate">{req.userName || 'Неизвестный'}</div>
+        <div className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">{req.userName || 'Неизвестный'}</div>
         {(req.userCompany || req.userPhone) && (
           <div className="text-xs text-gray-500 dark:text-gray-400 truncate">
             {[req.userCompany, req.userPhone].filter(Boolean).join(' · ')}
@@ -144,7 +144,7 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
 
       {filteredRequests.length === 0 ? (
         <div className="empty-state">
-          <span className="w-12 h-12 rounded-2xl bg-gray-100 dark:bg-gray-800 text-gray-400 flex items-center justify-center mb-4"><Icons.Inbox size={24} /></span>
+          <span className="w-12 h-12 rounded-2xl bg-gray-100 dark:bg-surface text-gray-400 flex items-center justify-center mb-4"><Icons.Inbox size={24} /></span>
           <h3 className="text-base font-semibold mb-1">{t('requests.empty')}</h3>
           <p className="text-sm text-gray-500 max-w-xs m-0">{searchQuery || activeTab !== 'ALL' ? 'Попробуйте изменить фильтр или запрос поиска.' : 'Здесь появятся ваши заявки на аренду техники.'}</p>
         </div>
@@ -153,7 +153,7 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-gray-200/80 dark:border-gray-700/60 text-xs text-gray-500 dark:text-gray-400">
+                <tr className="border-b border-gray-200/80 dark:border-white/[0.07] text-xs text-gray-500 dark:text-gray-400">
                   <th className="px-5 py-3 font-medium">ID</th>
                   <th className="px-5 py-3 font-medium">Техника</th>
                   {isAdmin && <th className="px-5 py-3 font-medium">Клиент</th>}
@@ -163,17 +163,17 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
                   <th className="px-5 py-3 font-medium text-right"><span className="sr-only">Действия</span></th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100 dark:divide-gray-700/60">
+              <tbody className="divide-y divide-gray-100 dark:divide-white/[0.06]">
                 {filteredRequests.map(req => (
-                  <tr key={req.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors">
+                  <tr key={req.id} className="hover:bg-gray-50 dark:hover:bg-white/[0.05] transition-colors">
                     <td className="px-5 py-3.5 text-xs text-gray-500 tabular whitespace-nowrap">{shortId(req.id)}</td>
-                    <td className="px-5 py-3.5 font-medium text-gray-900 dark:text-white">{req.equipmentName}</td>
+                    <td className="px-5 py-3.5 font-medium text-gray-900 dark:text-gray-100">{req.equipmentName}</td>
                     {isAdmin && <td className="px-5 py-3.5"><ClientInfo req={req} compact /></td>}
                     <td className="px-5 py-3.5 whitespace-nowrap">
                       <div className="text-gray-700 dark:text-gray-300">{fmtPeriod(req)}</div>
                       <div className="text-xs text-gray-500 mt-0.5">{req.rentDetails}</div>
                     </td>
-                    <td className="px-5 py-3.5 text-right font-semibold text-gray-900 dark:text-white tabular whitespace-nowrap">{money(req.totalPrice)}</td>
+                    <td className="px-5 py-3.5 text-right font-semibold text-gray-900 dark:text-gray-100 tabular whitespace-nowrap">{money(req.totalPrice)}</td>
                     <td className="px-5 py-3.5"><span className={`badge ${getStatusStyles(req.status)}`}>{getStatusLabel(req.status)}</span></td>
                     <td className="px-5 py-3.5">
                       <div className="flex justify-end items-center gap-1">
@@ -214,7 +214,7 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
               </div>
 
               {isAdmin && (
-                <div className="mt-4 p-3 rounded-2xl bg-gray-50 dark:bg-gray-900/50">
+                <div className="mt-4 p-3 rounded-2xl bg-gray-50 dark:bg-white/[0.03]">
                   <ClientInfo req={req} />
                 </div>
               )}
@@ -222,12 +222,12 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
               <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
                 <div>
                   <dt className="text-xs text-gray-500 dark:text-gray-400 mb-0.5">Период</dt>
-                  <dd className="font-medium text-gray-900 dark:text-white">{fmtPeriod(req)}</dd>
+                  <dd className="font-medium text-gray-900 dark:text-gray-100">{fmtPeriod(req)}</dd>
                   <dd className="text-xs text-gray-500">{req.rentDetails}</dd>
                 </div>
                 <div className="text-right">
                   <dt className="text-xs text-gray-500 dark:text-gray-400 mb-0.5">{t('requests.total')}</dt>
-                  <dd className="text-lg font-bold text-gray-900 dark:text-white tabular leading-tight">{money(req.totalPrice)}</dd>
+                  <dd className="text-lg font-bold text-gray-900 dark:text-gray-100 tabular leading-tight">{money(req.totalPrice)}</dd>
                 </div>
               </dl>
 

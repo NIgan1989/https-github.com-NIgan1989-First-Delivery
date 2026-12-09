@@ -16,30 +16,27 @@ export const NavBar: React.FC<NavBarProps> = ({ currentView, onNavigate, isAdmin
 
   return (
     <nav
-      className="fixed bottom-0 inset-x-0 z-50 lg:hidden glass border-t border-gray-200/80 dark:border-gray-800 pb-safe"
+      className="fixed inset-x-0 bottom-0 z-50 lg:hidden px-3 pointer-events-none"
+      style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
       aria-label="Main"
     >
-      <ul className="flex justify-around items-stretch h-16 max-w-lg mx-auto px-2">
+      <ul className="pointer-events-auto mx-auto max-w-md flex items-stretch h-16 p-1.5 gap-1 rounded-[22px] glass border border-gray-200/80 dark:border-white/[0.08] shadow-[0_8px_30px_-8px_rgba(0,0,0,0.25)] dark:shadow-[0_8px_30px_-6px_rgba(0,0,0,0.6)]">
         {items.map((item) => {
           const Icon = Icons[item.icon];
           const active = currentView === item.id;
           return (
-            <li key={item.id} className="flex-1">
+            <li key={item.id} className="flex-1 min-w-0">
               <button
                 onClick={() => onNavigate(item.id)}
                 aria-current={active ? 'page' : undefined}
-                className={`w-full h-full flex flex-col items-center justify-center gap-1 transition-colors ${
-                  active ? 'text-gray-900 dark:text-white' : 'text-gray-400 dark:text-gray-500'
+                className={`w-full h-full flex flex-col items-center justify-center gap-0.5 rounded-2xl transition-colors ${
+                  active
+                    ? 'bg-gray-900 text-white dark:bg-white/[0.08] dark:text-brand-yellow-400'
+                    : 'text-gray-500 dark:text-gray-500 hover:text-gray-900 dark:hover:text-gray-200'
                 }`}
               >
-                <span
-                  className={`flex items-center justify-center w-14 h-8 rounded-full transition-colors ${
-                    active ? 'bg-brand-yellow-500 text-gray-900' : ''
-                  }`}
-                >
-                  <Icon size={20} strokeWidth={active ? 2.1 : 1.8} />
-                </span>
-                <span className={`text-[11px] leading-none ${active ? 'font-semibold' : 'font-medium'} max-w-[5.5rem] truncate`}>
+                <Icon size={20} strokeWidth={active ? 2.1 : 1.8} />
+                <span className={`text-[10.5px] leading-tight max-w-full px-1 truncate ${active ? 'font-semibold dark:text-gray-100' : 'font-medium'}`}>
                   {t(item.labelKey)}
                 </span>
               </button>

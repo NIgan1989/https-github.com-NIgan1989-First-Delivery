@@ -124,7 +124,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({ equipmentList, userRol
         <div>
           <h1 className="page-title">{t('catalog.title')}</h1>
           <p className="page-subtitle">
-            {t('catalog.subtitle')} · <span className="text-gray-900 dark:text-white font-medium tabular">{availableCount}</span> {t('catalog.available_now')}
+            {t('catalog.subtitle')} · <span className="text-gray-900 dark:text-gray-100 font-medium tabular">{availableCount}</span> {t('catalog.available_now')}
           </p>
         </div>
         <div className="hidden sm:flex items-center gap-2">
@@ -172,8 +172,8 @@ export const CatalogView: React.FC<CatalogViewProps> = ({ equipmentList, userRol
             aria-pressed={isNearMeActive}
             className={`h-12 px-3.5 rounded-xl border inline-flex items-center gap-2 text-sm font-medium whitespace-nowrap transition-colors ${
               isNearMeActive
-                ? 'bg-gray-900 text-white border-gray-900 dark:bg-white dark:text-gray-900 dark:border-white'
-                : 'bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'
+                ? 'bg-gray-900 text-white border-gray-900 dark:bg-brand-yellow-500/[0.14] dark:text-brand-yellow-300 dark:border-brand-yellow-500/30'
+                : 'bg-white dark:bg-white/[0.04] text-gray-700 dark:text-gray-300 border-gray-200 dark:border-white/[0.07] hover:border-gray-300 dark:hover:border-white/[0.14]'
             }`}
             title={t('catalog.near_me')}
           >
@@ -185,8 +185,8 @@ export const CatalogView: React.FC<CatalogViewProps> = ({ equipmentList, userRol
             onClick={() => setSortOrder(sortOrder === 'ASC' ? 'DESC' : sortOrder === 'DESC' ? null : 'ASC')}
             className={`h-12 px-3.5 rounded-xl border inline-flex items-center gap-2 text-sm font-medium whitespace-nowrap transition-colors ${
               sortOrder
-                ? 'bg-gray-900 text-white border-gray-900 dark:bg-white dark:text-gray-900 dark:border-white'
-                : 'bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'
+                ? 'bg-gray-900 text-white border-gray-900 dark:bg-brand-yellow-500/[0.14] dark:text-brand-yellow-300 dark:border-brand-yellow-500/30'
+                : 'bg-white dark:bg-white/[0.04] text-gray-700 dark:text-gray-300 border-gray-200 dark:border-white/[0.07] hover:border-gray-300 dark:hover:border-white/[0.14]'
             }`}
             title={sortLabel}
           >
@@ -232,7 +232,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({ equipmentList, userRol
           ))
         ) : (
           <div className="empty-state">
-            <span className="w-12 h-12 rounded-2xl bg-gray-100 dark:bg-gray-800 text-gray-400 flex items-center justify-center mb-4"><Icons.Truck size={24} /></span>
+            <span className="w-12 h-12 rounded-2xl bg-gray-100 dark:bg-surface text-gray-400 flex items-center justify-center mb-4"><Icons.Truck size={24} /></span>
             <h3 className="text-base font-semibold mb-1">{t('catalog.empty_title')}</h3>
             <p className="text-sm text-gray-500 max-w-xs m-0">{t('catalog.empty_desc')}</p>
             {(searchQuery || activeTab !== 'ALL' || selectedCity !== 'ALL' || isNearMeActive) && (

@@ -42,7 +42,7 @@ export const Logo: React.FC<LogoProps> = ({ size = 40, showTagline = false, tagl
     <LogoMark size={size} />
     <div className="leading-none">
       <div
-        className={`font-extrabold tracking-[-0.03em] ${inverted ? 'text-white' : 'text-gray-900 dark:text-white'}`}
+        className={`font-extrabold tracking-[-0.03em] ${inverted ? 'text-white' : 'text-gray-900 dark:text-gray-100'}`}
         style={{ fontSize: Math.round(size * 0.45) }}
       >
         First<span className="font-medium"> Delivery</span>

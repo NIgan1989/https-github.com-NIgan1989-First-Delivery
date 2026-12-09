@@ -37,19 +37,19 @@ export const AdminEquipmentView: React.FC<AdminEquipmentViewProps> = ({
   };
 
   const renderEquipmentCard = (eq: Equipment) => (
-    <div key={eq.id} className="card flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 p-3 sm:pr-4 transition-colors hover:border-gray-300 dark:hover:border-gray-600">
+    <div key={eq.id} className="card flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 p-3 sm:pr-4 transition-colors hover:border-gray-300 dark:hover:border-white/[0.14]">
      <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
       <div className="relative shrink-0">
         <img
           src={eq.imageUrl}
           alt=""
           loading="lazy"
-          className={`w-20 h-16 sm:w-24 sm:h-[72px] rounded-xl object-cover bg-gray-100 dark:bg-gray-700 ${!eq.isAvailable ? 'grayscale opacity-60' : ''}`}
+          className={`w-20 h-16 sm:w-24 sm:h-[72px] rounded-xl object-cover bg-gray-100 dark:bg-white/[0.08] ${!eq.isAvailable ? 'grayscale opacity-60' : ''}`}
         />
       </div>
 
       <div className="flex-1 min-w-0">
-        <p className="font-semibold text-gray-900 dark:text-white m-0 line-clamp-2 sm:line-clamp-1 leading-snug">{eq.name}</p>
+        <p className="font-semibold text-gray-900 dark:text-gray-100 m-0 line-clamp-2 sm:line-clamp-1 leading-snug">{eq.name}</p>
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
           <span className="tabular font-medium text-gray-700 dark:text-gray-300">{eq.pricePerHour.toLocaleString('ru-RU')} ₸ <span className="font-normal text-gray-500">{t('catalog.per_hour_label')}</span></span>
           {eq.city && <span className="inline-flex items-center gap-1"><Icons.Pin size={12} />{eq.city}</span>}
@@ -61,7 +61,7 @@ export const AdminEquipmentView: React.FC<AdminEquipmentViewProps> = ({
 
      </div>
 
-      <div className="flex items-center justify-between sm:justify-end gap-1 sm:gap-2 shrink-0 border-t sm:border-0 border-gray-100 dark:border-gray-700/60 pt-2 sm:pt-0">
+      <div className="flex items-center justify-between sm:justify-end gap-1 sm:gap-2 shrink-0 border-t sm:border-0 border-gray-100 dark:border-white/[0.07] pt-2 sm:pt-0">
         <Tooltip content={eq.isAvailable ? t('admin_equipment.make_unavailable') : t('admin_equipment.make_available')} position="left">
           <button
             type="button"
@@ -69,7 +69,7 @@ export const AdminEquipmentView: React.FC<AdminEquipmentViewProps> = ({
             aria-checked={eq.isAvailable}
             aria-label={eq.isAvailable ? t('admin_equipment.make_unavailable') : t('admin_equipment.make_available')}
             onClick={(e) => { e.stopPropagation(); onToggleAvailability(eq.id, eq.isAvailable); }}
-            className={`w-11 h-6 rounded-full transition-colors relative mr-1 ${eq.isAvailable ? 'bg-success' : 'bg-gray-300 dark:bg-gray-600'}`}
+            className={`w-11 h-6 rounded-full transition-colors relative mr-1 ${eq.isAvailable ? 'bg-success dark:bg-emerald-500/80' : 'bg-gray-300 dark:bg-white/[0.12]'}`}
           >
             <span className={`w-5 h-5 bg-white rounded-full shadow absolute top-0.5 transition-all duration-200 ${eq.isAvailable ? 'left-[22px]' : 'left-0.5'}`} />
           </button>
@@ -80,7 +80,7 @@ export const AdminEquipmentView: React.FC<AdminEquipmentViewProps> = ({
             type="button"
             aria-label={t('admin_equipment.edit')}
             onClick={(e) => { e.stopPropagation(); onEditClick(eq); }}
-            className="w-9 h-9 rounded-xl flex items-center justify-center text-gray-500 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-700 transition-colors"
+            className="w-9 h-9 rounded-xl flex items-center justify-center text-gray-500 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-white/[0.05] transition-colors"
           >
             <Icons.Edit size={16} />
           </button>
@@ -113,7 +113,7 @@ export const AdminEquipmentView: React.FC<AdminEquipmentViewProps> = ({
         <div>
           <h1 className="page-title">{t('admin_equipment.title')}</h1>
           <p className="page-subtitle">
-            Всего <span className="tabular font-medium text-gray-900 dark:text-white">{equipmentList.length}</span> · доступно <span className="tabular font-medium text-gray-900 dark:text-white">{availableCount}</span>
+            Всего <span className="tabular font-medium text-gray-900 dark:text-gray-100">{equipmentList.length}</span> · доступно <span className="tabular font-medium text-gray-900 dark:text-gray-100">{availableCount}</span>
           </p>
         </div>
         <Button onClick={onAddClick} leftIcon={<Icons.Plus size={18} />} className="hidden sm:inline-flex">
@@ -125,7 +125,7 @@ export const AdminEquipmentView: React.FC<AdminEquipmentViewProps> = ({
       <button
         onClick={onAddClick}
         aria-label={t('admin_equipment.add_title')}
-        className="sm:hidden fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] w-14 h-14 bg-brand-yellow-500 text-gray-900 rounded-2xl shadow-raised flex items-center justify-center active:scale-95 transition-transform z-40"
+        className="sm:hidden fixed right-4 bottom-[calc(6rem+env(safe-area-inset-bottom))] w-14 h-14 bg-brand-yellow-500 dark:bg-brand-yellow-400 text-gray-900 rounded-2xl shadow-raised flex items-center justify-center active:scale-95 transition-transform z-40"
       >
         <Icons.Plus size={26} strokeWidth={2.2} />
       </button>

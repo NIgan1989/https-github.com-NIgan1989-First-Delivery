@@ -20,10 +20,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentView, onNavigate, isAdm
   const items = getNavItems(isAdmin);
 
   return (
-    <aside className="hidden lg:flex flex-col fixed inset-y-0 left-0 w-[264px] bg-white dark:bg-gray-900 border-r border-gray-200/80 dark:border-gray-800 z-50">
+    <aside className="hidden lg:flex flex-col fixed inset-y-0 left-0 w-[264px] bg-white dark:bg-[#141416] border-r border-gray-200/80 dark:border-white/[0.06] z-50">
       {/* Brand */}
       <button
-        className="h-[72px] px-5 flex items-center text-left border-b border-gray-100 dark:border-gray-800/80"
+        className="h-[72px] px-5 flex items-center text-left border-b border-gray-100 dark:border-white/[0.07]"
         onClick={() => onNavigate(isAdmin ? 'my_requests' : 'catalog')}
         aria-label="First Delivery"
       >
@@ -43,12 +43,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentView, onNavigate, isAdm
                   aria-current={active ? 'page' : undefined}
                   className={`relative w-full flex items-center gap-3 h-11 px-3 rounded-xl text-sm font-medium transition-colors ${
                     active
-                      ? 'bg-gray-100 text-gray-900 dark:bg-gray-800 dark:text-white'
-                      : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-800/60'
+                      ? 'bg-gray-100 text-gray-900 dark:bg-white/[0.07] dark:text-gray-100'
+                      : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50 dark:text-gray-400 dark:hover:text-gray-100 dark:hover:bg-white/[0.04]'
                   }`}
                 >
-                  {active && <span className="absolute left-0 top-2.5 bottom-2.5 w-[3px] rounded-r-full bg-brand-yellow-500" />}
-                  <Icon size={20} className={active ? 'text-gray-900 dark:text-brand-yellow-500' : ''} />
+                  <Icon size={20} strokeWidth={active ? 2 : 1.8} className={active ? 'text-gray-900 dark:text-brand-yellow-400' : ''} />
                   <span>{t(item.labelKey)}</span>
                 </button>
               </li>
@@ -63,14 +62,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentView, onNavigate, isAdm
           href={SUPPORT_WHATSAPP_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-3 p-3 rounded-2xl border border-gray-200/80 dark:border-gray-800 hover:border-success/40 hover:bg-success/5 transition-colors group"
+          className="flex items-center gap-3 p-3 rounded-2xl border border-gray-200/80 dark:border-white/[0.07] hover:border-success/40 hover:bg-success/5 transition-colors group"
         >
-          <span className="w-9 h-9 rounded-xl bg-success/10 text-success flex items-center justify-center">
+          <span className="w-9 h-9 rounded-xl bg-success/10 text-success dark:text-emerald-400 flex items-center justify-center">
             <WhatsAppIcon size={18} />
           </span>
           <span className="min-w-0">
             <span className="block text-xs text-gray-500 dark:text-gray-400">Поддержка в WhatsApp</span>
-            <span className="block text-sm font-semibold text-gray-900 dark:text-white tabular">{SUPPORT_PHONE_DISPLAY}</span>
+            <span className="block text-sm font-semibold text-gray-900 dark:text-gray-100 tabular">{SUPPORT_PHONE_DISPLAY}</span>
           </span>
         </a>
 
@@ -90,7 +89,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentView, onNavigate, isAdm
           </div>
           <button
             onClick={onToggleTheme}
-            className="w-10 h-10 rounded-xl border border-gray-200/80 dark:border-gray-700/60 bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors"
+            className="w-10 h-10 rounded-xl border border-gray-200/80 dark:border-white/[0.06] bg-gray-100 dark:bg-white/[0.04] flex items-center justify-center text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors"
             aria-label={isDarkMode ? t('nav.light_mode') : t('nav.dark_mode')}
             title={isDarkMode ? t('nav.light_mode') : t('nav.dark_mode')}
           >
@@ -99,11 +98,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentView, onNavigate, isAdm
         </div>
 
         {/* Account */}
-        <div className="flex items-center gap-3 p-2 rounded-2xl hover:bg-gray-50 dark:hover:bg-gray-800/60 transition-colors">
+        <div className="flex items-center gap-3 p-2 rounded-2xl hover:bg-gray-50 dark:hover:bg-white/[0.05] transition-colors">
           <button onClick={() => onNavigate('profile')} className="flex items-center gap-3 min-w-0 flex-1 text-left">
             <Avatar user={user} size={36} />
             <span className="min-w-0">
-              <span className="block text-sm font-semibold text-gray-900 dark:text-white truncate">{user.name}</span>
+              <span className="block text-sm font-semibold text-gray-900 dark:text-gray-100 truncate">{user.name}</span>
               <span className="block text-xs text-gray-500 dark:text-gray-400 truncate">
                 {isAdmin ? t('profile.role_admin') : t('profile.role_partner')}
               </span>

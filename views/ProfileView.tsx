@@ -164,35 +164,35 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             </div>
 
             <div className="grid grid-cols-2 gap-3 mb-6">
-                <div className="bg-white dark:bg-gray-800 p-4 rounded-3xl border border-gray-200 dark:border-gray-700 shadow-sm">
+                <div className="bg-white dark:bg-surface p-4 rounded-3xl border border-gray-200 dark:border-white/[0.07] shadow-sm">
                     <div className="w-10 h-10 bg-orange-500/20 text-orange-500 dark:text-orange-400 rounded-xl flex items-center justify-center mb-3">
                         <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                     </div>
-                    <h4 className="text-2xl font-bold text-gray-900 dark:text-white">{pendingCount}</h4>
+                    <h4 className="text-2xl font-bold text-gray-900 dark:text-gray-100">{pendingCount}</h4>
                     <p className="text-xs text-gray-500 dark:text-gray-400 font-bold ">{t('requests.status_pending')}</p>
                 </div>
 
-                <div className="bg-white dark:bg-gray-800 p-4 rounded-3xl border border-gray-200 dark:border-gray-700 shadow-sm">
+                <div className="bg-white dark:bg-surface p-4 rounded-3xl border border-gray-200 dark:border-white/[0.07] shadow-sm">
                     <div className="w-10 h-10 bg-green-500/20 text-green-500 dark:text-green-400 rounded-xl flex items-center justify-center mb-3">
                         <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                     </div>
-                    <h4 className="text-lg font-bold text-gray-900 dark:text-white truncate">{getFavoriteCategory()}</h4>
+                    <h4 className="text-lg font-bold text-gray-900 dark:text-gray-100 truncate">{getFavoriteCategory()}</h4>
                     <p className="text-xs text-gray-500 dark:text-gray-400 font-bold ">{t('analytics.favorite_category')}</p>
                 </div>
 
-                <div className="bg-white dark:bg-gray-800 p-4 rounded-3xl border border-gray-200 dark:border-gray-700 shadow-sm">
+                <div className="bg-white dark:bg-surface p-4 rounded-3xl border border-gray-200 dark:border-white/[0.07] shadow-sm">
                     <div className="w-10 h-10 bg-purple-500/20 text-purple-500 dark:text-purple-400 rounded-xl flex items-center justify-center mb-3">
                         <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
                     </div>
-                    <h4 className="text-lg font-bold text-gray-900 dark:text-white">{averageOrder.toLocaleString()} ₸</h4>
+                    <h4 className="text-lg font-bold text-gray-900 dark:text-gray-100">{averageOrder.toLocaleString()} ₸</h4>
                     <p className="text-xs text-gray-500 dark:text-gray-400 font-bold ">{t('analytics.average_check')}</p>
                 </div>
 
-                <div className="bg-white dark:bg-gray-800 p-4 rounded-3xl border border-gray-200 dark:border-gray-700 shadow-sm">
+                <div className="bg-white dark:bg-surface p-4 rounded-3xl border border-gray-200 dark:border-white/[0.07] shadow-sm">
                     <div className="w-10 h-10 bg-red-500/20 text-red-500 dark:text-red-400 rounded-xl flex items-center justify-center mb-3">
                         <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>
                     </div>
-                    <h4 className="text-2xl font-bold text-gray-900 dark:text-white">{rejectedCount}</h4>
+                    <h4 className="text-2xl font-bold text-gray-900 dark:text-gray-100">{rejectedCount}</h4>
                     <p className="text-xs text-gray-500 dark:text-gray-400 font-bold ">{t('requests.status_rejected')}</p>
                 </div>
             </div>
@@ -261,17 +261,17 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               </div>
             </div>
           ) : (
-            <dl className="divide-y divide-gray-100 dark:divide-gray-700/60">
+            <dl className="divide-y divide-gray-100 dark:divide-white/[0.06]">
               {fields.map(f => (
                 <div key={f.key} className="flex items-center justify-between gap-4 px-5 sm:px-6 py-3.5">
                   <dt className="text-sm text-gray-500 dark:text-gray-400">{f.label}</dt>
-                  <dd className={`text-sm text-right truncate ${f.value ? 'text-gray-900 dark:text-white font-medium' : 'text-gray-400'}`}>{f.value || 'Не указано'}</dd>
+                  <dd className={`text-sm text-right truncate ${f.value ? 'text-gray-900 dark:text-gray-100 font-medium' : 'text-gray-400'}`}>{f.value || 'Не указано'}</dd>
                 </div>
               ))}
               <div className="flex items-center justify-between gap-4 px-5 sm:px-6 py-3.5">
                 <dt className="text-sm text-gray-500 dark:text-gray-400">{t('auth.email')}</dt>
                 <dd className="text-sm text-right flex items-center gap-2 min-w-0">
-                  <span className="truncate text-gray-900 dark:text-white font-medium">{email}</span>
+                  <span className="truncate text-gray-900 dark:text-gray-100 font-medium">{email}</span>
                   <Icons.CheckCircle size={16} className="text-success shrink-0" aria-label="Подтвержден" />
                 </dd>
               </div>
@@ -305,7 +305,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
         <button
           onClick={onLogout}
-          className="mt-4 w-full h-12 rounded-2xl border border-gray-200 dark:border-gray-700/60 text-error font-medium text-sm inline-flex items-center justify-center gap-2 hover:bg-error/5 transition-colors"
+          className="mt-4 w-full h-12 rounded-2xl border border-gray-200 dark:border-white/[0.07] text-error font-medium text-sm inline-flex items-center justify-center gap-2 hover:bg-error/5 transition-colors"
         >
           <Icons.Logout size={18} /> {t('nav.logout')}
         </button>

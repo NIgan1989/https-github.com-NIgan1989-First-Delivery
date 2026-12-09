@@ -17,10 +17,10 @@ interface MobileHeaderProps {
 export const MobileHeader: React.FC<MobileHeaderProps> = ({ user, isAdmin, isDarkMode, onToggleTheme, onNavigate }) => {
   const { t } = useLanguage();
   const iconBtn =
-    'w-10 h-10 rounded-full flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors';
+    'w-10 h-10 rounded-full flex items-center justify-center text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/[0.05] transition-colors';
 
   return (
-    <header className="lg:hidden sticky top-0 z-40 glass border-b border-gray-200/80 dark:border-gray-800" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+    <header className="lg:hidden sticky top-0 z-40 glass border-b border-gray-200/80 dark:border-white/[0.07]" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
       <div className="px-4 h-14 flex items-center justify-between">
         <button
           className="flex items-center gap-2.5"
@@ -28,13 +28,13 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({ user, isAdmin, isDar
           aria-label="First Delivery"
         >
           <LogoMark size={32} />
-          <span className="text-[17px] font-extrabold tracking-[-0.03em] text-gray-900 dark:text-white">
+          <span className="text-[17px] font-extrabold tracking-[-0.03em] text-gray-900 dark:text-gray-100">
             First<span className="font-medium"> Delivery</span>
           </span>
         </button>
 
         <div className="flex items-center gap-1">
-          <a href={SUPPORT_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className={`${iconBtn} text-success dark:text-success`} aria-label="WhatsApp">
+          <a href={SUPPORT_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className={`${iconBtn} !text-success dark:!text-emerald-400`} aria-label="WhatsApp">
             <WhatsAppIcon size={20} />
           </a>
           <button onClick={onToggleTheme} className={iconBtn} aria-label={isDarkMode ? t('nav.light_mode') : t('nav.dark_mode')}>

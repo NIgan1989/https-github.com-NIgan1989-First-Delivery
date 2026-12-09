@@ -30,11 +30,11 @@ export const Button: React.FC<ButtonProps> = ({
   };
 
   const variants = {
-    primary: "bg-brand-yellow-500 text-gray-900 hover:bg-brand-yellow-400 shadow-[inset_0_-1px_0_rgba(0,0,0,0.12)] border border-brand-yellow-600/30",
-    secondary: "bg-white dark:bg-brand-dark-800 text-brand-dark-900 dark:text-gray-200 border border-gray-200 dark:border-brand-dark-700 hover:bg-gray-50 dark:hover:bg-brand-dark-700 shadow-sm",
+    primary: "bg-brand-yellow-500 text-gray-900 hover:bg-brand-yellow-400 shadow-[inset_0_-1px_0_rgba(0,0,0,0.12)] border border-brand-yellow-600/30 dark:bg-brand-yellow-400 dark:hover:bg-brand-yellow-300 dark:border-transparent dark:shadow-none",
+    secondary: "bg-white text-gray-900 border border-gray-200 hover:bg-gray-50 shadow-sm dark:bg-white/[0.06] dark:text-gray-200 dark:border-white/[0.06] dark:hover:bg-white/[0.1] dark:shadow-none",
     danger: "bg-error/10 text-error-dark dark:text-red-400 border border-error/20 hover:bg-error/15",
-    outline: "bg-transparent border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:border-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800",
-    ghost: "bg-transparent text-gray-600 dark:text-gray-400 hover:text-brand-dark-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-brand-dark-800"
+    outline: "bg-transparent border border-gray-300 dark:border-white/[0.07] text-gray-700 dark:text-gray-200 hover:border-gray-400 hover:bg-gray-50 dark:hover:bg-white/[0.05]",
+    ghost: "bg-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-white/[0.05]"
   };
 
   return (

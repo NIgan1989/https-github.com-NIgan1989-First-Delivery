@@ -139,7 +139,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
   const StatCard = ({ value, label, tone = 'default', icon: Icon }: { value: React.ReactNode; label: string; tone?: 'default' | 'warning' | 'error' | 'success'; icon: React.FC<any> }) => {
     const toneCls = {
-      default: 'bg-gray-100 text-gray-600 dark:bg-gray-700/60 dark:text-gray-300',
+      default: 'bg-gray-100 text-gray-600 dark:bg-white/[0.06] dark:text-gray-300',
       warning: 'bg-warning/10 text-warning',
       error: 'bg-error/10 text-error',
       success: 'bg-success/10 text-success',
@@ -147,7 +147,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     return (
       <div className="card p-4 sm:p-5">
         <span className={`w-9 h-9 rounded-xl flex items-center justify-center mb-3 ${toneCls}`}><Icon size={18} /></span>
-        <div className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white tabular leading-none">{value}</div>
+        <div className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-gray-100 tabular leading-none">{value}</div>
         <p className="text-sm text-gray-500 dark:text-gray-400 mt-1.5 mb-0">{label}</p>
       </div>
     );
@@ -195,7 +195,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                         </div>
                         <div className="flex-1 min-w-0">
                             <div className="flex justify-between items-start mb-1">
-                                <h4 className="font-semibold text-gray-900 dark:text-white text-base m-0">{u.name}</h4>
+                                <h4 className="font-semibold text-gray-900 dark:text-gray-100 text-base m-0">{u.name}</h4>
                                 <span className={`badge ${u.role === UserRole.PARTNER ? 'badge-neutral' : 'badge-warning'}`}>
                                     {u.role === UserRole.PARTNER ? 'Партнер' : 'Админ'}
                                 </span>
@@ -245,7 +245,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                         <div className="flex items-center gap-4">
                             <div className={`w-1 self-stretch rounded-full ${isOverdue ? 'bg-error' : 'bg-success'}`}></div>
                             <div>
-                                <h4 className="font-semibold text-gray-900 dark:text-white text-base m-0">{eq.name}</h4>
+                                <h4 className="font-semibold text-gray-900 dark:text-gray-100 text-base m-0">{eq.name}</h4>
                                 <div className="flex items-center gap-2 mt-1">
                                     <span className="text-xs text-gray-500 ">{eq.type}</span>
                                     <span className="badge badge-neutral">{historyCount} записей</span>
@@ -254,7 +254,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                         </div>
                         <div className="text-right pl-4">
                             <p className="text-xs text-gray-500 mb-0.5">Последнее ТО</p>
-                            <p className={`text-base font-semibold tabular m-0 ${isOverdue ? 'text-error' : 'text-gray-900 dark:text-white'}`}>
+                            <p className={`text-base font-semibold tabular m-0 ${isOverdue ? 'text-error' : 'text-gray-900 dark:text-gray-100'}`}>
                                 {lastMaint ? lastMaint.toLocaleDateString() : '—'}
                             </p>
                         </div>
@@ -283,7 +283,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                             <span className="text-xs text-gray-500 tabular">Заявка #{req.id.slice(-6).toUpperCase()}</span>
                             <span className="badge badge-warning">Создать путевой лист</span>
                         </div>
-                        <h4 className="font-semibold text-gray-900 dark:text-white text-base mb-1">{req.equipmentName}</h4>
+                        <h4 className="font-semibold text-gray-900 dark:text-gray-100 text-base mb-1">{req.equipmentName}</h4>
                         <div className="flex justify-between items-center text-sm text-gray-500 dark:text-gray-400">
                             <span>{req.userName}</span>
                             <span>{new Date(req.startDate).toLocaleDateString()}</span>

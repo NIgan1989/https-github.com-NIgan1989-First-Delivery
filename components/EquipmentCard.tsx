@@ -68,11 +68,11 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
   };
 
   const StatusBadge = () => equipment.isAvailable ? (
-    <span className="badge bg-white/95 text-success-dark border-transparent shadow-soft dark:bg-gray-900/90 dark:text-green-400">
+    <span className="badge bg-white/95 text-success-dark border-transparent shadow-soft dark:bg-black/60 dark:backdrop-blur-md dark:text-emerald-300">
       <span className="w-1.5 h-1.5 rounded-full bg-success" />{t('catalog.available')}
     </span>
   ) : (
-    <span className="badge bg-white/95 text-error-dark border-transparent shadow-soft dark:bg-gray-900/90 dark:text-red-400">
+    <span className="badge bg-white/95 text-error-dark border-transparent shadow-soft dark:bg-black/60 dark:backdrop-blur-md dark:text-rose-300">
       <span className="w-1.5 h-1.5 rounded-full bg-error" />{t('catalog.busy')}
     </span>
   );
@@ -86,7 +86,7 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
 
   const Price = ({ large = false }: { large?: boolean }) => (
     <div className={`shrink-0 ${large ? 'text-left' : 'text-right'}`}>
-      <div className={`font-bold text-gray-900 dark:text-white tabular leading-none ${large ? 'text-2xl' : 'text-lg'}`}>
+      <div className={`font-bold text-gray-900 dark:text-gray-100 tabular leading-none ${large ? 'text-2xl' : 'text-lg'}`}>
         {equipment.pricePerHour.toLocaleString('ru-RU')} <span className="text-gray-400 font-semibold">₸</span>
       </div>
       <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">{t('catalog.per_hour_label')}</div>
@@ -196,13 +196,13 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
 
         <div className="mt-auto pt-4">
           <AiBlock />
-          <div className="mt-4 pt-4 border-t border-gray-100 dark:border-gray-700/60 flex items-end justify-between gap-3">
+          <div className="mt-4 pt-4 border-t border-gray-100 dark:border-white/[0.07] flex items-end justify-between gap-3">
             <Price large />
             {onRent && (
               <span className={`inline-flex items-center gap-1 h-10 px-4 rounded-xl text-sm font-semibold transition-colors ${
                 equipment.isAvailable
-                  ? 'bg-brand-yellow-500 text-gray-900 group-hover:bg-brand-yellow-400'
-                  : 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-200'
+                  ? 'bg-brand-yellow-500 dark:bg-brand-yellow-400 text-gray-900 group-hover:bg-brand-yellow-400 dark:group-hover:bg-brand-yellow-300'
+                  : 'bg-gray-100 text-gray-600 dark:bg-white/[0.08] dark:text-gray-200'
               }`}>
                 {equipment.isAvailable ? t('catalog.rent_btn') : t('catalog.book_btn')}
                 <Icons.ChevronRight size={16} />

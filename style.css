@@ -13,10 +13,10 @@
   color-scheme: light;
 }
 .dark {
-  --fd-accent-text: 255 204 0;     /* brand yellow on dark */
-  --fd-surface: 28 33 43;
-  --fd-surface-muted: 18 22 30;
-  --fd-canvas: 11 14 20;
+  --fd-accent-text: 250 210 70;    /* softened brand yellow on dark */
+  --fd-surface: 26 26 29;
+  --fd-surface-muted: 21 21 24;
+  --fd-canvas: 17 17 19;
   color-scheme: dark;
 }
 
@@ -24,7 +24,7 @@
   html { -webkit-tap-highlight-color: transparent; }
 
   :focus-visible {
-    @apply outline-none ring-2 ring-brand-yellow-500 ring-offset-2 ring-offset-white dark:ring-offset-gray-950 rounded-lg;
+    @apply outline-none ring-2 ring-brand-yellow-500/80 ring-offset-2 ring-offset-white dark:ring-offset-[#111113] rounded-lg;
   }
 
   body {
@@ -68,10 +68,11 @@
 @layer components {
   /* Surfaces */
   .card {
-    @apply bg-white dark:bg-gray-800 border border-gray-200/80 dark:border-gray-700/60 rounded-3xl shadow-card;
+    @apply bg-white border border-gray-200/80 rounded-3xl shadow-card dark:bg-surface dark:border-white/[0.06] dark:shadow-none;
   }
+  .dark .card { box-shadow: inset 0 1px 0 0 rgba(255,255,255,0.03); }
   .card-interactive {
-    @apply card transition-all duration-200 hover:shadow-raised hover:border-gray-300 dark:hover:border-gray-600;
+    @apply card transition-all duration-200 hover:shadow-raised hover:border-gray-300 dark:hover:border-white/[0.12] dark:hover:bg-[#1E1E22];
   }
 
   /* Page header */
@@ -83,33 +84,33 @@
   .label { @apply block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5; }
 
   /* Segmented control / chips */
-  .segmented { @apply inline-flex p-1 bg-gray-100 dark:bg-gray-800 border border-gray-200/70 dark:border-gray-700/60 rounded-xl; }
-  .segmented-item { @apply px-3 h-8 inline-flex items-center gap-1.5 rounded-lg text-sm font-medium text-gray-500 dark:text-gray-400 transition-all hover:text-gray-900 dark:hover:text-white; }
-  .segmented-item-active { @apply bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-soft; }
+  .segmented { @apply inline-flex p-1 bg-gray-100 border border-gray-200/70 rounded-xl dark:bg-white/[0.04] dark:border-white/[0.06]; }
+  .segmented-item { @apply px-3 h-8 inline-flex items-center gap-1.5 rounded-lg text-sm font-medium text-gray-500 dark:text-gray-400 transition-all hover:text-gray-900 dark:hover:text-gray-100; }
+  .segmented-item-active { @apply bg-white text-gray-900 shadow-soft dark:bg-white/[0.09] dark:text-gray-100 dark:shadow-none; }
 
   .chip { @apply inline-flex items-center gap-2 h-9 px-4 rounded-full border text-sm font-medium whitespace-nowrap transition-all; }
-  .chip-idle { @apply bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600; }
-  .chip-active { @apply bg-gray-900 text-white border-gray-900 dark:bg-white dark:text-gray-900 dark:border-white; }
+  .chip-idle { @apply bg-white text-gray-600 border-gray-200 hover:border-gray-300 dark:bg-transparent dark:text-gray-400 dark:border-white/[0.08] dark:hover:text-gray-200 dark:hover:border-white/[0.16]; }
+  .chip-active { @apply bg-gray-900 text-white border-gray-900 dark:bg-brand-yellow-500/[0.14] dark:text-brand-yellow-300 dark:border-brand-yellow-500/30; }
 
   /* Form fields */
   .field {
-    @apply w-full h-11 px-3.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-[15px] text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 outline-none transition-all hover:border-gray-300 dark:hover:border-gray-600 focus:border-brand-yellow-500 focus:ring-4 focus:ring-brand-yellow-500/15;
+    @apply w-full h-11 px-3.5 bg-white border border-gray-200 rounded-xl text-[15px] text-gray-900 placeholder-gray-400 outline-none transition-all hover:border-gray-300 focus:border-brand-yellow-500 focus:ring-4 focus:ring-brand-yellow-500/15 dark:bg-white/[0.04] dark:border-white/[0.08] dark:text-gray-100 dark:placeholder-gray-500 dark:hover:border-white/[0.14] dark:focus:border-brand-yellow-500/60 dark:focus:ring-brand-yellow-500/10;
   }
 
   /* Status badges */
   .badge { @apply inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full text-xs font-medium border whitespace-nowrap; }
-  .badge-success { @apply bg-success-light/70 text-success-dark border-success/20 dark:bg-success/15 dark:text-green-400 dark:border-success/25; }
-  .badge-warning { @apply bg-warning-light/70 text-warning-dark border-warning/20 dark:bg-warning/15 dark:text-amber-400 dark:border-warning/25; }
-  .badge-error { @apply bg-error-light/70 text-error-dark border-error/20 dark:bg-error/15 dark:text-red-400 dark:border-error/25; }
-  .badge-neutral { @apply bg-gray-100 text-gray-600 border-gray-200 dark:bg-gray-700/60 dark:text-gray-300 dark:border-gray-600/60; }
+  .badge-success { @apply bg-success-light/70 text-success-dark border-success/20 dark:bg-emerald-400/10 dark:text-emerald-300/90 dark:border-transparent; }
+  .badge-warning { @apply bg-warning-light/70 text-warning-dark border-warning/20 dark:bg-amber-400/10 dark:text-amber-300/90 dark:border-transparent; }
+  .badge-error { @apply bg-error-light/70 text-error-dark border-error/20 dark:bg-rose-400/10 dark:text-rose-300/90 dark:border-transparent; }
+  .badge-neutral { @apply bg-gray-100 text-gray-600 border-gray-200 dark:bg-white/[0.06] dark:text-gray-300 dark:border-transparent; }
 
   /* Empty state */
-  .empty-state { @apply col-span-full flex flex-col items-center justify-center text-center py-20 px-6 rounded-3xl border border-dashed border-gray-300 dark:border-gray-700 bg-white/60 dark:bg-gray-900/40; }
+  .empty-state { @apply col-span-full flex flex-col items-center justify-center text-center py-20 px-6 rounded-3xl border border-dashed border-gray-300 bg-white/60 dark:border-white/[0.08] dark:bg-white/[0.02]; }
 }
 
 @layer utilities {
   .glass {
-    @apply bg-white/80 dark:bg-gray-950/75 backdrop-blur-xl backdrop-saturate-150;
+    @apply bg-white/80 dark:bg-[#141416]/80 backdrop-blur-xl backdrop-saturate-150;
   }
   .glass-card {
     @apply bg-white/85 dark:bg-gray-800/85 backdrop-blur-md border border-gray-200/70 dark:border-gray-700/60 shadow-soft;

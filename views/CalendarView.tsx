@@ -96,15 +96,15 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ requests }) => {
           {/* Month Navigation */}
           <div className="flex justify-between items-center mb-6 px-2">
             <Tooltip content={t('calendar.prev_month')}>
-                <button onClick={handlePrevMonth} className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full transition-colors">
+                <button onClick={handlePrevMonth} className="p-2 hover:bg-gray-100 dark:hover:bg-white/[0.05] rounded-full transition-colors">
                 <svg className="w-5 h-5 text-gray-600 dark:text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" /></svg>
                 </button>
             </Tooltip>
-            <h3 className="text-xl font-bold text-gray-900 dark:text-white capitalize">
+            <h3 className="text-xl font-bold text-gray-900 dark:text-gray-100 capitalize">
               {Array.isArray(monthNames) ? monthNames[month] : monthNames} <span className="text-gray-400">{year}</span>
             </h3>
             <Tooltip content={t('calendar.next_month')}>
-                <button onClick={handleNextMonth} className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full transition-colors">
+                <button onClick={handleNextMonth} className="p-2 hover:bg-gray-100 dark:hover:bg-white/[0.05] rounded-full transition-colors">
                 <svg className="w-5 h-5 text-gray-600 dark:text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" /></svg>
                 </button>
             </Tooltip>
@@ -141,8 +141,8 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ requests }) => {
                         ${isSelected 
                           ? 'bg-gray-900 text-white border-gray-900 dark:bg-brand-yellow-500 dark:text-gray-900 dark:border-brand-yellow-500' 
                           : isToday
-                            ? 'bg-brand-yellow-50 dark:bg-brand-yellow-500/10 text-gray-900 dark:text-white border-brand-yellow-500/60'
-                            : 'bg-transparent text-gray-700 dark:text-gray-300 border-transparent hover:bg-gray-100 dark:hover:bg-gray-700/50'}
+                            ? 'bg-brand-yellow-50 dark:bg-brand-yellow-500/10 text-gray-900 dark:text-gray-100 border-brand-yellow-500/60'
+                            : 'bg-transparent text-gray-700 dark:text-gray-300 border-transparent hover:bg-gray-100 dark:hover:bg-white/[0.05]'}
                       `}
                     >
                       <span className={`text-sm tabular ${isToday || isSelected ? 'font-semibold' : 'font-medium'}`}>
@@ -177,7 +177,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ requests }) => {
                      className={`flex items-center p-3 rounded-2xl cursor-pointer transition-colors border ${
                        selectedDate?.toDateString() === d.toDateString()
                         ? 'bg-brand-yellow-50 dark:bg-brand-yellow-500/10 border-brand-yellow-500/60'
-                        : 'bg-transparent border-transparent hover:bg-gray-100 dark:hover:bg-gray-700/50'
+                        : 'bg-transparent border-transparent hover:bg-gray-100 dark:hover:bg-white/[0.05]'
                      }`}
                    >
                      <div className={`w-10 text-center font-bold ${isToday ? 'text-accent' : 'text-gray-500 dark:text-gray-400'}`}>
@@ -197,7 +197,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ requests }) => {
                         </div>
                      </div>
                      {dayReqs.length > 0 && (
-                        <span className="text-xs font-bold text-gray-900 dark:text-white bg-white dark:bg-gray-800 px-2 py-1 rounded-md shadow-sm">
+                        <span className="text-xs font-bold text-gray-900 dark:text-gray-100 bg-white dark:bg-surface px-2 py-1 rounded-md shadow-sm">
                           {dayReqs.length}
                         </span>
                      )}
@@ -221,7 +221,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ requests }) => {
             <div className="space-y-3">
               {selectedDayRequests.length > 0 ? (
                 selectedDayRequests.map(req => (
-                  <div key={req.id} className={`p-4 rounded-2xl bg-gray-50 dark:bg-gray-900/50 border-l-[3px] ${req.status === RequestStatus.APPROVED ? 'border-success' : 'border-warning'}`}>
+                  <div key={req.id} className={`p-4 rounded-2xl bg-gray-50 dark:bg-white/[0.03] border-l-[3px] ${req.status === RequestStatus.APPROVED ? 'border-success' : 'border-warning'}`}>
                     <div className="flex justify-between items-start mb-2">
                       <span className={`badge ${req.status === RequestStatus.APPROVED ? 'badge-success' : 'badge-warning'}`}>
                         {req.status === RequestStatus.APPROVED ? t('requests.status_approved') : t('requests.status_pending')}
@@ -230,13 +230,13 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ requests }) => {
                          {new Date(req.startDate).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}–{new Date(req.endDate).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}
                       </span>
                     </div>
-                    <h4 className="font-semibold text-gray-900 dark:text-white text-sm leading-snug mb-1">{req.equipmentName}</h4>
+                    <h4 className="font-semibold text-gray-900 dark:text-gray-100 text-sm leading-snug mb-1">{req.equipmentName}</h4>
                     <p className="text-xs text-gray-500 dark:text-gray-400 m-0">{req.userName}</p>
                   </div>
                 ))
               ) : (
                 <div className="text-center py-10">
-                  <span className="w-11 h-11 mx-auto rounded-2xl bg-gray-100 dark:bg-gray-700/60 text-gray-400 flex items-center justify-center mb-3"><Icons.Calendar size={20} /></span>
+                  <span className="w-11 h-11 mx-auto rounded-2xl bg-gray-100 dark:bg-white/[0.06] text-gray-400 flex items-center justify-center mb-3"><Icons.Calendar size={20} /></span>
                   <p className="text-sm text-gray-500 m-0">{t('calendar.no_bookings')}</p>
                 </div>
               )}

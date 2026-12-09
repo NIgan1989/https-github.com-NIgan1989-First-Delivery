@@ -79,7 +79,7 @@ export const EquipmentFormView: React.FC<EquipmentFormViewProps> = ({ initialDat
       <div className="mb-6">
         <button
           onClick={onCancel}
-          className="inline-flex items-center gap-1 -ml-2 h-9 px-2 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors mb-2"
+          className="inline-flex items-center gap-1 -ml-2 h-9 px-2 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/[0.05] transition-colors mb-2"
         >
           <Icons.ChevronLeft size={18} /> {t('admin_equipment.title')}
         </button>
@@ -91,13 +91,13 @@ export const EquipmentFormView: React.FC<EquipmentFormViewProps> = ({ initialDat
       <form className="card p-5 sm:p-6 space-y-5" onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
         {/* Photo */}
         <div className="flex items-center gap-4">
-          <div className="w-24 h-[72px] rounded-xl flex items-center justify-center overflow-hidden bg-gray-100 dark:bg-gray-900 border border-dashed border-gray-300 dark:border-gray-700 text-gray-400 shrink-0">
+          <div className="w-24 h-[72px] rounded-xl flex items-center justify-center overflow-hidden bg-gray-100 dark:bg-gray-900 border border-dashed border-gray-300 dark:border-white/[0.07] text-gray-400 shrink-0">
             {image ? <img src={image} alt="" className="w-full h-full object-cover" /> : <Icons.Truck size={28} />}
           </div>
           <div className="min-w-0">
             <label className="inline-flex">
               <input type="file" accept="image/*" className="sr-only" onChange={handleImageUpload} />
-              <span className="inline-flex items-center h-9 px-3.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm font-medium text-gray-700 dark:text-gray-200 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+              <span className="inline-flex items-center h-9 px-3.5 rounded-xl border border-gray-200 dark:border-white/[0.07] bg-white dark:bg-surface text-sm font-medium text-gray-700 dark:text-gray-200 cursor-pointer hover:bg-gray-50 dark:hover:bg-white/[0.05] transition-colors">
                 {image ? t('admin_equipment.image_change') : t('admin_equipment.image_upload')}
               </span>
             </label>

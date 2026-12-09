@@ -570,7 +570,7 @@ const AppContent: React.FC = () => {
     return (
       <div className="min-h-screen bg-surface-canvas flex flex-col items-center justify-center gap-6">
         <LogoMark size={56} className="animate-pulse" />
-        <div className="w-32 h-1 rounded-full bg-gray-200 dark:bg-gray-800 overflow-hidden">
+        <div className="w-32 h-1 rounded-full bg-gray-200 dark:bg-surface overflow-hidden">
           <div className="h-full w-1/2 rounded-full bg-brand-yellow-500 animate-[fdLoad_1.1s_ease-in-out_infinite]" />
         </div>
         {loadingText && <p className="text-gray-500 dark:text-gray-400 text-sm">{loadingText}</p>}

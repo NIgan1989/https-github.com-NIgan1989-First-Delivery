@@ -24,7 +24,7 @@ export const Tooltip: React.FC<TooltipProps> = ({
   return (
     <div className={`relative group ${className}`}>
       {children}
-      <div className={`absolute ${positions[position]} px-3 py-1.5 bg-gray-800 dark:bg-gray-700 text-white text-xs font-bold rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-[100] shadow-xl border border-gray-700 dark:border-gray-600`}>
+      <div className={`absolute ${positions[position]} px-3 py-1.5 bg-gray-800 dark:bg-white/[0.08] text-white text-xs font-bold rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-[100] shadow-xl border border-gray-700 dark:border-white/[0.07]`}>
         {content}
       </div>
     </div>
