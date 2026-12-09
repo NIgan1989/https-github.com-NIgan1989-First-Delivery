@@ -132,11 +132,11 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
   if (viewMode === 'LIST') {
     return (
       <article
-        className="group card-interactive flex items-stretch gap-4 p-3 sm:p-4 cursor-pointer"
+        className="group card-interactive flex items-stretch gap-3 sm:gap-4 p-2.5 sm:p-4 cursor-pointer"
         onClick={handleCardClick}
       >
-        <div className="relative w-28 sm:w-40 aspect-[4/3] rounded-2xl overflow-hidden bg-gray-100 dark:bg-gray-900 shrink-0">
-          <img src={equipment.imageUrl} alt={displayName} loading="lazy" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+        <div className="relative self-start sm:self-auto w-24 sm:w-40 aspect-square sm:aspect-[4/3] rounded-xl sm:rounded-2xl overflow-hidden bg-gray-100 dark:bg-surface-muted shrink-0">
+          <img src={equipment.imageUrl} alt={displayName} loading="lazy" className="w-full h-full object-cover text-transparent transition-transform duration-500 group-hover:scale-105" />
           {!equipment.isAvailable && <div className="absolute inset-0 bg-gray-950/40" />}
         </div>
 
@@ -144,7 +144,7 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <div className="flex items-center gap-3 mb-1"><TypeLabel /></div>
-              <h3 className="text-base sm:text-lg font-semibold leading-snug m-0 line-clamp-2">{displayName}</h3>
+              <h3 className="text-[15px] sm:text-lg font-semibold leading-snug m-0 line-clamp-2">{displayName}</h3>
             </div>
             <div className="hidden sm:block"><Price /></div>
           </div>
@@ -166,12 +166,12 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
       className="group card-interactive overflow-hidden flex flex-col cursor-pointer hover:-translate-y-0.5"
       onClick={handleCardClick}
     >
-      <div className="relative aspect-[4/3] bg-gray-100 dark:bg-gray-900 overflow-hidden">
+      <div className="relative aspect-[4/3] bg-gray-100 dark:bg-surface-muted overflow-hidden">
         <img
           src={equipment.imageUrl}
           alt={displayName}
           loading="lazy"
-          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+          className="w-full h-full object-cover text-transparent transition-transform duration-700 group-hover:scale-105"
         />
         {!equipment.isAvailable && <div className="absolute inset-0 bg-gray-950/35" />}
         <div className="absolute top-3 left-3"><StatusBadge /></div>

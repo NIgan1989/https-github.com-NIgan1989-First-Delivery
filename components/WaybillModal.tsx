@@ -151,7 +151,7 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
   const licensePlate = equipment ? getLicensePlate(equipment.description) : '_______';
 
   return ReactDOM.createPortal(
-    <div className="fixed inset-0 z-[10000] bg-gray-100 dark:bg-gray-900 overflow-y-auto print:bg-white print:p-0">
+    <div className="fixed inset-0 z-[10000] bg-gray-100 dark:bg-surface-canvas overflow-y-auto print:bg-white print:p-0">
       
       {/* HEADER */}
       <div className="fixed top-0 left-0 right-0 bg-white dark:bg-surface border-b border-gray-200 dark:border-white/[0.07] shadow-sm z-50 print:hidden">
@@ -238,7 +238,7 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
                     type="text" 
                     value={series}
                     onChange={e => setSeries(e.target.value)}
-                    className="w-full border dark:border-white/[0.07] bg-gray-50 dark:bg-gray-900 p-2 rounded-lg text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-brand-yellow"
+                    className="w-full border dark:border-white/[0.07] bg-gray-50 dark:bg-white/[0.04] p-2 rounded-lg text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-brand-yellow"
                 />
             </div>
             <div>
@@ -247,7 +247,7 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
                     type="text" 
                     value={driverName}
                     onChange={e => setDriverName(e.target.value)}
-                    className="w-full border dark:border-white/[0.07] bg-gray-50 dark:bg-gray-900 p-2 rounded-lg text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-brand-yellow"
+                    className="w-full border dark:border-white/[0.07] bg-gray-50 dark:bg-white/[0.04] p-2 rounded-lg text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-brand-yellow"
                 />
             </div>
             <div>
@@ -256,7 +256,7 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
                     type="text" 
                     value={licenseNumber}
                     onChange={e => setLicenseNumber(e.target.value)}
-                    className="w-full border dark:border-white/[0.07] bg-gray-50 dark:bg-gray-900 p-2 rounded-lg text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-brand-yellow"
+                    className="w-full border dark:border-white/[0.07] bg-gray-50 dark:bg-white/[0.04] p-2 rounded-lg text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-brand-yellow"
                 />
             </div>
             
@@ -267,7 +267,7 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
                         type="text" 
                         value={speedometerStart}
                         onChange={e => setSpeedometerStart(e.target.value)}
-                        className="w-full border dark:border-white/[0.07] bg-gray-50 dark:bg-gray-900 p-2 rounded-lg text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-brand-yellow"
+                        className="w-full border dark:border-white/[0.07] bg-gray-50 dark:bg-white/[0.04] p-2 rounded-lg text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-brand-yellow"
                     />
                  </div>
                  <div>
@@ -276,7 +276,7 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
                         type="text" 
                         value={speedometerEnd}
                         onChange={e => setSpeedometerEnd(e.target.value)}
-                        className="w-full border dark:border-white/[0.07] bg-gray-50 dark:bg-gray-900 p-2 rounded-lg text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-brand-yellow"
+                        className="w-full border dark:border-white/[0.07] bg-gray-50 dark:bg-white/[0.04] p-2 rounded-lg text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-brand-yellow"
                     />
                  </div>
             </div>
@@ -289,7 +289,7 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
                         type="text" 
                         value={fuelIssued}
                         onChange={e => setFuelIssued(e.target.value)}
-                        className="w-full border dark:border-white/[0.07] bg-gray-50 dark:bg-gray-900 p-2 rounded-lg text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-brand-yellow"
+                        className="w-full border dark:border-white/[0.07] bg-gray-50 dark:bg-white/[0.04] p-2 rounded-lg text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-brand-yellow"
                     />
                  </div>
                  <div className="grid grid-cols-2 gap-2">
@@ -299,7 +299,7 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
                             type="text" 
                             value={fuelStart}
                             onChange={e => setFuelStart(e.target.value)}
-                            className="w-full border dark:border-white/[0.07] bg-gray-50 dark:bg-gray-900 p-2 rounded-lg text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-brand-yellow"
+                            className="w-full border dark:border-white/[0.07] bg-gray-50 dark:bg-white/[0.04] p-2 rounded-lg text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-brand-yellow"
                         />
                     </div>
                     <div>
@@ -308,7 +308,7 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
                             type="text" 
                             value={fuelEnd}
                             onChange={e => setFuelEnd(e.target.value)}
-                            className="w-full border dark:border-white/[0.07] bg-gray-50 dark:bg-gray-900 p-2 rounded-lg text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-brand-yellow"
+                            className="w-full border dark:border-white/[0.07] bg-gray-50 dark:bg-white/[0.04] p-2 rounded-lg text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-brand-yellow"
                         />
                     </div>
                  </div>
@@ -319,7 +319,7 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
                 <textarea 
                     value={notes}
                     onChange={e => setNotes(e.target.value)}
-                    className="w-full border dark:border-white/[0.07] bg-gray-50 dark:bg-gray-900 p-2 rounded-lg text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-brand-yellow resize-none h-20"
+                    className="w-full border dark:border-white/[0.07] bg-gray-50 dark:bg-white/[0.04] p-2 rounded-lg text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-brand-yellow resize-none h-20"
                 />
             </div>
 
@@ -329,7 +329,7 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
                     type="text" 
                     value={mechanicName}
                     onChange={e => setMechanicName(e.target.value)}
-                    className="w-full border dark:border-white/[0.07] bg-gray-50 dark:bg-gray-900 p-2 rounded-lg text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-brand-yellow"
+                    className="w-full border dark:border-white/[0.07] bg-gray-50 dark:bg-white/[0.04] p-2 rounded-lg text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-brand-yellow"
                 />
             </div>
             <div>
@@ -338,7 +338,7 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
                     type="text" 
                     value={dispatcherName}
                     onChange={e => setDispatcherName(e.target.value)}
-                    className="w-full border dark:border-white/[0.07] bg-gray-50 dark:bg-gray-900 p-2 rounded-lg text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-brand-yellow"
+                    className="w-full border dark:border-white/[0.07] bg-gray-50 dark:bg-white/[0.04] p-2 rounded-lg text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-brand-yellow"
                 />
             </div>
         </div>
