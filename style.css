@@ -92,6 +92,19 @@
 }
 
 @layer components {
+  /* Loading placeholder with a soft shimmer */
+  .skeleton {
+    @apply rounded-lg bg-gray-200/80 dark:bg-white/[0.07] relative overflow-hidden;
+  }
+  .skeleton::after {
+    content: '';
+    position: absolute; inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
+    animation: fdShimmer 1.4s ease-in-out infinite;
+  }
+  .dark .skeleton::after { background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent); }
+  @keyframes fdShimmer { 100% { transform: translateX(100%); } }
   .app-shell { min-height: 100vh; }
   .app-scroll { flex: 1 1 auto; }
   @media (max-width: 1023px) {

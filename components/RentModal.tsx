@@ -3,6 +3,7 @@ import { Button } from './Button';
 import { Input } from './Input';
 import { Icons } from './Icons';
 import { Equipment, EquipmentType, RentRequest } from '../types';
+import { BusyStrip } from './BusyStrip';
 
 interface RentModalProps {
   equipment: Equipment;
@@ -111,8 +112,21 @@ export const RentModal: React.FC<RentModalProps> = ({ equipment, existingRequest
             </div>
           )}
 
+          <div className="mb-5"><BusyStrip equipmentId={equipment.id} requests={existingRequests} /></div>
+
           {isEditable && (
             <>
+              {/* Quick duration presets: set the end time from the start in one tap */}
+              <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-5 px-5 sm:mx-0 sm:px-0 mb-3" role="group" aria-label="Длительность">
+                {[{ h: 4, l: '4 ч' }, { h: 8, l: 'Смена 8 ч' }, { h: 24, l: 'Сутки' }, { h: 72, l: '3 дня' }, { h: 168, l: 'Неделя' }].map(p => {
+                  const active = !isNaN(startDate.getTime()) && Math.round(diffMs / 3600000) === p.h;
+                  return (
+                    <button key={p.h} type="button"
+                      onClick={() => { const s = isNaN(startDate.getTime()) ? new Date() : startDate; setEndStr(toInputString(new Date(s.getTime() + p.h * 3600000))); }}
+                      className={`chip shrink-0 ${active ? 'chip-active' : 'chip-idle'}`}>{p.l}</button>
+                  );
+                })}
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
                 <Input id="start-date" name="start-date" label="Начало аренды" type="datetime-local" value={startStr} onChange={(e) => setStartStr(e.target.value)} style={{ colorScheme: isDark ? 'dark' : 'light' }} />
                 <Input id="end-date" name="end-date" label="Окончание аренды" type="datetime-local" value={endStr} onChange={(e) => setEndStr(e.target.value)} style={{ colorScheme: isDark ? 'dark' : 'light' }} />

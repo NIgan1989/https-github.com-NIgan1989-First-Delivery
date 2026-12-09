@@ -4,6 +4,7 @@ import { EquipmentCard } from '../components/EquipmentCard';
 import { Equipment, UserRole, EquipmentType } from '../types';
 import { useLanguage } from '../context/LanguageContext';
 import { Icons } from '../components/Icons';
+import { useFavorites } from '../lib/rental';
 
 interface CatalogViewProps {
   equipmentList: Equipment[];
@@ -11,6 +12,8 @@ interface CatalogViewProps {
   onRent: (equipment: Equipment) => void;
   onUpdateAI: (id: string, text: string) => void;
   onDelete?: (id: string) => void;
+  onOpen?: (equipment: Equipment) => void;
+  isLoading?: boolean;
 }
 
 // Approximate city centres, used for "Near me" when a unit has no exact coordinates.
@@ -22,8 +25,10 @@ const CITY_COORDS: Record<string, { lat: number; lng: number }> = {
   'астана': { lat: 51.1694, lng: 71.4491 },
 };
 
-export const CatalogView: React.FC<CatalogViewProps> = ({ equipmentList, userRole, onRent, onUpdateAI, onDelete }) => {
+export const CatalogView: React.FC<CatalogViewProps> = ({ equipmentList, userRole, onRent, onUpdateAI, onDelete, onOpen, isLoading }) => {
   const { t, language } = useLanguage();
+  const { ids: favIds } = useFavorites();
+  const [onlyFav, setOnlyFav] = useState(false);
   const [activeTab, setActiveTab] = useState<'ALL' | EquipmentType>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortOrder, setSortOrder] = useState<'ASC' | 'DESC' | null>(null);
@@ -119,7 +124,8 @@ export const CatalogView: React.FC<CatalogViewProps> = ({ equipmentList, userRol
        matchesGeo = false; // Hide items without location if Near Me is active
     }
 
-    return matchesTab && matchesSearch && matchesCity && matchesGeo;
+    const matchesFav = !onlyFav || favIds.includes(e.id);
+    return matchesTab && matchesSearch && matchesCity && matchesGeo && matchesFav;
   });
 
   if (sortOrder) {
@@ -239,11 +245,36 @@ export const CatalogView: React.FC<CatalogViewProps> = ({ equipmentList, userRol
             </button>
           );
         })}
+        {(favIds.length > 0 || onlyFav) && (
+          <button
+            onClick={() => setOnlyFav(!onlyFav)}
+            aria-pressed={onlyFav}
+            className={`chip ${onlyFav ? 'chip-active' : 'chip-idle'}`}
+          >
+            <Icons.Heart size={14} className={onlyFav ? 'fill-current' : 'text-rose-500'} />
+            {t('x.favorites')}
+            <span className={`text-xs tabular ${onlyFav ? 'opacity-70' : 'text-gray-400'}`}>{favIds.filter(id => equipmentList.some(e => e.id === id)).length}</span>
+          </button>
+        )}
       </div>
 
       {/* Results */}
       <div className={viewMode === 'GRID' ? "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 lg:gap-6" : "flex flex-col gap-2.5 sm:gap-3 max-w-4xl"}>
-        {processedList.length > 0 ? (
+        {isLoading && equipmentList.length === 0 ? (
+          Array.from({ length: 6 }, (_, i) => (
+            viewMode === 'GRID' ? (
+              <div key={i} className="card overflow-hidden" aria-hidden="true">
+                <div className="aspect-[4/3] skeleton rounded-none" />
+                <div className="p-5 space-y-3"><div className="skeleton h-3 w-1/3" /><div className="skeleton h-5 w-4/5" /><div className="skeleton h-3 w-full" /><div className="skeleton h-9 w-full mt-4" /></div>
+              </div>
+            ) : (
+              <div key={i} className="card p-2.5 sm:p-4 flex gap-3 sm:gap-4" aria-hidden="true">
+                <div className="skeleton w-24 h-24 sm:w-40 sm:h-28 rounded-xl shrink-0" />
+                <div className="flex-1 space-y-2.5 py-1"><div className="skeleton h-3 w-1/4" /><div className="skeleton h-4 w-3/4" /><div className="skeleton h-3 w-1/2" /><div className="skeleton h-6 w-1/3 mt-3" /></div>
+              </div>
+            )
+          ))
+        ) : processedList.length > 0 ? (
           processedList.map(eq => (
             <EquipmentCard 
               key={eq.id} 
@@ -253,6 +284,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({ equipmentList, userRol
               onUpdateAI={onUpdateAI}
               onDelete={onDelete}
               viewMode={viewMode}
+              onOpen={onOpen}
             />
           ))
         ) : (
@@ -260,9 +292,9 @@ export const CatalogView: React.FC<CatalogViewProps> = ({ equipmentList, userRol
             <span className="w-12 h-12 rounded-2xl bg-gray-100 dark:bg-surface text-gray-400 flex items-center justify-center mb-4"><Icons.Truck size={24} /></span>
             <h3 className="text-base font-semibold mb-1">{t('catalog.empty_title')}</h3>
             <p className="text-sm text-gray-500 max-w-xs m-0">{t('catalog.empty_desc')}</p>
-            {(searchQuery || activeTab !== 'ALL' || selectedCity !== 'ALL' || isNearMeActive) && (
+            {(searchQuery || activeTab !== 'ALL' || selectedCity !== 'ALL' || isNearMeActive || onlyFav) && (
               <button
-                onClick={() => { setSearchQuery(''); setActiveTab('ALL'); setSelectedCity('ALL'); setIsNearMeActive(false); }}
+                onClick={() => { setSearchQuery(''); setActiveTab('ALL'); setSelectedCity('ALL'); setIsNearMeActive(false); setOnlyFav(false); }}
                 className="mt-4 text-sm font-medium text-accent hover:underline"
               >
                 {t('catalog.reset_filters')}

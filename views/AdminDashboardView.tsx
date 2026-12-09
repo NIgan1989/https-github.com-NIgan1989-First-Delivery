@@ -7,6 +7,7 @@ import { WaybillModal } from '../components/WaybillModal';
 import { MaintenanceModal } from '../components/MaintenanceModal';
 import { getAllProfiles, updateWaybillDataInDb } from '../services/supabase';
 import { Icons } from '../components/Icons';
+import { maintenanceDue, downloadCsv, hoursOf } from '../lib/rental';
 
 interface AdminDashboardViewProps {
   requests: RentRequest[];
@@ -36,6 +37,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   onUpdateEquipment 
 }) => {
   const [activeTab, setActiveTab] = useState<'OVERVIEW' | 'USERS' | 'MAINTENANCE' | 'WAYBILLS'>('OVERVIEW');
+  const [period, setPeriod] = useState<30 | 90 | 0>(30);
   
   // Users Tab State
   const [allUsers, setAllUsers] = useState<User[]>([]);
@@ -122,6 +124,68 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       ? Math.round((activeRentalsCount / equipmentList.length) * 100) 
       : 0;
 
+  // --- REPORTS ---
+  const STATUS_RU: Record<string, string> = { APPROVED: 'Одобрена', PENDING: 'Ожидает', REJECTED: 'Отклонена' };
+  const periodStart = period ? new Date(Date.now() - period * 86400000) : null;
+  const inPeriod = requests.filter(r => !periodStart || new Date(r.startDate) >= periodStart);
+  const approvedInPeriod = inPeriod.filter(r => r.status === RequestStatus.APPROVED);
+  const periodRevenue = approvedInPeriod.reduce((s, r) => s + r.totalPrice, 0);
+  const periodHours = Math.round(approvedInPeriod.reduce((s, r) => s + hoursOf(r), 0));
+  const avgCheck = approvedInPeriod.length ? Math.round(periodRevenue / approvedInPeriod.length) : 0;
+
+  const groupSum = (key: (r: RentRequest) => string) => {
+    const m = new Map<string, number>();
+    approvedInPeriod.forEach(r => m.set(key(r), (m.get(key(r)) || 0) + r.totalPrice));
+    return [...m.entries()].sort((a, b) => b[1] - a[1]);
+  };
+  const byEquipment = groupSum(r => r.equipmentName).slice(0, 6);
+  const cityOf = (r: RentRequest) => equipmentList.find(e => e.id === r.equipmentId)?.city?.trim() || 'Без города';
+  const byCity = groupSum(cityOf);
+  const byClient = groupSum(r => r.userCompany || r.userName || '—').slice(0, 5);
+
+  const overdueMaint = equipmentList.filter(e => maintenanceDue(e).overdue);
+
+  const exportCsv = () => {
+    const rows: (string | number)[][] = [[
+      'ID', 'Статус', 'Техника', 'Город', 'Клиент', 'Компания', 'Телефон', 'Начало', 'Окончание', 'Часы', 'Сумма, ₸'
+    ]];
+    inPeriod
+      .slice()
+      .sort((a, b) => +new Date(a.startDate) - +new Date(b.startDate))
+      .forEach(r => rows.push([
+        r.id.slice(-6).toUpperCase(), STATUS_RU[r.status] || r.status, r.equipmentName, cityOf(r),
+        r.userName || '', r.userCompany || '', r.userPhone || '',
+        new Date(r.startDate).toLocaleString('ru-RU'), new Date(r.endDate).toLocaleString('ru-RU'),
+        Math.round(hoursOf(r) * 10) / 10, r.totalPrice,
+      ]));
+    const stamp = new Date().toISOString().slice(0, 10);
+    downloadCsv(`first-delivery-zayavki-${period ? period + 'd' : 'all'}-${stamp}.csv`, rows);
+  };
+
+  const BarList = ({ title, data }: { title: string; data: [string, number][] }) => {
+    const max = data[0]?.[1] || 1;
+    return (
+      <div className="card p-4 sm:p-5">
+        <h3 className="text-sm font-semibold mb-3">{title}</h3>
+        {data.length === 0 ? <p className="text-sm text-gray-500 m-0">Нет данных за период</p> : (
+          <ul className="space-y-2.5">
+            {data.map(([label, value]) => (
+              <li key={label}>
+                <div className="flex justify-between gap-3 text-sm mb-1">
+                  <span className="truncate text-gray-700 dark:text-gray-300">{label}</span>
+                  <span className="font-semibold tabular whitespace-nowrap">{value.toLocaleString('ru-RU')} ₸</span>
+                </div>
+                <div className="h-1.5 rounded-full bg-gray-100 dark:bg-white/[0.06] overflow-hidden">
+                  <div className="h-full rounded-full bg-brand-yellow-500" style={{ width: `${Math.max(4, (value / max) * 100)}%` }} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    );
+  };
+
   // --- RENDERERS ---
 
   const renderTabs = () => (
@@ -191,6 +255,42 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             <StatCard value={`${utilizationRate}%`} label="Загрузка парка" tone="success" icon={Icons.Truck} />
             <StatCard value={requests.length} label="Всего заявок" icon={Icons.Requests} />
             <StatCard value={rejectedCount} label="Отклонено" tone="error" icon={Icons.XCircle} />
+        </div>
+
+        {overdueMaint.length > 0 && (
+          <button onClick={() => setActiveTab('MAINTENANCE')} className="w-full card p-4 flex items-center gap-3 text-left border-error/30 dark:border-error/30 hover:bg-error/5 transition-colors">
+            <span className="w-10 h-10 rounded-xl bg-error/10 text-error flex items-center justify-center shrink-0"><Icons.Wrench size={18} /></span>
+            <span className="flex-1 min-w-0">
+              <span className="block text-sm font-semibold text-gray-900 dark:text-gray-100">Пора на ТО: {overdueMaint.length} ед.</span>
+              <span className="block text-xs text-gray-500 truncate">{overdueMaint.map(e => e.name).join(', ')}</span>
+            </span>
+            <Icons.ChevronRight size={18} className="text-gray-400" />
+          </button>
+        )}
+
+        {/* Reports */}
+        <div className="pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <h2 className="text-lg font-semibold m-0 flex items-center gap-2"><Icons.BarChart size={20} />Отчёты</h2>
+            <div className="flex items-center gap-2">
+              <div className="segmented" role="group" aria-label="Период">
+                {([[30, '30 дней'], [90, '90 дней'], [0, 'Всё время']] as const).map(([v, l]) => (
+                  <button key={v} onClick={() => setPeriod(v)} aria-pressed={period === v} className={`segmented-item ${period === v ? 'segmented-item-active' : ''}`}>{l}</button>
+                ))}
+              </div>
+              <Button variant="secondary" size="sm" className="h-10" leftIcon={<Icons.Download size={16} />} onClick={exportCsv}>Excel</Button>
+            </div>
+          </div>
+          <div className="grid grid-cols-3 gap-3 sm:gap-4 mb-4">
+            <div className="card p-4"><div className="text-xl sm:text-2xl font-bold tabular truncate">{periodRevenue.toLocaleString('ru-RU')} ₸</div><p className="text-xs sm:text-sm text-gray-500 mt-1 mb-0">Выручка</p></div>
+            <div className="card p-4"><div className="text-xl sm:text-2xl font-bold tabular">{periodHours}</div><p className="text-xs sm:text-sm text-gray-500 mt-1 mb-0">Часов аренды</p></div>
+            <div className="card p-4"><div className="text-xl sm:text-2xl font-bold tabular truncate">{avgCheck.toLocaleString('ru-RU')} ₸</div><p className="text-xs sm:text-sm text-gray-500 mt-1 mb-0">Средний чек</p></div>
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4">
+            <BarList title="Выручка по технике" data={byEquipment} />
+            <BarList title="По городам" data={byCity} />
+            <BarList title="Топ клиентов" data={byClient} />
+          </div>
         </div>
     </div>
   );

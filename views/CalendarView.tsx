@@ -3,16 +3,20 @@ import { RentRequest, RequestStatus } from '../types';
 import { Tooltip } from '../components/Tooltip';
 import { useLanguage } from '../context/LanguageContext';
 import { Icons } from '../components/Icons';
+import { FleetTimeline } from '../components/FleetTimeline';
+import { Equipment } from '../types';
 
 interface CalendarViewProps {
   requests: RentRequest[];
+  equipmentList?: Equipment[];
+  isAdmin?: boolean;
 }
 
-export const CalendarView: React.FC<CalendarViewProps> = ({ requests }) => {
+export const CalendarView: React.FC<CalendarViewProps> = ({ requests, equipmentList = [], isAdmin = false }) => {
   const { t, language } = useLanguage();
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState<Date | null>(new Date());
-  const [viewMode, setViewMode] = useState<'GRID' | 'LIST'>('GRID');
+  const [viewMode, setViewMode] = useState<'GRID' | 'LIST' | 'FLEET'>(isAdmin ? 'FLEET' : 'GRID');
 
   // Helpers for Date manipulation
   const getDaysInMonth = (year: number, month: number) => new Date(year, month + 1, 0).getDate();
@@ -83,12 +87,28 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ requests }) => {
             <span className="inline-flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-warning" />{t('requests.status_pending')}</span>
           </div>
           <div className="segmented" role="group">
+            {isAdmin && <button onClick={() => setViewMode('FLEET')} aria-pressed={viewMode === 'FLEET'} className={`segmented-item ${viewMode === 'FLEET' ? 'segmented-item-active' : ''}`}><Icons.Truck size={16} />Парк</button>}
             <button onClick={() => setViewMode('GRID')} aria-pressed={viewMode === 'GRID'} className={`segmented-item ${viewMode === 'GRID' ? 'segmented-item-active' : ''}`}><Icons.Grid size={16} />{t('calendar.view_grid')}</button>
             <button onClick={() => setViewMode('LIST')} aria-pressed={viewMode === 'LIST'} className={`segmented-item ${viewMode === 'LIST' ? 'segmented-item-active' : ''}`}><Icons.List size={16} />{t('calendar.view_list')}</button>
           </div>
         </div>
       </header>
 
+ {viewMode === 'FLEET' ? (
+      <div>
+        <div className="flex items-center justify-between mb-4">
+          <button onClick={handlePrevMonth} aria-label={t('calendar.prev_month')} className="w-10 h-10 rounded-full flex items-center justify-center hover:bg-gray-100 dark:hover:bg-white/[0.05]"><Icons.ChevronLeft size={20} /></button>
+          <h3 className="text-lg font-bold capitalize m-0">{Array.isArray(monthNames) ? monthNames[month] : monthNames} <span className="text-gray-400">{year}</span></h3>
+          <button onClick={handleNextMonth} aria-label={t('calendar.next_month')} className="w-10 h-10 rounded-full flex items-center justify-center hover:bg-gray-100 dark:hover:bg-white/[0.05]"><Icons.ChevronRight size={20} /></button>
+        </div>
+        <FleetTimeline equipmentList={equipmentList} requests={requests} year={year} month={month} />
+        <div className="flex items-center gap-4 mt-3 text-xs text-gray-500">
+          <span className="inline-flex items-center gap-1.5"><span className="w-4 h-2.5 rounded bg-brand-yellow-500" />Одобрено</span>
+          <span className="inline-flex items-center gap-1.5"><span className="w-4 h-2.5 rounded border border-dashed border-warning bg-warning/10" />Ждёт решения</span>
+          <span className="hidden sm:inline">Полоса под названием: загрузка за месяц</span>
+        </div>
+      </div>
+      ) : (
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
         
         {/* Calendar Widget */}
@@ -245,6 +265,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ requests }) => {
         </div>
 
       </div>
+      )}
     </div>
   );
 };

@@ -5,6 +5,10 @@ import { Button } from '../components/Button';
 import { useLanguage } from '../context/LanguageContext';
 import { Icons } from '../components/Icons';
 import { Avatar } from '../components/Sidebar';
+import { StatusTimeline } from '../components/StatusTimeline';
+import { findConflicts, getPhase } from '../lib/rental';
+import { SUPPORT_WHATSAPP_URL } from '../components/navItems';
+import { WhatsAppIcon } from '../components/Icons';
 
 interface RequestsViewProps {
   requests: RentRequest[];
@@ -12,6 +16,8 @@ interface RequestsViewProps {
   onEditRequest?: (request: RentRequest) => void;
   isAdmin?: boolean;
   onStatusChange?: (reqId: string, status: RequestStatus) => void;
+  /** Open the booking form again for the same machine */
+  onRepeat?: (request: RentRequest) => void;
 }
 
 export const RequestsView: React.FC<RequestsViewProps> = ({ 
@@ -19,7 +25,8 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
   userId, 
   onEditRequest,
   isAdmin,
-  onStatusChange
+  onStatusChange,
+  onRepeat
 }) => {
   const { t, language } = useLanguage();
   const [activeTab, setActiveTab] = useState<'ALL' | RequestStatus>('ALL');
@@ -67,6 +74,10 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
       default: return t('requests.status_pending');
     }
   }
+
+  const pending = isAdmin
+    ? requests.filter(r => r.status === RequestStatus.PENDING).sort((a, b) => +new Date(a.startDate) - +new Date(b.startDate))
+    : [];
 
   // Locale for date formatting
   const locale = language === 'en' ? 'en-US' : language === 'kz' ? 'kk-KZ' : 'ru-RU';
@@ -141,6 +152,47 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
           );
         })}
       </div>
+
+      {/* Admin inbox: everything waiting for a decision, oldest first */}
+      {isAdmin && onStatusChange && activeTab === 'ALL' && !searchQuery && pending.length > 0 && (
+        <section className="mb-8" aria-labelledby="inbox-title">
+          <div className="flex items-center gap-2 mb-3">
+            <span className="w-2 h-2 rounded-full bg-warning animate-pulse" />
+            <h2 id="inbox-title" className="text-base font-semibold m-0">Ждут решения</h2>
+            <span className="badge badge-warning">{pending.length}</span>
+          </div>
+          <div className="card divide-y divide-gray-100 dark:divide-white/[0.06] overflow-hidden">
+            {pending.map(req => {
+              const conflicts = findConflicts(req, requests);
+              return (
+                <div key={req.id} className="p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 text-xs text-gray-500 mb-0.5">
+                      <span className="tabular">{shortId(req.id)}</span>
+                      <span>·</span>
+                      <span className="truncate">{req.userCompany || req.userName}</span>
+                    </div>
+                    <div className="font-semibold text-gray-900 dark:text-gray-100 truncate">{req.equipmentName}</div>
+                    <div className="text-sm text-gray-500 dark:text-gray-400">{fmtPeriod(req)} · <span className="font-medium text-gray-900 dark:text-gray-100 tabular">{money(req.totalPrice)}</span></div>
+                    {conflicts.length > 0 && (
+                      <div className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-medium text-error-dark dark:text-red-300 bg-error/10 rounded-lg px-2 py-1">
+                        <Icons.Alert size={13} /> Пересекается с одобренной арендой {fmtPeriod(conflicts[0])}
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex gap-2 shrink-0">
+                    {req.userPhone && (
+                      <a href={`https://wa.me/${req.userPhone.replace(/[^\d]/g, '')}`} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="w-10 h-10 rounded-xl flex items-center justify-center bg-[#25D366]/15 text-[#1DA851] dark:text-[#4ADE80]"><WhatsAppIcon size={18} /></a>
+                    )}
+                    <Button variant="secondary" size="sm" className="h-10 flex-1 sm:flex-none" onClick={() => onStatusChange(req.id, RequestStatus.REJECTED)} leftIcon={<Icons.X size={16} />}>{t('requests.reject')}</Button>
+                    <Button variant="primary" size="sm" className="h-10 flex-1 sm:flex-none" disabled={conflicts.length > 0} title={conflicts.length > 0 ? 'Сначала решите конфликт по времени' : undefined} onClick={() => onStatusChange(req.id, RequestStatus.APPROVED)} leftIcon={<Icons.Check size={16} />}>{t('requests.approve')}</Button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {filteredRequests.length === 0 ? (
         <div className="empty-state">
@@ -231,6 +283,7 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
                 </div>
               </dl>
 
+              {!isAdmin && <StatusTimeline request={req} />}
               <RentalTimer startDate={req.startDate} endDate={req.endDate} status={req.status} />
 
               {isAdmin && req.status === RequestStatus.PENDING && onStatusChange && (
@@ -244,11 +297,23 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
                 </div>
               )}
 
-              {req.status === RequestStatus.PENDING && onEditRequest && !isAdmin && (
-                <div className="mt-5">
-                  <Button variant="secondary" size="sm" fullWidth onClick={() => onEditRequest(req)} leftIcon={<Icons.Edit size={14} />}>
-                    {t('requests.edit')}
-                  </Button>
+              {!isAdmin && (
+                <div className="mt-5 flex gap-2">
+                  <a
+                    href={`${SUPPORT_WHATSAPP_URL}?text=${encodeURIComponent(`Здравствуйте! Вопрос по заявке ${shortId(req.id)} (${req.equipmentName}).`)}`}
+                    target="_blank" rel="noopener noreferrer"
+                    aria-label={t('x.contact')} title={t('x.contact')}
+                    className="w-9 h-9 shrink-0 rounded-xl flex items-center justify-center bg-[#25D366]/15 text-[#1DA851] dark:text-[#4ADE80]"
+                  ><WhatsAppIcon size={17} /></a>
+                  {req.status === RequestStatus.PENDING && onEditRequest ? (
+                    <Button variant="secondary" size="sm" fullWidth onClick={() => onEditRequest(req)} leftIcon={<Icons.Edit size={14} />}>
+                      {t('requests.edit')}
+                    </Button>
+                  ) : onRepeat && (getPhase(req) === 'DONE' || getPhase(req) === 'REJECTED') ? (
+                    <Button variant="secondary" size="sm" fullWidth onClick={() => onRepeat(req)} leftIcon={<Icons.Repeat size={14} />}>
+                      {t('x.repeat')}
+                    </Button>
+                  ) : null}
                 </div>
               )}
             </article>

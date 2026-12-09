@@ -27,12 +27,8 @@
       } catch (e) {}
       // iOS Safari ignores user-scalable=no: block pinch zoom manually (double-tap zoom is off via touch-action)
       document.addEventListener('gesturestart', function (e) { e.preventDefault(); }, { passive: false });
-      // ANTI-CACHE: unregister any old Service Workers
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.getRegistrations().then(function (registrations) {
-          for (var i = 0; i < registrations.length; i++) registrations[i].unregister();
-        });
-      }
+      // Capture the install prompt early so the Profile screen can offer "Install app"
+      window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__fdInstallPrompt = e; window.dispatchEvent(new Event('fd-install-ready')); });
     </script>
   </head>
   <body class="bg-surface-canvas text-gray-900 dark:text-gray-100 antialiased selection:bg-brand-yellow-500 selection:text-gray-900">
