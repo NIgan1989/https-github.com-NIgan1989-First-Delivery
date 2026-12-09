@@ -6,6 +6,25 @@ export interface NavEntry {
   icon: keyof typeof Icons;
 }
 
+type Lang = 'ru' | 'kz' | 'en';
+const TAB_LABELS: Record<string, Record<Lang, string>> = {
+  home: { ru: 'Главная', kz: 'Басты', en: 'Home' },
+  overview: { ru: 'Обзор', kz: 'Шолу', en: 'Overview' },
+  catalog: { ru: 'Каталог', kz: 'Каталог', en: 'Catalog' },
+  rentals: { ru: 'Аренды', kz: 'Жалға алу', en: 'Rentals' },
+  requests: { ru: 'Заявки', kz: 'Өтінімдер', en: 'Requests' },
+  park: { ru: 'Парк', kz: 'Парк', en: 'Fleet' },
+  calendar: { ru: 'Календарь', kz: 'Күнтізбе', en: 'Calendar' },
+  profile: { ru: 'Профиль', kz: 'Профиль', en: 'Profile' },
+};
+
+/** Main tabs in the active language. */
+export const getLocalizedNavItems = (isAdmin: boolean, lang: string): NavEntry[] => {
+  const l = (['ru', 'kz', 'en'].includes(lang) ? lang : 'ru') as Lang;
+  const keys = isAdmin ? ['overview', 'requests', 'park', 'calendar', 'profile'] : ['home', 'catalog', 'rentals', 'calendar', 'profile'];
+  return getNavItems(isAdmin).map((item, i) => ({ ...item, label: TAB_LABELS[keys[i]][l] }));
+};
+
 /** Main tabs: bottom tab bar on phones, top pill bar on desktop. */
 export const getNavItems = (isAdmin: boolean): NavEntry[] =>
   isAdmin

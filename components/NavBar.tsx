@@ -1,6 +1,7 @@
 import React from 'react';
 import { Icons } from './Icons';
-import { getNavItems, PARENT_TAB } from './navItems';
+import { getLocalizedNavItems, PARENT_TAB } from './navItems';
+import { useLanguage } from '../context/LanguageContext';
 import { haptic } from '../lib/mobile';
 
 interface NavBarProps {
@@ -15,7 +16,8 @@ interface NavBarProps {
  * the others stay icon-only (pattern used by Qantas, Thumbtack, Slack on Mobbin).
  */
 export const NavBar: React.FC<NavBarProps> = ({ currentView, onNavigate, isAdmin, badges = {} }) => {
-  const items = getNavItems(isAdmin);
+  const { language } = useLanguage();
+  const items = getLocalizedNavItems(isAdmin, language);
   const activeTab = PARENT_TAB[currentView] || currentView;
 
   return (

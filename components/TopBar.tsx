@@ -3,7 +3,8 @@ import { User } from '../types';
 import { LogoMark } from './Logo';
 import { Icons } from './Icons';
 import { Avatar } from './Avatar';
-import { getNavItems, PARENT_TAB } from './navItems';
+import { getLocalizedNavItems, PARENT_TAB } from './navItems';
+import { useLanguage } from '../context/LanguageContext';
 import { AccountMenu } from './AccountMenu';
 import { Theme } from '../lib/theme';
 
@@ -22,7 +23,8 @@ interface TopBarProps {
 
 /** Desktop navigation: one floating bar instead of a sidebar (pill tabs, search, inbox, account menu). */
 export const TopBar: React.FC<TopBarProps> = ({ user, isAdmin, currentView, onNavigate, onOpenSearch, unread, onPrimaryAction, onLogout, theme, onThemeChange }) => {
-  const items = getNavItems(isAdmin);
+  const { language } = useLanguage();
+  const items = getLocalizedNavItems(isAdmin, language);
   const activeTab = PARENT_TAB[currentView] || currentView;
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);

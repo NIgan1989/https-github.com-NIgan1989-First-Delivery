@@ -65,12 +65,15 @@ export const buildNotices = (requests: RentRequest[], equipment: Equipment[], us
 
 export const useNotices = (requests: RentRequest[], equipment: Equipment[], userId: string, isAdmin: boolean) => {
   const [seen, setSeen] = useState<string[]>(readSeen);
+  // Phases depend on the clock (approved → active → done, 24h reminders): re-evaluate every minute
+  const [tick, setTick] = useState(0);
+  useEffect(() => { const t = setInterval(() => setTick(x => x + 1), 60000); return () => clearInterval(t); }, []);
   useEffect(() => {
     const sync = () => setSeen(readSeen());
     window.addEventListener(SEEN_EVENT, sync);
     return () => window.removeEventListener(SEEN_EVENT, sync);
   }, []);
-  const items = useMemo(() => buildNotices(requests, equipment, userId, isAdmin), [requests, equipment, userId, isAdmin]);
+  const items = useMemo(() => buildNotices(requests, equipment, userId, isAdmin), [requests, equipment, userId, isAdmin, tick]);
   const unread = items.filter(n => !seen.includes(n.key)).length;
   const markAllRead = () => {
     const keys = Array.from(new Set([...readSeen(), ...items.map(n => n.key)])).slice(-500);
