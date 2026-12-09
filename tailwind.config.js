@@ -23,8 +23,11 @@ export default {
     "./components/**/*.{js,ts,jsx,tsx}",
     "./views/**/*.{js,ts,jsx,tsx}",
     "./services/**/*.{js,ts,jsx,tsx}",
+    "./lib/**/*.{js,ts,jsx,tsx}",
     "./*.{js,ts,jsx,tsx}"
   ],
+  // Hover styles only on devices with a real pointer: no "stuck" hover after a tap on phones
+  future: { hoverOnlyWhenSupported: true },
   darkMode: 'class',
   theme: {
     extend: {

@@ -4,6 +4,7 @@ import { generateEquipmentAdvice } from '../services/geminiService';
 import { useLanguage } from '../context/LanguageContext';
 import { Icons } from './Icons';
 import { useFavorites } from '../lib/rental';
+import { haptic } from '../lib/mobile';
 
 interface EquipmentCardProps {
   equipment: Equipment;
@@ -127,7 +128,7 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
 
   const FavButton = ({ overlay = false }: { overlay?: boolean }) => (
     <button
-      onClick={(e) => { e.stopPropagation(); toggle(equipment.id); }}
+      onClick={(e) => { e.stopPropagation(); haptic(); toggle(equipment.id); }}
       aria-pressed={fav}
       aria-label={fav ? t('x.remove_fav') : t('x.add_fav')}
       title={fav ? t('x.remove_fav') : t('x.add_fav')}
@@ -155,7 +156,7 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
         onClick={handleCardClick}
       >
         <div className="relative self-start sm:self-auto w-24 sm:w-40 aspect-square sm:aspect-[4/3] rounded-xl sm:rounded-2xl overflow-hidden bg-gray-100 dark:bg-surface-muted shrink-0">
-          <img src={equipment.imageUrl} alt={displayName} loading="lazy" className="w-full h-full object-cover text-transparent transition-transform duration-500 group-hover:scale-105" />
+          <img src={equipment.imageUrl} alt={displayName} loading="lazy" decoding="async" className="w-full h-full object-cover text-transparent transition-transform duration-500 group-hover:scale-105" />
           {!equipment.isAvailable && <div className="absolute inset-0 bg-gray-950/40" />}
         </div>
 
@@ -189,12 +190,17 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
         <img
           src={equipment.imageUrl}
           alt={displayName}
-          loading="lazy"
+          loading="lazy" decoding="async"
           className="w-full h-full object-cover text-transparent transition-transform duration-700 group-hover:scale-105"
         />
         {!equipment.isAvailable && <div className="absolute inset-0 bg-gray-950/35" />}
         <div className="absolute top-3 left-3"><StatusBadge /></div>
         <div className="absolute top-2.5 right-2.5"><FavButton overlay /></div>
+        {(equipment.images?.length || 0) > 1 && (
+          <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 text-[11px] font-medium text-white bg-black/45 backdrop-blur-sm rounded-full px-2 py-0.5 tabular">
+            <Icons.Grid size={11} />{equipment.images!.length}
+          </span>
+        )}
       </div>
 
       <div className="p-4 sm:p-5 flex-1 flex flex-col">

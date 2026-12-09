@@ -4,6 +4,7 @@ import { Tooltip } from '../components/Tooltip';
 import { useLanguage } from '../context/LanguageContext';
 import { Icons } from '../components/Icons';
 import { Button } from '../components/Button';
+import { ensureUploaded, isInlinePhoto } from '../lib/photos';
 
 interface AdminEquipmentViewProps {
   equipmentList: Equipment[];
@@ -12,6 +13,8 @@ interface AdminEquipmentViewProps {
   onToggleAvailability: (id: string, currentStatus: boolean) => void;
   onDeleteEquipment: (id: string) => void;
   onOpen?: (eq: Equipment) => void;
+  /** Saves without a toast; used by the photo optimiser */
+  onSilentUpdate?: (eq: Equipment) => Promise<void>;
 }
 
 export const AdminEquipmentView: React.FC<AdminEquipmentViewProps> = ({ 
@@ -20,9 +23,34 @@ export const AdminEquipmentView: React.FC<AdminEquipmentViewProps> = ({
   onEditClick, 
   onToggleAvailability, 
   onDeleteEquipment,
-  onOpen
+  onOpen,
+  onSilentUpdate
 }) => {
   const { t } = useLanguage();
+  const [migrating, setMigrating] = React.useState<{ done: number; total: number } | null>(null);
+  const [migrateError, setMigrateError] = React.useState<string | null>(null);
+  const inline = equipmentList.filter(e => isInlinePhoto(e.imageUrl) || (e.images || []).some(isInlinePhoto));
+
+  // Move photos stored as text in the database into Storage: the catalog loads much faster on phones
+  const migratePhotos = async () => {
+    if (!onSilentUpdate) return;
+    setMigrateError(null);
+    setMigrating({ done: 0, total: inline.length });
+    let done = 0;
+    for (const eq of inline) {
+      try {
+        const images = await ensureUploaded(eq.images && eq.images.length ? eq.images : [eq.imageUrl]);
+        await onSilentUpdate({ ...eq, images, imageUrl: images[0] });
+      } catch (err) {
+        console.error(err);
+        setMigrateError(`Не удалось перенести фото «${eq.name}». Попробуйте ещё раз.`);
+        break;
+      }
+      done += 1;
+      setMigrating({ done, total: inline.length });
+    }
+    setMigrating(null);
+  };
 
   // Filter lists
   const heavyEquipment = equipmentList.filter(eq => eq.type === EquipmentType.HEAVY);
@@ -122,6 +150,21 @@ export const AdminEquipmentView: React.FC<AdminEquipmentViewProps> = ({
           {t('admin_equipment.add_title')}
         </Button>
       </header>
+
+      {onSilentUpdate && (inline.length > 0 || migrating) && (
+        <div className="card p-4 mb-5 flex flex-col sm:flex-row sm:items-center gap-3 border-warning/30 dark:border-warning/30">
+          <span className="w-10 h-10 rounded-xl bg-warning/10 text-warning flex items-center justify-center shrink-0"><Icons.Alert size={18} /></span>
+          <div className="flex-1 min-w-0">
+            <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">Фото замедляют каталог</div>
+            <div className="text-xs text-gray-500 dark:text-gray-400">
+              {migrating
+                ? `Переношу фото: ${migrating.done} из ${migrating.total}…`
+                : migrateError || `У ${inline.length} ед. техники фото хранятся прямо в базе. Перенесите их в хранилище: каталог будет грузиться в разы быстрее.`}
+            </div>
+          </div>
+          <Button size="sm" variant="primary" className="h-10 shrink-0" isLoading={!!migrating} disabled={!!migrating} onClick={migratePhotos}>Перенести фото</Button>
+        </div>
+      )}
 
       {/* Mobile floating action button (above tab bar) */}
       <button

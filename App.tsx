@@ -6,7 +6,9 @@ import { RentModal } from './components/RentModal';
 import { Toast, ToastType } from './components/Toast';
 import { MobileHeader } from './components/MobileHeader';
 import { LogoMark } from './components/Logo';
+import { Icons } from './components/Icons';
 import { EquipmentSheet } from './components/EquipmentSheet';
+import { haptic, useKeyboardOpen } from './lib/mobile';
 import { User, UserRole, Equipment, RentRequest, RequestStatus } from './types';
 import { mockService } from './services/mockService';
 import { 
@@ -53,6 +55,43 @@ const AppContent: React.FC = () => {
     scrollRef.current?.scrollTo({ top: 0 });
     window.scrollTo({ top: 0 });
   }, [view]);
+
+  // Tapping the tab you're already on scrolls back to the top (iOS/Android convention)
+  const navigate = (id: string) => {
+    if (id === view) { scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    setView(id);
+  };
+
+  // Hide the floating tab bar while the on-screen keyboard is open
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
+  useKeyboardOpen(setKeyboardOpen);
+
+  // Pull to refresh (phones): drag the list down from the very top
+  const pull = React.useRef<{ y: number } | null>(null);
+  const [pullDy, setPullDy] = useState(0);
+  const [refreshing, setRefreshing] = useState(false);
+  const PULL_TRIGGER = 70;
+  const onPullStart = (e: React.TouchEvent) => {
+    if ((scrollRef.current?.scrollTop ?? 1) <= 0 && !refreshing) pull.current = { y: e.touches[0].clientY };
+  };
+  const onPullMove = (e: React.TouchEvent) => {
+    if (!pull.current) return;
+    const dy = e.touches[0].clientY - pull.current.y;
+    if (dy <= 0) { setPullDy(0); return; }
+    const eased = Math.min(110, dy * 0.5);
+    if (eased >= PULL_TRIGGER && pullDy < PULL_TRIGGER) haptic(8);
+    setPullDy(eased);
+  };
+  const onPullEnd = async () => {
+    if (!pull.current) return;
+    pull.current = null;
+    if (pullDy >= PULL_TRIGGER) {
+      setRefreshing(true); setPullDy(48);
+      await Promise.all([loadEquipment(), loadRequests()]).catch(() => {});
+      setRefreshing(false);
+    }
+    setPullDy(0);
+  };
   
   // Track user ID in ref to access it in closures without stale state
   const userIdRef = React.useRef<string | null>(null);
@@ -647,7 +686,13 @@ const AppContent: React.FC = () => {
         />
 
         {/* Dynamic Content View */}
-        <div ref={scrollRef} className="app-scroll">
+        <div ref={scrollRef} className="app-scroll" onTouchStart={onPullStart} onTouchMove={onPullMove} onTouchEnd={onPullEnd}>
+        <div className="lg:hidden flex justify-center overflow-hidden transition-[height] duration-200" style={{ height: pullDy }} aria-hidden={!refreshing}>
+          <span className={`mt-3 w-8 h-8 rounded-full bg-white dark:bg-surface shadow-soft flex items-center justify-center text-accent ${refreshing ? 'animate-spin' : ''}`}
+            style={{ transform: refreshing ? undefined : `rotate(${pullDy * 3}deg)`, opacity: Math.min(1, pullDy / 50) }}>
+            <Icons.Repeat size={16} />
+          </span>
+        </div>
         <main key={view} className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-10 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-12 pt-5 lg:pt-10 animate-fade-in">
           {view === 'catalog' && (
             <CatalogView 
@@ -682,6 +727,7 @@ const AppContent: React.FC = () => {
               onToggleAvailability={handleAvailabilityToggle}
               onDeleteEquipment={handleDeleteEquipment}
               onOpen={setDetailEquipment}
+              onSilentUpdate={async (eq) => { await updateEquipmentInDb(eq); await loadEquipment(); }}
             />
           )}
           {view === 'equipment_form' && (
@@ -708,7 +754,7 @@ const AppContent: React.FC = () => {
         </div>
 
         {/* Mobile Bottom Nav - Visible only on small/medium screens */}
-        <NavBar currentView={view} onNavigate={setView} isAdmin={user.role === UserRole.ADMIN} />
+        {!keyboardOpen && <NavBar currentView={view} onNavigate={navigate} isAdmin={user.role === UserRole.ADMIN} />}
       </div>
       
       

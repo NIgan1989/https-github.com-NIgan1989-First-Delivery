@@ -44,7 +44,8 @@ export interface Equipment {
   description_kz?: string; // Localized description
   description_en?: string; // Localized description
   pricePerHour: number;
-  imageUrl: string;
+  imageUrl: string; // cover photo (first of images)
+  images?: string[]; // all photos, cover first
   isAvailable: boolean;
   aiSummary?: string;
   lastMaintenanceDate?: string;
@@ -66,6 +67,12 @@ export interface WaybillData {
   fuelStart?: string;
   fuelEnd?: string;
   notes?: string;
+  licensePlate?: string;   // overrides the plate parsed from the description
+  fuelBrand?: string;      // ДТ / АИ-92 / АИ-95
+  workAddress?: string;    // where the machine works
+  organization?: string;   // issuing organisation printed on the form
+  medicalCheck?: boolean;  // pre-trip medical check done
+  techCheck?: boolean;     // pre-trip technical check done
 }
 
 export interface RentRequest {

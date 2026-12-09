@@ -3,6 +3,8 @@ import ReactDOM from 'react-dom';
 import { Equipment, RentRequest, User, WaybillData } from '../types';
 import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
+import { Icons } from './Icons';
+import { useBackToClose } from '../lib/mobile';
 
 interface WaybillModalProps {
   request: RentRequest;
@@ -10,9 +12,11 @@ interface WaybillModalProps {
   customer: User | undefined; // Пользователь, который заказал
   onClose: () => void;
   onSave?: (data: WaybillData) => Promise<void>;
+  /** Last saved waybill for the same machine: used to prefill crew fields */
+  previous?: WaybillData;
 }
 
-export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, customer, onClose, onSave }) => {
+export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, customer, onClose, onSave, previous }) => {
   const printRef = useRef<HTMLDivElement>(null);
   
   // Extract License Plate from description if possible
@@ -35,6 +39,41 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
   const [fuelStart, setFuelStart] = useState(request.waybillData?.fuelStart || '');
   const [fuelEnd, setFuelEnd] = useState(request.waybillData?.fuelEnd || '');
   const [notes, setNotes] = useState(request.waybillData?.notes || '');
+  const wd = request.waybillData;
+  const [plate, setPlate] = useState(wd?.licensePlate || (equipment ? getLicensePlate(equipment.description) : ''));
+  const [fuelBrand, setFuelBrand] = useState(wd?.fuelBrand || 'ДТ');
+  const [workAddress, setWorkAddress] = useState(wd?.workAddress || '');
+  const [organization, setOrganization] = useState(wd?.organization || previous?.organization || 'First Delivery Machinery');
+  const [medicalCheck, setMedicalCheck] = useState(!!wd?.medicalCheck);
+  const [techCheck, setTechCheck] = useState(!!wd?.techCheck);
+  const [savedAt, setSavedAt] = useState<Date | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  useBackToClose(onClose);
+
+  // Prefill crew from the previous waybill of this machine
+  const canPrefill = !!previous && !wd && !driverName && !mechanicName;
+  const prefill = () => {
+    if (!previous) return;
+    setDriverName(previous.driverName || '');
+    setLicenseNumber(previous.licenseNumber || '');
+    setMechanicName(previous.mechanicName || '');
+    setDispatcherName(previous.dispatcherName || dispatcherName);
+    if (previous.licensePlate) setPlate(previous.licensePlate);
+    if (previous.fuelBrand) setFuelBrand(previous.fuelBrand);
+    // the odometer and fuel left at return become today's start values
+    if (previous.speedometerEnd) setSpeedometerStart(previous.speedometerEnd);
+    if (previous.fuelEnd) setFuelStart(previous.fuelEnd);
+  };
+
+  // Live calculations
+  const num = (v?: string) => { const n = parseFloat(String(v ?? '').replace(',', '.').replace(/\s/g, '')); return isNaN(n) ? null : n; };
+  const mileage = num(speedometerEnd) !== null && num(speedometerStart) !== null ? num(speedometerEnd)! - num(speedometerStart)! : null;
+  const fuelUsed = num(fuelStart) !== null && num(fuelEnd) !== null ? num(fuelStart)! + (num(fuelIssued) ?? 0) - num(fuelEnd)! : null;
+  const hoursPlanned = Math.round(((new Date(request.endDate).getTime() - new Date(request.startDate).getTime()) / 3600000) * 10) / 10;
+  const fmt1 = (n: number) => (Math.round(n * 10) / 10).toLocaleString('ru-RU');
+  const required = [driverName, licenseNumber, mechanicName, dispatcherName, plate];
+  const filled = required.filter(v => String(v || '').trim()).length;
   
   const [activeTab, setActiveTab] = useState<'edit' | 'preview'>('edit');
   const [isDownloading, setIsDownloading] = useState(false);
@@ -44,8 +83,9 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
   // Auto-scale for mobile
   useEffect(() => {
     const calculateScale = () => {
-      if (activeTab === 'preview') {
-        const viewportWidth = window.innerWidth;
+      if (activeTab === 'preview' || window.innerWidth >= 1024) {
+        // On desktop the form panel takes the right 360px
+        const viewportWidth = window.innerWidth >= 1024 ? window.innerWidth - 360 : window.innerWidth;
         // 297mm is approx 1122px. We add some padding.
         const docWidth = 1140; 
         
@@ -70,7 +110,8 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
 
   const handleSave = async () => {
       if(onSave) {
-          setIsSaving(true);
+          setIsSaving(true); setSaveError(null);
+          try {
           await onSave({
               driverName,
               licenseNumber,
@@ -82,10 +123,20 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
               fuelIssued,
               fuelStart,
               fuelEnd,
-              notes
+              notes,
+              licensePlate: plate,
+              fuelBrand,
+              workAddress,
+              organization,
+              medicalCheck,
+              techCheck
           });
-          setIsSaving(false);
-          alert('Данные сохранены!');
+          setSavedAt(new Date());
+          } catch (e) {
+            setSaveError('Не удалось сохранить. Проверьте интернет.');
+          } finally {
+            setIsSaving(false);
+          }
       }
   };
 
@@ -148,205 +199,115 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
   const dateStr = startDate.toLocaleDateString('ru-RU');
   const monthStr = startDate.toLocaleString('ru-RU', { month: 'long' });
   
-  const licensePlate = equipment ? getLicensePlate(equipment.description) : '_______';
+  const licensePlate = plate || '_______';
+  const customerName = customer?.companyName || customer?.name || request.userCompany || request.userName;
+  const fullDate = (iso: string) => new Date(iso).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
   return ReactDOM.createPortal(
     <div className="fixed inset-0 z-[10000] bg-gray-100 dark:bg-surface-canvas overflow-y-auto print:bg-white print:p-0">
       
       {/* HEADER */}
-      <div className="fixed top-0 left-0 right-0 bg-white dark:bg-surface border-b border-gray-200 dark:border-white/[0.07] shadow-sm z-50 print:hidden">
-         <div className="px-4 py-3 flex justify-between items-center">
-             <div className="flex items-center gap-3 overflow-hidden">
-                 <h2 className="text-base sm:text-lg font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2 truncate">
-                    <span className="bg-brand-yellow px-1.5 py-0.5 rounded text-[10px] text-brand-dark shrink-0">ПЛ</span>
-                    <span className="truncate">#{request.id.slice(-6).toUpperCase()}</span>
-                 </h2>
-             </div>
-
-             <div className="flex gap-2 items-center">
-                 {/* Mobile Tabs Switcher */}
-                 <div className="flex lg:hidden bg-gray-100 dark:bg-white/[0.08] rounded-lg p-0.5 mr-2">
-                    <button 
-                        onClick={() => setActiveTab('edit')}
-                        className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all ${activeTab === 'edit' ? 'bg-white dark:bg-gray-600 shadow-sm text-brand-dark dark:text-gray-100' : 'text-gray-500 dark:text-gray-400'}`}
-                    >
-                        Ввод
-                    </button>
-                    <button 
-                        onClick={() => setActiveTab('preview')}
-                        className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all ${activeTab === 'preview' ? 'bg-white dark:bg-gray-600 shadow-sm text-brand-dark dark:text-gray-100' : 'text-gray-500 dark:text-gray-400'}`}
-                    >
-                        Вид
-                    </button>
+      <div className="fixed top-0 left-0 right-0 bg-white/90 dark:bg-surface/90 backdrop-blur-xl border-b border-gray-200 dark:border-white/[0.07] z-50 print:hidden" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+         <div className="px-3 sm:px-4 h-14 flex justify-between items-center gap-2">
+             <div className="flex items-center gap-2 min-w-0">
+                 <button onClick={onClose} aria-label="Закрыть" title="Закрыть" className="w-10 h-10 -ml-1 rounded-full flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.06]"><Icons.ChevronLeft size={22} /></button>
+                 <div className="min-w-0">
+                   <div className="text-sm sm:text-base font-semibold text-gray-900 dark:text-gray-100 truncate"><span className="hidden sm:inline">Путевой лист </span><span className="sm:hidden">ПЛ </span>№{request.id.slice(-6).toUpperCase()}</div>
+                   <div className="text-[11px] text-gray-500 truncate">
+                     {savedAt ? `Сохранено в ${savedAt.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}` : saveError || `Заполнено ${filled} из ${required.length} обязательных`}
+                   </div>
                  </div>
-
-                 {onSave && (
-                    <button 
-                        onClick={handleSave} 
-                        disabled={isSaving}
-                        className="bg-blue-600 hover:bg-blue-700 text-white p-2 sm:px-4 sm:py-2 rounded-lg font-bold text-sm flex items-center justify-center transition-all shadow-sm"
-                        title="Сохранить"
-                    >
-                        <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
-                        <span className="hidden sm:inline ml-2">{isSaving ? '...' : 'Сохранить'}</span>
-                    </button>
-                 )}
-                 <button 
-                    onClick={handleDownload} 
-                    disabled={isDownloading}
-                    className="bg-gray-900 hover:bg-gray-800 dark:bg-white/[0.12] dark:hover:bg-white/[0.18] text-white p-2 sm:px-4 sm:py-2 rounded-lg font-bold text-sm flex items-center justify-center transition-all shadow-sm disabled:opacity-60"
-                    title="Скачать PDF"
-                    aria-label="Скачать PDF"
-                >
-                    <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
-                    <span className="hidden sm:inline ml-2">{isDownloading ? '...' : 'PDF'}</span>
-                </button>
-                 <button 
-                    onClick={handlePrint} 
-                    className="bg-brand-yellow hover:bg-yellow-400 text-brand-dark p-2 sm:px-4 sm:py-2 rounded-lg font-bold text-sm flex items-center justify-center transition-all shadow-sm"
-                    title="Печать"
-                >
-                    <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
-                    <span className="hidden sm:inline ml-2">Печать</span>
-                </button>
-                 <button 
-                     onClick={onClose}
-                     className="bg-gray-200 hover:bg-gray-300 dark:bg-white/[0.08] dark:hover:bg-gray-600 text-gray-900 dark:text-gray-100 p-2 sm:px-4 sm:py-2 rounded-lg font-bold text-sm transition-all shadow-sm flex items-center justify-center"
-                     title="Закрыть"
-                 >
-                     <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-                     <span className="hidden sm:inline ml-2">Закрыть</span>
+             </div>
+             <div className="flex gap-1.5 items-center shrink-0">
+                 <div className="flex lg:hidden segmented">
+                    <button onClick={() => setActiveTab('edit')} className={`segmented-item h-8 px-2.5 text-xs ${activeTab === 'edit' ? 'segmented-item-active' : ''}`}>Ввод</button>
+                    <button onClick={() => setActiveTab('preview')} className={`segmented-item h-8 px-2.5 text-xs ${activeTab === 'preview' ? 'segmented-item-active' : ''}`}>Вид</button>
+                 </div>
+                 <button onClick={handleDownload} disabled={isDownloading} title="Скачать PDF" aria-label="Скачать PDF"
+                   className="h-10 w-10 sm:w-auto sm:px-3.5 rounded-xl flex items-center justify-center gap-2 text-sm font-semibold bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-white/[0.08] dark:text-gray-100 dark:hover:bg-white/[0.12] disabled:opacity-60">
+                   <Icons.Download size={18} /><span className="hidden sm:inline">{isDownloading ? '…' : 'PDF'}</span>
                  </button>
+                 <button onClick={handlePrint} title="Печать" aria-label="Печать"
+                   className="hidden sm:flex h-10 px-3.5 rounded-xl items-center gap-2 text-sm font-semibold bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-white/[0.08] dark:text-gray-100 dark:hover:bg-white/[0.12]">
+                   <Icons.Requests size={18} />Печать
+                 </button>
+                 {onSave && (
+                   <button onClick={handleSave} disabled={isSaving} title="Сохранить"
+                     className="h-10 px-3.5 rounded-xl flex items-center gap-2 text-sm font-semibold bg-brand-yellow-500 text-gray-900 hover:bg-brand-yellow-400 disabled:opacity-60">
+                     <Icons.Check size={18} /><span className="hidden sm:inline">{isSaving ? 'Сохраняю…' : 'Сохранить'}</span>
+                   </button>
+                 )}
              </div>
          </div>
       </div>
 
       {/* INPUTS SIDEBAR (Responsive) */}
       <div className={`
-        lg:fixed lg:top-20 lg:right-6 lg:w-72 lg:block lg:max-h-[calc(100vh-6rem)] 
-        w-full relative bg-white dark:bg-surface p-4 rounded-2xl shadow-xl border border-gray-200 dark:border-white/[0.07] print:hidden z-40 
-        overflow-y-auto custom-scrollbar mx-auto mt-20 lg:mt-0 mb-6 lg:mb-0 max-w-md lg:max-w-none
+        lg:fixed lg:top-20 lg:right-6 lg:w-80 lg:block lg:max-h-[calc(100vh-6rem)]
+        w-full relative bg-white dark:bg-surface rounded-2xl border border-gray-200 dark:border-white/[0.07] print:hidden z-40
+        overflow-y-auto custom-scrollbar mx-auto mt-[calc(4.5rem+env(safe-area-inset-top))] lg:mt-0 mb-6 lg:mb-0 max-w-md lg:max-w-none
         ${activeTab === 'edit' ? 'block' : 'hidden'}
       `}>
-        <h4 className="font-bold text-gray-900 dark:text-gray-100 mb-4 text-sm uppercase tracking-wider sticky top-0 bg-white dark:bg-surface pb-2 border-b dark:border-white/[0.07] flex justify-between items-center">
-            <span>Заполнить поля</span>
-        </h4>
-        <div className="space-y-4">
-            <div>
-                <label className="text-[10px] font-bold text-gray-400 uppercase mb-1 block">Серия</label>
-                <input 
-                    type="text" 
-                    value={series}
-                    onChange={e => setSeries(e.target.value)}
-                    className="w-full border dark:border-white/[0.07] bg-gray-50 dark:bg-white/[0.04] p-2 rounded-lg text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-brand-yellow"
-                />
+        {canPrefill && (
+          <button onClick={prefill} className="w-full flex items-center gap-3 p-3.5 text-left bg-brand-yellow-500/10 border-b border-brand-yellow-500/20">
+            <Icons.Repeat size={18} className="text-accent shrink-0" />
+            <span className="text-sm"><span className="font-semibold text-gray-900 dark:text-gray-100">Заполнить из прошлого ПЛ</span><span className="block text-xs text-gray-500">водитель, механик, спидометр и топливо на выезде</span></span>
+          </button>
+        )}
+        <div className="p-4 space-y-5">
+          <WbSection title="Документ">
+            <div className="grid grid-cols-2 gap-2.5">
+              <WbField label="Серия" value={series} onChange={setSeries} />
+              <WbField label="Гос. номер" required value={plate} onChange={setPlate} placeholder="123 ABC 14" />
             </div>
-            <div>
-                <label className="text-[10px] font-bold text-gray-400 uppercase mb-1 block">Водитель</label>
-                <input 
-                    type="text" 
-                    value={driverName}
-                    onChange={e => setDriverName(e.target.value)}
-                    className="w-full border dark:border-white/[0.07] bg-gray-50 dark:bg-white/[0.04] p-2 rounded-lg text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-brand-yellow"
-                />
-            </div>
-            <div>
-                <label className="text-[10px] font-bold text-gray-400 uppercase mb-1 block">№ Удостоверения</label>
-                <input 
-                    type="text" 
-                    value={licenseNumber}
-                    onChange={e => setLicenseNumber(e.target.value)}
-                    className="w-full border dark:border-white/[0.07] bg-gray-50 dark:bg-white/[0.04] p-2 rounded-lg text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-brand-yellow"
-                />
-            </div>
-            
-            <div className="grid grid-cols-2 gap-2">
-                 <div>
-                    <label className="text-[10px] font-bold text-gray-400 uppercase mb-1 block">Спидометр (Выезд)</label>
-                    <input 
-                        type="text" 
-                        value={speedometerStart}
-                        onChange={e => setSpeedometerStart(e.target.value)}
-                        className="w-full border dark:border-white/[0.07] bg-gray-50 dark:bg-white/[0.04] p-2 rounded-lg text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-brand-yellow"
-                    />
-                 </div>
-                 <div>
-                    <label className="text-[10px] font-bold text-gray-400 uppercase mb-1 block">Спидометр (Возврат)</label>
-                    <input 
-                        type="text" 
-                        value={speedometerEnd}
-                        onChange={e => setSpeedometerEnd(e.target.value)}
-                        className="w-full border dark:border-white/[0.07] bg-gray-50 dark:bg-white/[0.04] p-2 rounded-lg text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-brand-yellow"
-                    />
-                 </div>
-            </div>
+            <WbField label="Организация" value={organization} onChange={setOrganization} />
+            <WbField label="Место работы (адрес)" value={workAddress} onChange={setWorkAddress} placeholder="Объект, улица" />
+          </WbSection>
 
-            <div className="space-y-2 border-t dark:border-white/[0.07] pt-2">
-                 <h5 className="text-xs font-bold text-gray-500 uppercase">Горючее</h5>
-                 <div>
-                    <label className="text-[10px] font-bold text-gray-400 uppercase mb-1 block">Выдано</label>
-                    <input 
-                        type="text" 
-                        value={fuelIssued}
-                        onChange={e => setFuelIssued(e.target.value)}
-                        className="w-full border dark:border-white/[0.07] bg-gray-50 dark:bg-white/[0.04] p-2 rounded-lg text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-brand-yellow"
-                    />
-                 </div>
-                 <div className="grid grid-cols-2 gap-2">
-                    <div>
-                        <label className="text-[10px] font-bold text-gray-400 uppercase mb-1 block">Остаток (Выезд)</label>
-                        <input 
-                            type="text" 
-                            value={fuelStart}
-                            onChange={e => setFuelStart(e.target.value)}
-                            className="w-full border dark:border-white/[0.07] bg-gray-50 dark:bg-white/[0.04] p-2 rounded-lg text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-brand-yellow"
-                        />
-                    </div>
-                    <div>
-                        <label className="text-[10px] font-bold text-gray-400 uppercase mb-1 block">Остаток (Возврат)</label>
-                        <input 
-                            type="text" 
-                            value={fuelEnd}
-                            onChange={e => setFuelEnd(e.target.value)}
-                            className="w-full border dark:border-white/[0.07] bg-gray-50 dark:bg-white/[0.04] p-2 rounded-lg text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-brand-yellow"
-                        />
-                    </div>
-                 </div>
+          <WbSection title="Экипаж">
+            <WbField label="Водитель (ФИО)" required value={driverName} onChange={setDriverName} autoComplete="name" />
+            <WbField label="№ удостоверения" required value={licenseNumber} onChange={setLicenseNumber} />
+            <div className="grid grid-cols-2 gap-2.5">
+              <WbCheck label="Медосмотр пройден" checked={medicalCheck} onChange={setMedicalCheck} />
+              <WbCheck label="Техосмотр пройден" checked={techCheck} onChange={setTechCheck} />
             </div>
+          </WbSection>
 
-            <div className="border-t dark:border-white/[0.07] pt-2">
-                <label className="text-[10px] font-bold text-gray-400 uppercase mb-1 block">Особые отметки</label>
-                <textarea 
-                    value={notes}
-                    onChange={e => setNotes(e.target.value)}
-                    className="w-full border dark:border-white/[0.07] bg-gray-50 dark:bg-white/[0.04] p-2 rounded-lg text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-brand-yellow resize-none h-20"
-                />
+          <WbSection title="Спидометр, км" hint={mileage !== null ? (mileage < 0 ? 'возврат меньше выезда' : `пробег ${fmt1(mileage)} км`) : undefined} warn={mileage !== null && mileage < 0}>
+            <div className="grid grid-cols-2 gap-2.5">
+              <WbField label="Выезд" value={speedometerStart} onChange={setSpeedometerStart} numeric />
+              <WbField label="Возврат" value={speedometerEnd} onChange={setSpeedometerEnd} numeric />
             </div>
+          </WbSection>
 
-            <div className="border-t dark:border-white/[0.07] pt-2">
-                <label className="text-[10px] font-bold text-gray-400 uppercase mb-1 block">Механик</label>
-                <input 
-                    type="text" 
-                    value={mechanicName}
-                    onChange={e => setMechanicName(e.target.value)}
-                    className="w-full border dark:border-white/[0.07] bg-gray-50 dark:bg-white/[0.04] p-2 rounded-lg text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-brand-yellow"
-                />
+          <WbSection title="Топливо, л" hint={fuelUsed !== null ? (fuelUsed < 0 ? 'проверьте остатки' : `расход ${fmt1(fuelUsed)} л`) : undefined} warn={fuelUsed !== null && fuelUsed < 0}>
+            <div className="flex gap-1.5">
+              {['ДТ', 'АИ-92', 'АИ-95', 'Газ'].map(b => (
+                <button key={b} type="button" onClick={() => setFuelBrand(b)} className={`chip h-8 text-xs ${fuelBrand === b ? 'chip-active' : 'chip-idle'}`}>{b}</button>
+              ))}
             </div>
-            <div>
-                <label className="text-[10px] font-bold text-gray-400 uppercase mb-1 block">Диспетчер</label>
-                <input 
-                    type="text" 
-                    value={dispatcherName}
-                    onChange={e => setDispatcherName(e.target.value)}
-                    className="w-full border dark:border-white/[0.07] bg-gray-50 dark:bg-white/[0.04] p-2 rounded-lg text-sm text-gray-900 dark:text-gray-100 outline-none focus:border-brand-yellow"
-                />
+            <div className="grid grid-cols-3 gap-2.5">
+              <WbField label="Остаток выезд" value={fuelStart} onChange={setFuelStart} numeric />
+              <WbField label="Выдано" value={fuelIssued} onChange={setFuelIssued} numeric />
+              <WbField label="Остаток возврат" value={fuelEnd} onChange={setFuelEnd} numeric />
             </div>
+          </WbSection>
+
+          <WbSection title="Подписи">
+            <WbField label="Механик (выпуск)" required value={mechanicName} onChange={setMechanicName} />
+            <WbField label="Диспетчер" required value={dispatcherName} onChange={setDispatcherName} />
+          </WbSection>
+
+          <WbSection title="Особые отметки">
+            <textarea value={notes} onChange={e => setNotes(e.target.value)} rows={3}
+              className="field h-auto py-2.5 resize-none" placeholder="Задержки, простой, замечания" />
+          </WbSection>
         </div>
       </div>
 
       {/* DOCUMENT CANVAS */}
       <div className={`
-        lg:pt-24 pt-20 pb-12 lg:pr-[320px] px-4 flex justify-center print:p-0 print:block w-full overflow-x-hidden
+        lg:pt-24 pt-20 pb-12 lg:pr-[360px] px-4 flex justify-center print:p-0 print:block w-full overflow-x-hidden
         ${activeTab === 'preview' ? 'block' : 'hidden lg:flex'}
       `}>
         <div 
@@ -385,7 +346,7 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
                     <div className="space-y-2 text-sm">
                         <div className="flex items-end">
                             <span className="w-28 font-semibold pb-1">Организация:</span>
-                            <span className="font-bold border-b border-black flex-1 pl-2 pb-1">First Delivery Machinery</span>
+                            <span className="font-bold border-b border-black flex-1 pl-2 pb-1">{organization}</span>
                         </div>
                         <div className="flex items-end">
                             <span className="w-28 font-semibold pb-1">Автомобиль:</span>
@@ -404,8 +365,12 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
                             <span className="font-bold border-b border-black flex-1 pl-2 pb-1">{licenseNumber}</span>
                         </div>
                         <div className="flex items-end">
+                            <span className="w-28 font-semibold pb-1">Период:</span>
+                            <span className="font-bold border-b border-black flex-1 pl-2 pb-1">{fullDate(request.startDate)} — {fullDate(request.endDate)} ({fmt1(hoursPlanned)} ч)</span>
+                        </div>
+                        <div className="flex items-end">
                             <span className="w-28 font-semibold pb-1">Заказчик:</span>
-                            <span className="font-bold border-b border-black flex-1 pl-2 pb-1">{customer?.companyName || customer?.name}</span>
+                            <span className="font-bold border-b border-black flex-1 pl-2 pb-1">{customerName}</span>
                         </div>
                     </div>
                 </div>
@@ -420,7 +385,7 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
                         <div className="space-y-2 text-sm">
                             <div className="flex items-end">
                                 <span className="w-24 font-semibold pb-1">Заказчик:</span>
-                                <span className="border-b border-black flex-1 pl-2 pb-1 font-bold">{customer?.companyName || customer?.name}</span>
+                                <span className="border-b border-black flex-1 pl-2 pb-1 font-bold">{customerName}</span>
                             </div>
                             <div className="flex items-end">
                                 <span className="w-24 font-semibold pb-1">Автомобиль:</span>
@@ -453,13 +418,18 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
                         <tbody>
                             <tr className="border-b border-black h-10">
                                 <td className="border-r border-black text-left px-2">Выезд из гаража</td>
-                                <td className="border-r border-black font-bold text-sm">{new Date(request.startDate).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</td>
+                                <td className="border-r border-black font-bold text-sm">{fullDate(request.startDate)}</td>
                                 <td className="border-r border-black font-bold">{speedometerStart}</td>
                             </tr>
                             <tr className="h-10">
                                 <td className="border-r border-black text-left px-2">Возврат в гараж</td>
-                                <td className="border-r border-black font-bold text-sm">{new Date(request.endDate).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</td>
+                                <td className="border-r border-black font-bold text-sm">{fullDate(request.endDate)}</td>
                                 <td className="border-r border-black font-bold">{speedometerEnd}</td>
+                            </tr>
+                            <tr className="border-t border-black h-8">
+                                <td className="border-r border-black text-left px-2 font-semibold">Итого</td>
+                                <td className="border-r border-black font-bold">{fmt1(hoursPlanned)} ч</td>
+                                <td className="border-r border-black font-bold">{mileage !== null && mileage >= 0 ? `${fmt1(mileage)} км` : ''}</td>
                             </tr>
                         </tbody>
                     </table>
@@ -472,14 +442,16 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
                                 <th className="border-r border-black p-2 font-bold">Выдано</th>
                                 <th className="border-r border-black p-2 font-bold">Остаток выезд</th>
                                 <th className="border-r border-black p-2 font-bold">Остаток возврат</th>
+                                <th className="p-2 font-bold">Расход</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr className="h-10 border-b border-black">
-                                <td className="border-r border-black font-bold">ДТ</td>
+                                <td className="border-r border-black font-bold">{fuelBrand}</td>
                                 <td className="border-r border-black font-bold">{fuelIssued}</td>
                                 <td className="border-r border-black font-bold">{fuelStart}</td>
                                 <td className="border-r border-black font-bold">{fuelEnd}</td>
+                                <td className="font-bold">{fuelUsed !== null && fuelUsed >= 0 ? fmt1(fuelUsed) : ''}</td>
                             </tr>
                         </tbody>
                     </table>
@@ -487,10 +459,10 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
                     <div className="p-3 space-y-3 mt-2 text-xs">
                         <div className="flex justify-between items-end">
                             <span className="pb-1">Водитель по состоянию здоровья допущен:</span>
-                            <span className="border-b border-black w-32 pb-1"></span>
+                            <span className="border-b border-black w-32 pb-1 text-center font-bold">{medicalCheck ? `да, ${new Date(request.startDate).toLocaleDateString('ru-RU')}` : ''}</span>
                         </div>
                         <div className="flex justify-between items-end">
-                            <span className="pb-1">Механик (выезд разрешен):</span>
+                            <span className="pb-1">Механик (выезд разрешен{techCheck ? ', ТС исправно' : ''}):</span>
                             <span className="border-b border-black w-32 text-center font-bold pb-1">{mechanicName}</span>
                         </div>
                          <div className="flex justify-between items-end">
@@ -514,7 +486,8 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
                         <tbody>
                             <tr className="h-28 align-top">
                                 <td className="border-r border-black p-2 text-left">
-                                    <p className="font-bold text-sm mb-1">{customer?.companyName || customer?.name}</p>
+                                    <p className="font-bold text-sm mb-1">{customerName}</p>
+                                    {workAddress && <p className="mb-1">{workAddress}</p>}
                                     <p className="italic">{request.rentDetails}</p>
                                 </td>
                                 <td className="border-r border-black"></td>
@@ -584,5 +557,39 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
     document.body
   );
 };
+
+const WbSection: React.FC<{ title: string; hint?: string; warn?: boolean; children: React.ReactNode }> = ({ title, hint, warn, children }) => (
+  <fieldset className="space-y-2.5">
+    <legend className="w-full flex items-baseline justify-between mb-2.5">
+      <span className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">{title}</span>
+      {hint && <span className={`text-xs font-medium tabular ${warn ? 'text-error' : 'text-success'}`}>{hint}</span>}
+    </legend>
+    {children}
+  </fieldset>
+);
+
+const WbField: React.FC<{ label: string; value: string; onChange: (v: string) => void; required?: boolean; numeric?: boolean; placeholder?: string; autoComplete?: string }> =
+  ({ label, value, onChange, required, numeric, placeholder, autoComplete }) => (
+  <label className="block min-w-0">
+    <span className="block text-[11px] font-medium text-gray-500 dark:text-gray-400 mb-1 truncate">{label}{required && <span className="text-error"> *</span>}</span>
+    <input
+      type="text"
+      inputMode={numeric ? 'decimal' : undefined}
+      autoComplete={autoComplete || 'off'}
+      value={value}
+      placeholder={placeholder}
+      onChange={e => onChange(e.target.value)}
+      className={`field h-10 text-sm ${numeric ? 'tabular' : ''} ${required && !String(value || '').trim() ? 'border-warning/60 dark:border-warning/40' : ''}`}
+    />
+  </label>
+);
+
+const WbCheck: React.FC<{ label: string; checked: boolean; onChange: (v: boolean) => void }> = ({ label, checked, onChange }) => (
+  <label className={`flex items-center gap-2 h-10 px-3 rounded-xl border text-xs font-medium cursor-pointer select-none transition-colors ${checked ? 'border-success/40 bg-success/10 text-success-dark dark:text-emerald-300' : 'border-gray-200 dark:border-white/[0.08] text-gray-600 dark:text-gray-300'}`}>
+    <input type="checkbox" className="sr-only" checked={checked} onChange={e => onChange(e.target.checked)} />
+    <span className={`w-4 h-4 rounded flex items-center justify-center shrink-0 ${checked ? 'bg-success text-white' : 'border border-gray-300 dark:border-white/20'}`}>{checked && <Icons.Check size={12} strokeWidth={3} />}</span>
+    {label}
+  </label>
+);
 
 export default WaybillModal;

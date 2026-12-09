@@ -4,10 +4,13 @@ import { Equipment, EquipmentType } from '../types';
 import { Tooltip } from '../components/Tooltip';
 import { useLanguage } from '../context/LanguageContext';
 import { Icons } from '../components/Icons';
+import { ensureUploaded } from '../lib/photos';
+
+const MAX_PHOTOS = 10;
 
 interface EquipmentFormViewProps {
   initialData?: Equipment | null;
-  onSubmit: (data: Omit<Equipment, 'id'> | Equipment) => void;
+  onSubmit: (data: Omit<Equipment, 'id'> | Equipment) => void | Promise<void>;
   onCancel: () => void;
 }
 
@@ -18,7 +21,10 @@ export const EquipmentFormView: React.FC<EquipmentFormViewProps> = ({ initialDat
   const [type, setType] = useState<EquipmentType>(EquipmentType.HEAVY);
   const [price, setPrice] = useState('');
   const [description, setDescription] = useState('');
-  const [image, setImage] = useState<string | null>(null);
+  // Photos: public URLs or freshly picked files as data URLs (uploaded on save). First = cover.
+  const [photos, setPhotos] = useState<string[]>([]);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [city, setCity] = useState('');
 
   useEffect(() => {
@@ -27,7 +33,7 @@ export const EquipmentFormView: React.FC<EquipmentFormViewProps> = ({ initialDat
       setType(initialData.type);
       setPrice(initialData.pricePerHour.toString());
       setDescription(initialData.description);
-      setImage(initialData.imageUrl);
+      setPhotos(initialData.images && initialData.images.length ? initialData.images : (initialData.imageUrl ? [initialData.imageUrl] : []));
       setCity(initialData.city || '');
     } else {
       // Reset form for new entry
@@ -35,27 +41,36 @@ export const EquipmentFormView: React.FC<EquipmentFormViewProps> = ({ initialDat
       setType(EquipmentType.HEAVY);
       setPrice('');
       setDescription('');
-      setImage(null);
+      setPhotos([]);
       setCity('');
     }
   }, [initialData]);
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
+    const files = Array.from(e.target.files || []).slice(0, MAX_PHOTOS - photos.length);
+    files.forEach(file => {
       const reader = new FileReader();
-      reader.onloadend = () => {
-        setImage(reader.result as string);
-      };
+      reader.onloadend = () => setPhotos(prev => prev.length < MAX_PHOTOS ? [...prev, reader.result as string] : prev);
       reader.readAsDataURL(file);
-    }
+    });
+    e.target.value = '';
   };
+  const removePhoto = (i: number) => setPhotos(prev => prev.filter((_, j) => j !== i));
+  const makeCover = (i: number) => setPhotos(prev => [prev[i], ...prev.filter((_, j) => j !== i)]);
 
-  const handleSubmit = () => {
-    if (!name || !price) return;
-    
-    // Use existing image if not changed (when editing) or generate random if new
-    const imageUrl = image || `https://picsum.photos/400/300?random=${Date.now()}`;
+  const handleSubmit = async () => {
+    if (!name || !price || saving) return;
+    setSaving(true); setSaveError(null);
+    let images: string[];
+    try {
+      images = await ensureUploaded(photos);
+    } catch (err) {
+      console.error(err);
+      setSaveError('Не удалось загрузить фото. Проверьте интернет и попробуйте ещё раз.');
+      setSaving(false);
+      return;
+    }
+    const imageUrl = images[0] || '';
 
     const equipmentData = {
       name,
@@ -63,14 +78,16 @@ export const EquipmentFormView: React.FC<EquipmentFormViewProps> = ({ initialDat
       pricePerHour: Number(price),
       description: description || 'Новое оборудование',
       imageUrl,
+      images,
       isAvailable: initialData ? initialData.isAvailable : true,
       city
     };
 
-    if (initialData) {
-      onSubmit({ ...initialData, ...equipmentData });
-    } else {
-      onSubmit(equipmentData);
+    try {
+      if (initialData) await onSubmit({ ...initialData, ...equipmentData });
+      else await onSubmit(equipmentData);
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -89,20 +106,36 @@ export const EquipmentFormView: React.FC<EquipmentFormViewProps> = ({ initialDat
       </div>
 
       <form className="card p-5 sm:p-6 space-y-5" onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
-        {/* Photo */}
-        <div className="flex items-center gap-4">
-          <div className="w-24 h-[72px] rounded-xl flex items-center justify-center overflow-hidden bg-gray-100 dark:bg-surface-muted border border-dashed border-gray-300 dark:border-white/[0.07] text-gray-400 shrink-0">
-            {image ? <img src={image} alt="" className="w-full h-full object-cover" /> : <Icons.Truck size={28} />}
+        {/* Photos */}
+        <div>
+          <div className="flex items-baseline justify-between mb-2">
+            <span className="label mb-0">Фотографии</span>
+            <span className="text-xs text-gray-500 tabular">{photos.length} / {MAX_PHOTOS}</span>
           </div>
-          <div className="min-w-0">
-            <label className="inline-flex">
-              <input type="file" accept="image/*" className="sr-only" onChange={handleImageUpload} />
-              <span className="inline-flex items-center h-9 px-3.5 rounded-xl border border-gray-200 dark:border-white/[0.07] bg-white dark:bg-surface text-sm font-medium text-gray-700 dark:text-gray-200 cursor-pointer hover:bg-gray-50 dark:hover:bg-white/[0.05] transition-colors">
-                {image ? t('admin_equipment.image_change') : t('admin_equipment.image_upload')}
-              </span>
-            </label>
-            <p className="text-xs text-gray-500 mt-1.5 mb-0">{t('admin_equipment.supported_formats')}</p>
+          <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
+            {photos.map((src, i) => (
+              <div key={src.slice(-40) + i} className="relative aspect-[4/3] rounded-xl overflow-hidden bg-gray-100 dark:bg-surface-muted group">
+                <img src={src} alt={`Фото ${i + 1}`} className="w-full h-full object-cover text-transparent" />
+                {i === 0 && <span className="absolute left-1.5 bottom-1.5 badge bg-brand-yellow-500 text-gray-900 border-transparent">Обложка</span>}
+                <div className="absolute top-1.5 right-1.5 flex gap-1">
+                  {i > 0 && (
+                    <button type="button" onClick={() => makeCover(i)} title="Сделать обложкой" aria-label={`Сделать фото ${i + 1} обложкой`}
+                      className="w-7 h-7 rounded-full bg-black/55 text-white flex items-center justify-center backdrop-blur-sm"><Icons.Sparkles size={14} /></button>
+                  )}
+                  <button type="button" onClick={() => removePhoto(i)} title="Удалить" aria-label={`Удалить фото ${i + 1}`}
+                    className="w-7 h-7 rounded-full bg-black/55 text-white flex items-center justify-center backdrop-blur-sm"><Icons.X size={14} /></button>
+                </div>
+              </div>
+            ))}
+            {photos.length < MAX_PHOTOS && (
+              <label className="aspect-[4/3] rounded-xl border-2 border-dashed border-gray-300 dark:border-white/[0.12] flex flex-col items-center justify-center gap-1 text-gray-500 cursor-pointer hover:border-brand-yellow-500 hover:text-accent transition-colors">
+                <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" onChange={handleImageUpload} />
+                <Icons.Plus size={22} />
+                <span className="text-xs font-medium">{photos.length ? 'Ещё фото' : t('admin_equipment.image_upload')}</span>
+              </label>
+            )}
           </div>
+          <p className="text-xs text-gray-500 mt-2 mb-0">Первое фото будет обложкой. Фото сжимаются автоматически перед загрузкой.</p>
         </div>
 
         <div>
@@ -142,9 +175,14 @@ export const EquipmentFormView: React.FC<EquipmentFormViewProps> = ({ initialDat
           <textarea id="eq-desc" rows={4} placeholder="Гос. номер, год выпуска, грузоподъёмность…" className="field h-auto py-3 resize-y" value={description} onChange={(e) => setDescription(e.target.value)} />
         </div>
 
+        {saveError && (
+          <div role="alert" className="flex items-start gap-2 text-sm text-error-dark dark:text-red-300 bg-error/10 border border-error/20 p-3 rounded-xl">
+            <Icons.Alert size={16} className="mt-0.5 shrink-0" />{saveError}
+          </div>
+        )}
         <div className="flex flex-col-reverse sm:flex-row gap-3 pt-1">
           <Button type="button" variant="secondary" onClick={onCancel} className="sm:flex-1">{t('common.cancel')}</Button>
-          <Button type="submit" variant="primary" className="sm:flex-[2]">
+          <Button type="submit" variant="primary" className="sm:flex-[2]" isLoading={saving} disabled={saving}>
             {initialData ? t('admin_equipment.save_btn') : t('admin_equipment.add_btn')}
           </Button>
         </div>
