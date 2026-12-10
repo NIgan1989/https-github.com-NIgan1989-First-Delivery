@@ -4,6 +4,8 @@ import { User, UserRole, RentRequest, RequestStatus, EquipmentType, Equipment } 
 import { updateProfile } from '../services/supabase';
 import { useLanguage } from '../context/LanguageContext';
 import { Icons } from '../components/Icons';
+import { findGroupCompany } from '../lib/companyGroup';
+import { CompanyPicker } from '../components/CompanyPicker';
 
 interface ProfileViewProps {
   user: User | null;
@@ -44,6 +46,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   const [city, setCity] = useState('');
 
   const isAdmin = user?.role === UserRole.ADMIN;
+  // Live: recognized from the e-mail or from what is typed in «Компания»
+  const group = findGroupCompany({ email: email || user?.email, companyName });
 
   useEffect(() => {
     if (user) {
@@ -198,7 +202,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         <header className="page-header">
             <div>
               <h1 className="page-title">{t('profile.title')}</h1>
-              <p className="page-subtitle">{isAdmin ? t('profile.role_admin') : t('profile.role_partner')}{companyName ? ` · ${companyName}` : ''}</p>
+              <p className="page-subtitle">{isAdmin ? t('profile.role_admin') : group ? t('prof.group_employee') : t('profile.role_partner')}{companyName ? ` · ${companyName}` : ''}</p>
             </div>
         </header>
 
@@ -218,7 +222,16 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             <div className="min-w-0 flex-1">
                 <h2 className="text-lg sm:text-xl font-semibold m-0 truncate">{name}</h2>
                 <p className="text-sm text-gray-500 dark:text-gray-400 m-0 truncate">{email}</p>
-                <span className="badge badge-warning mt-2">{isAdmin ? t('profile.role_admin') : t('profile.role_partner')}</span>
+                <div className="flex flex-wrap gap-1.5 mt-2">
+                  {(isAdmin || !group) && <span className="badge badge-warning">{isAdmin ? t('profile.role_admin') : t('profile.role_partner')}</span>}
+                  {group ? (
+                    <span className="badge badge-success" title={t(group.by === 'email' ? 'prof.group_by_email' : 'prof.group_by_company')} data-testid="group-badge">
+                      <Icons.CheckCircle size={12} />{t('prof.group_employee')}
+                    </span>
+                  ) : !isAdmin && (
+                    <span className="badge badge-neutral">{t('prof.external')}</span>
+                  )}
+                </div>
             </div>
             {!isEditing && (
               <Button variant="secondary" size="sm" onClick={() => setIsEditing(true)} leftIcon={<Icons.Edit size={14} />} className="hidden sm:inline-flex">
@@ -231,10 +244,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         <section className="card mt-4 overflow-hidden">
           {isEditing ? (
             <div className="p-5 sm:p-6 space-y-4">
-              {fields.map(f => (
+              {fields.map(f => f.key === 'company' ? (
+                <CompanyPicker key={f.key} id="pf-company" label={f.label} value={companyName} onChange={setCompanyName} email={email || user?.email} />
+              ) : (
                 <div key={f.key}>
                   <label htmlFor={`pf-${f.key}`} className="label">{f.label}</label>
-                  <input id={`pf-${f.key}`} type={f.type || 'text'} inputMode={f.type === 'tel' ? 'tel' : undefined} autoComplete={({ name: 'name', job: 'organization-title', company: 'organization', city: 'address-level2', phone: 'tel' } as Record<string, string>)[f.key]} value={f.value} placeholder={f.placeholder} onChange={e => f.set && f.set(e.target.value)} className="field" />
+                  <input id={`pf-${f.key}`} type={f.type || 'text'} inputMode={f.type === 'tel' ? 'tel' : undefined} autoComplete={({ name: 'name', job: 'organization-title', city: 'address-level2', phone: 'tel' } as Record<string, string>)[f.key]} value={f.value} placeholder={f.placeholder} onChange={e => f.set && f.set(e.target.value)} className="field" />
                 </div>
               ))}
               <div className="flex gap-3 pt-2">
@@ -249,7 +264,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               {fields.map(f => (
                 <div key={f.key} className="flex items-center justify-between gap-4 px-5 sm:px-6 py-3.5">
                   <dt className="text-sm text-gray-500 dark:text-gray-400">{f.label}</dt>
-                  <dd className={`text-sm text-right truncate ${f.value ? 'text-gray-900 dark:text-gray-100 font-medium' : 'text-gray-400'}`}>{f.value || t('ui.not_specified')}</dd>
+                  <dd className={`text-sm text-right truncate ${f.value ? 'text-gray-900 dark:text-gray-100 font-medium' : 'text-gray-400'}`}>{f.value || (f.key === 'company' && group ? group.company.name : t('ui.not_specified'))}</dd>
                 </div>
               ))}
               <div className="flex items-center justify-between gap-4 px-5 sm:px-6 py-3.5">

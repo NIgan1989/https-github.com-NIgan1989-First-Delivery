@@ -334,6 +334,14 @@ export const pages: Record<string, Record<string, Entry>> = {
     col_status: ['Статус', 'Күйі', 'Status'],
     col_actions: ['Действия', 'Әрекеттер', 'Actions'],
   },
+  company: {
+    choose: ['Выберите компанию', 'Компанияны таңдаңыз', 'Choose a company'],
+    group: ['Наша группа компаний', 'Біздің компаниялар тобы', 'Our group of companies'],
+    other: ['Другая компания…', 'Басқа компания…', 'Another company…'],
+    other_name: ['Название компании', 'Компания атауы', 'Company name'],
+    hint_group: ['Сотрудник группы компаний · {name}', 'Компаниялар тобының қызметкері · {name}', 'Group employee · {name}'],
+    hint_partner: ['Будете отмечены как партнёр', 'Серіктес ретінде белгіленесіз', 'You will be marked as a partner'],
+  },
   prof: {
     change_photo: ['Изменить фото', 'Фотоны өзгерту', 'Change photo'],
     verified: ['Подтвержден', 'Расталған', 'Verified'],
@@ -341,6 +349,10 @@ export const pages: Record<string, Record<string, Entry>> = {
     support_sub: ['WhatsApp, звонок, частые вопросы', 'WhatsApp, қоңырау, жиі сұрақтар', 'WhatsApp, phone, FAQ'],
     favs: ['Избранное', 'Таңдаулылар', 'Favorites'],
     favs_sub: ['Сохранённая техника', 'Сақталған техника', 'Saved equipment'],
+    group_employee: ['Сотрудник группы компаний', 'Компаниялар тобының қызметкері', 'Group employee'],
+    group_by_email: ['Распознан по корпоративной почте', 'Корпоративтік пошта бойынша танылды', 'Recognized by corporate email'],
+    group_by_company: ['Распознан по названию компании', 'Компания атауы бойынша танылды', 'Recognized by company name'],
+    external: ['Внешний партнёр', 'Сыртқы серіктес', 'External partner'],
   },
   fleetadm: {
     migrate_failed: ['Не удалось перенести фото «{name}». Попробуйте ещё раз.', '«{name}» фотосын көшіру мүмкін болмады. Қайталап көріңіз.', 'Could not move the photos of «{name}». Please try again.'],
@@ -367,6 +379,7 @@ export const pages: Record<string, Record<string, Entry>> = {
     desc_ph: ['Гос. номер, год выпуска, грузоподъёмность…', 'Мем. нөмірі, шыққан жылы, жүк көтергіштігі…', 'Plate number, year, lifting capacity…'],
   },
   dash: {
+    group_badge: ['Группа компаний', 'Компаниялар тобы', 'Group'],
     records: ['{n} записей', '{n} жазба', '{n} records'],
     csv_status: ['Статус', 'Күйі', 'Status'],
     csv_equipment: ['Техника', 'Техника', 'Equipment'],

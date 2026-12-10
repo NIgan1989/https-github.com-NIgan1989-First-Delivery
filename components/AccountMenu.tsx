@@ -6,6 +6,7 @@ import { ThemePicker } from './ThemePicker';
 import { Theme } from '../lib/theme';
 import { useLanguage } from '../context/LanguageContext';
 import { SUPPORT_WHATSAPP_URL } from './navItems';
+import { findGroupCompany } from '../lib/companyGroup';
 
 interface Props {
   user: User;
@@ -26,7 +27,7 @@ export const AccountMenu: React.FC<Props> = ({ user, isAdmin, onNavigate, onLogo
         <Avatar user={user} size={40} />
         <span className="min-w-0">
           <span className="block text-sm font-semibold text-gray-900 truncate">{user.name}</span>
-          <span className="block text-xs text-gray-500 truncate">{isAdmin ? t('ui.admin') : user.companyName || t('ui.partner')}</span>
+          <span className="block text-xs text-gray-500 truncate">{isAdmin ? t('ui.admin') : user.companyName || findGroupCompany(user)?.company.name || t('ui.partner')}</span>
         </span>
       </button>
       <div className="h-px bg-gray-100 my-1.5" />

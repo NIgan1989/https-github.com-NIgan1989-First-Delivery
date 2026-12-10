@@ -7,6 +7,7 @@ import { Logo, LogoMark } from '../components/Logo';
 import { Icons } from '../components/Icons';
 import { SUPPORT_WHATSAPP_URL } from '../components/navItems';
 import { useLanguage } from '../context/LanguageContext';
+import { CompanyPicker } from '../components/CompanyPicker';
 
 const ADMIN_EMAILS = [
   'aidar.karabalayev@firstdelivery.kz',
@@ -266,7 +267,7 @@ export const LoginView: React.FC = () => {
             {isSignUp && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Input id="name" name="name" label={t('login.name')} required type="text" placeholder={t('login.name_ph')} value={name} autoComplete="name" onChange={e => setName(e.target.value)} />
-                <Input id="company" name="company" label={t('login.company')} required type="text" placeholder={t('login.company_ph')} value={companyName} autoComplete="organization" onChange={e => setCompanyName(e.target.value)} />
+                <CompanyPicker id="company" label={t('login.company')} required value={companyName} onChange={setCompanyName} email={email} />
               </div>
             )}
 

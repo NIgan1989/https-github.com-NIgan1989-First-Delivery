@@ -94,7 +94,7 @@ async function partnerFlow(browser, mobile) {
     await page.getByRole('tab').nth(1).click(); await page.waitForTimeout(300);
     expect(await page.locator('#name').isVisible(), 'нет поля имени');
     await shot(page, P + '03-signup');
-    await page.fill('#name', 'Тест Тестов'); await page.fill('#company', 'ТОО Тест');
+    await page.fill('#name', 'Тест Тестов'); await page.selectOption('#company', '__other'); await page.fill('#company-other', 'ТОО Тест');
     await page.fill('#email', 'new.user@test.kz'); await page.fill('#password', 'test1234');
     await page.click('button[type=submit]'); await page.waitForTimeout(1500);
     const t = await text(page); expect(/Регистрация успешна/.test(t), 'нет сообщения об успешной регистрации');
@@ -306,6 +306,24 @@ async function partnerFlow(browser, mobile) {
     await page.getByRole('button', { name: /Сохранить/ }).click(); await page.waitForTimeout(1000);
     const p = fake.db.tables.profiles.find(x => x.id === 'u-p1'); note('имя в базе: ' + p.name);
     expect(p.name.includes('изм.'), 'профиль не сохранён');
+  });
+  await step(page, tag + 'Профиль: сотрудник группы компаний', async () => {
+    expect(await page.getByText('Внешний партнёр').first().isVisible(), 'нет отметки «Внешний партнёр»');
+    await page.getByRole('button', { name: /Редактировать профиль|Редактировать/i }).first().click(); await page.waitForTimeout(300);
+    expect(await page.locator('#pf-company-other').inputValue() === 'ТОО СпецСтрой', 'своя компания не показана в поле «Другая»');
+    await page.selectOption('#pf-company', 'AVC Group'); await page.waitForTimeout(150);
+    expect(/Сотрудник группы компаний · AVC Group/.test(await text(page)), 'нет подсказки о группе компаний');
+    await shot(page, P + '14b-company-picker');
+    await page.getByRole('button', { name: /Сохранить/ }).click(); await page.waitForTimeout(1000);
+    const p = fake.db.tables.profiles.find(x => x.id === 'u-p1');
+    expect(p.company_name === 'AVC Group', 'компания не сохранена: ' + p.company_name);
+    expect(await page.getByTestId('group-badge').isVisible(), 'нет отметки «Сотрудник группы компаний»');
+    await shot(page, P + '14c-group-employee');
+    // back to the external company
+    await page.getByRole('button', { name: /Редактировать профиль|Редактировать/i }).first().click(); await page.waitForTimeout(300);
+    await page.selectOption('#pf-company', '__other'); await page.fill('#pf-company-other', 'ТОО СпецСтрой');
+    await page.getByRole('button', { name: /Сохранить/ }).click(); await page.waitForTimeout(1000);
+    expect(fake.db.tables.profiles.find(x => x.id === 'u-p1').company_name === 'ТОО СпецСтрой', 'компания не вернулась');
   });
   await step(page, tag + 'Профиль: моя статистика', async () => {
     await page.getByText(/Моя статистика|Статистика/).first().click(); await page.waitForTimeout(400);

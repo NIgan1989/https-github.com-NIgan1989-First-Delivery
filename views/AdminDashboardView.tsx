@@ -9,6 +9,7 @@ import { getAllProfiles, updateWaybillDataInDb } from '../services/supabase';
 import { Icons } from '../components/Icons';
 import { maintenanceDue, downloadCsv, hoursOf } from '../lib/rental';
 import { useLanguage } from '../context/LanguageContext';
+import { findGroupCompany, isGroupEmployee } from '../lib/companyGroup';
 
 interface AdminDashboardViewProps {
   requests: RentRequest[];
@@ -314,12 +315,15 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                         <div className="flex-1 min-w-0">
                             <div className="flex justify-between items-start mb-1">
                                 <h4 className="font-semibold text-gray-900 dark:text-gray-100 text-base m-0">{u.name}</h4>
-                                <span className={`badge ${u.role === UserRole.PARTNER ? 'badge-neutral' : 'badge-warning'}`}>
-                                    {u.role === UserRole.PARTNER ? t('dash.partner') : t('dash.admin')}
+                                <span className="flex flex-wrap justify-end gap-1.5">
+                                    {isGroupEmployee(u) && <span className="badge badge-success">{t('dash.group_badge')}</span>}
+                                    <span className={`badge ${u.role === UserRole.PARTNER ? 'badge-neutral' : 'badge-warning'}`}>
+                                        {u.role === UserRole.PARTNER ? t('dash.partner') : t('dash.admin')}
+                                    </span>
                                 </span>
                             </div>
                             <div className="text-sm text-gray-500 mb-2">
-                                {u.jobTitle ? <span className="font-medium text-gray-700 dark:text-gray-300">{u.jobTitle}</span> : t('dash.no_job')} · {u.companyName || t('dash.no_company')}
+                                {u.jobTitle ? <span className="font-medium text-gray-700 dark:text-gray-300">{u.jobTitle}</span> : t('dash.no_job')} · {u.companyName || findGroupCompany(u)?.company.name || t('dash.no_company')}
                             </div>
                             <div className="text-xs text-gray-400 mb-2 flex items-center gap-1">
                                 <svg xmlns="http://www.w3.org/2000/svg" className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
