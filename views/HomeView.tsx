@@ -72,11 +72,10 @@ export const HomeView: React.FC<TodayProps> = ({ user, requests, equipmentList, 
   const firstName = (user.name || '').split(' ')[0];
   const now = new Date();
 
-  const pending = useMemo(
-    () => requests.filter(r => r.status === RequestStatus.PENDING && new Date(r.endDate) > now).sort((a, b) => +new Date(a.startDate) - +new Date(b.startDate)),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [requests],
-  );
+  // Not memoized: depends on the clock, and the app re-renders every minute
+  const pending = requests
+    .filter(r => r.status === RequestStatus.PENDING && new Date(r.endDate) > now)
+    .sort((a, b) => +new Date(a.startDate) - +new Date(b.startDate));
   const starts = requests.filter(r => r.status === RequestStatus.APPROVED && sameDay(new Date(r.startDate), now));
   const returns = requests.filter(r => r.status === RequestStatus.APPROVED && sameDay(new Date(r.endDate), now));
   const maint = equipmentList.filter(e => maintenanceDue(e).overdue);
