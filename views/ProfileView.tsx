@@ -205,7 +205,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     {avatar ? <img src={avatar} className="w-full h-full object-cover" alt="" /> : (name ? name[0].toUpperCase() : 'U')}
                 </div>
                 {isEditing && (
-                    <label className="absolute inset-0 bg-black/55 flex items-center justify-center cursor-pointer rounded-2xl text-white" aria-label="Изменить фото">
+                    <label className="absolute inset-0 bg-black/55 flex items-center justify-center cursor-pointer rounded-2xl text-white" aria-label={t('prof.change_photo')}>
                         <Icons.Edit size={18} />
                         <input type="file" className="hidden" accept="image/*" onChange={handleAvatarChange} />
                     </label>
@@ -245,14 +245,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               {fields.map(f => (
                 <div key={f.key} className="flex items-center justify-between gap-4 px-5 sm:px-6 py-3.5">
                   <dt className="text-sm text-gray-500 dark:text-gray-400">{f.label}</dt>
-                  <dd className={`text-sm text-right truncate ${f.value ? 'text-gray-900 dark:text-gray-100 font-medium' : 'text-gray-400'}`}>{f.value || 'Не указано'}</dd>
+                  <dd className={`text-sm text-right truncate ${f.value ? 'text-gray-900 dark:text-gray-100 font-medium' : 'text-gray-400'}`}>{f.value || t('ui.not_specified')}</dd>
                 </div>
               ))}
               <div className="flex items-center justify-between gap-4 px-5 sm:px-6 py-3.5">
                 <dt className="text-sm text-gray-500 dark:text-gray-400">{t('auth.email')}</dt>
                 <dd className="text-sm text-right flex items-center gap-2 min-w-0">
                   <span className="truncate text-gray-900 dark:text-gray-100 font-medium">{email}</span>
-                  <Icons.CheckCircle size={16} className="text-success shrink-0" aria-label="Подтвержден" />
+                  <Icons.CheckCircle size={16} className="text-success shrink-0" aria-label={t('prof.verified')} />
                 </dd>
               </div>
             </dl>
@@ -271,8 +271,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             ...(!isAdmin
               ? [{ id: 'stats', label: t('analytics.my_stats'), sub: t('analytics.partner_desc'), icon: <Icons.BarChart size={19} />, tint: 'bg-brand-100 text-brand-700', run: () => setViewMode('ANALYTICS') }]
               : []),
-            { id: 'settings', label: 'Настройки', sub: 'Тема, язык, приложение', icon: <Icons.Settings size={19} />, tint: 'bg-gray-100 text-gray-600', run: () => onNavigate?.('settings') },
-            { id: 'support', label: 'Помощь', sub: 'WhatsApp, звонок, частые вопросы', icon: <Icons.Help size={19} />, tint: 'bg-emerald-50 text-emerald-600', run: () => onNavigate?.('support') },
+            { id: 'settings', label: t('page.settings'), sub: t('prof.settings_sub'), icon: <Icons.Settings size={19} />, tint: 'bg-gray-100 text-gray-600', run: () => onNavigate?.('settings') },
+            { id: 'support', label: t('page.support'), sub: t('prof.support_sub'), icon: <Icons.Help size={19} />, tint: 'bg-emerald-50 text-emerald-600', run: () => onNavigate?.('support') },
           ].map(m => (
             <button key={m.id} onClick={m.run} className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-gray-50 active:bg-gray-100 transition-colors">
               <span className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${m.tint}`}>{m.icon}</span>

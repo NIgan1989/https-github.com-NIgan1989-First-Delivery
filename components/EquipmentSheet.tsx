@@ -20,12 +20,11 @@ interface Props {
 
 /** Equipment detail: photo, description, 2-week availability, and for admins rental + service history */
 export const EquipmentSheet: React.FC<Props> = ({ equipment, requests, isAdmin, onClose, onRent, onEdit }) => {
-  const { t, language } = useLanguage();
+  const { t, language, locale } = useLanguage();
   const { isFav, toggle } = useFavorites();
   const fav = isFav(equipment.id);
   const name = language === 'kz' ? (equipment.name_kz || equipment.name) : language === 'en' ? (equipment.name_en || equipment.name) : equipment.name;
   const desc = language === 'kz' ? (equipment.description_kz || equipment.description) : language === 'en' ? (equipment.description_en || equipment.description) : equipment.description;
-  const locale = language === 'en' ? 'en-US' : language === 'kz' ? 'kk-KZ' : 'ru-RU';
   const typeLabel = { [EquipmentType.HEAVY]: t('catalog.category_heavy'), [EquipmentType.LIGHT]: t('catalog.category_light'), [EquipmentType.CARS]: t('catalog.category_cars') }[equipment.type];
 
   const history = requests
@@ -35,7 +34,7 @@ export const EquipmentSheet: React.FC<Props> = ({ equipment, requests, isAdmin, 
   const totalMoney = history.reduce((s, r) => s + r.totalPrice, 0);
   const maint = maintenanceDue(equipment);
 
-  const waText = encodeURIComponent(`Здравствуйте! Вопрос по технике «${equipment.name}».`);
+  const waText = encodeURIComponent(t('ui.wa_equipment', { name: equipment.name }));
 
   useBackToClose(onClose);
   const { sheetRef, handlers } = useDragToClose(onClose);
@@ -66,7 +65,7 @@ export const EquipmentSheet: React.FC<Props> = ({ equipment, requests, isAdmin, 
                   className="w-10 h-10 rounded-full bg-black/40 backdrop-blur-md text-white flex items-center justify-center">
                   <Icons.Heart size={18} className={fav ? 'fill-rose-500 text-rose-500' : ''} />
                 </button>
-                <button onClick={onClose} aria-label="Закрыть" className="w-10 h-10 rounded-full bg-black/40 backdrop-blur-md text-white flex items-center justify-center">
+                <button onClick={onClose} aria-label={t('ui.close')} className="w-10 h-10 rounded-full bg-black/40 backdrop-blur-md text-white flex items-center justify-center">
                   <Icons.X size={18} />
                 </button>
               </div>
@@ -108,22 +107,22 @@ export const EquipmentSheet: React.FC<Props> = ({ equipment, requests, isAdmin, 
                 <div className="grid grid-cols-3 gap-2">
                   <div className="rounded-2xl bg-gray-50 dark:bg-white/[0.04] p-3">
                     <div className="text-lg font-bold tabular">{history.length}</div>
-                    <div className="text-xs text-gray-500">аренд</div>
+                    <div className="text-xs text-gray-500">{t('sheet.rentals')}</div>
                   </div>
                   <div className="rounded-2xl bg-gray-50 dark:bg-white/[0.04] p-3">
                     <div className="text-lg font-bold tabular">{totalHours}</div>
-                    <div className="text-xs text-gray-500">часов</div>
+                    <div className="text-xs text-gray-500">{t('sheet.hours')}</div>
                   </div>
                   <div className="rounded-2xl bg-gray-50 dark:bg-white/[0.04] p-3">
                     <div className="text-lg font-bold tabular truncate">{totalMoney.toLocaleString('ru-RU')}</div>
-                    <div className="text-xs text-gray-500">₸ выручка</div>
+                    <div className="text-xs text-gray-500">{t('sheet.revenue')}</div>
                   </div>
                 </div>
 
                 <div className={`flex items-center justify-between gap-3 rounded-2xl p-3.5 ${maint.overdue ? 'bg-error/10 text-error-dark dark:text-red-300' : 'bg-gray-50 dark:bg-white/[0.04]'}`}>
                   <span className="flex items-center gap-2 text-sm"><Icons.Wrench size={16} />{maint.overdue ? t('x.maint_overdue') : t('x.maint_last')}</span>
                   <span className="text-sm font-semibold tabular">
-                    {equipment.lastMaintenanceDate ? `${new Date(equipment.lastMaintenanceDate).toLocaleDateString(locale)} · ${maint.days} дн.` : '—'}
+                    {equipment.lastMaintenanceDate ? `${new Date(equipment.lastMaintenanceDate).toLocaleDateString(locale)} · ${t('sheet.days', { n: maint.days })}` : '—'}
                   </span>
                 </div>
 

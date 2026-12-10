@@ -61,7 +61,7 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
           case EquipmentType.HEAVY: return t('catalog.category_heavy');
           case EquipmentType.LIGHT: return t('catalog.category_light');
           case EquipmentType.CARS: return t('catalog.category_cars');
-          default: return 'Техника';
+          default: return t('ui.equipment');
       }
   };
 

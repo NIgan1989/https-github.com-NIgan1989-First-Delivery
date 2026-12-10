@@ -1,4 +1,5 @@
 import React, { useId } from 'react';
+import { useLanguage } from '../context/LanguageContext';
 
 /**
  * First Delivery corporate mark (Dec 2026).
@@ -72,9 +73,14 @@ export const Logo: React.FC<LogoProps> = ({ size = 40, showTagline = false, tagl
         <div
           className={`mt-1 text-[11px] font-medium ${inverted ? 'text-white/55' : 'text-gray-500 dark:text-gray-400'}`}
         >
-          {tagline || 'Аренда спецтехники'}
+          {tagline || <DefaultTagline />}
         </div>
       )}
     </div>
   </div>
 );
+
+const DefaultTagline: React.FC = () => {
+  const { t } = useLanguage();
+  return <>{t('ui.tagline')}</>;
+};

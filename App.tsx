@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { NavBar } from './components/NavBar';
 import { TopBar } from './components/TopBar';
 import { CommandPalette } from './components/CommandPalette';
-import { PAGE_TITLES, PARENT_TAB } from './components/navItems';
+import { pageTitle, PARENT_TAB } from './components/navItems';
 import { useTheme } from './lib/theme';
 import { useNotices } from './lib/notifications';
 import { RentModal } from './components/RentModal';
@@ -43,7 +43,10 @@ import { HomeView } from './views/HomeView';
 import { NotificationsView } from './views/NotificationsView';
 import { SettingsView } from './views/SettingsView';
 import { SupportView } from './views/SupportView';
-import { LanguageProvider } from './context/LanguageContext';
+import { LanguageProvider, useLanguage, translate, getLanguage } from './context/LanguageContext';
+
+/** Translate in the current language; safe inside long-lived closures (realtime callbacks). */
+const tr = (key: string, vars?: Record<string, string | number>) => translate(getLanguage(), key, vars);
 
 const ADMIN_EMAILS = [
   'aidar.karabalayev@firstdelivery.kz',
@@ -107,6 +110,7 @@ const AppContent: React.FC = () => {
   
   // Theme: white or neutral (dark theme removed)
   const { theme, setTheme } = useTheme();
+  const { language } = useLanguage();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [catalogFav, setCatalogFav] = useState(false);
   
@@ -211,8 +215,8 @@ const AppContent: React.FC = () => {
 
   // Browser tab title follows the screen
   useEffect(() => {
-    document.title = `${PAGE_TITLES[view] || 'First Delivery'} · First Delivery`;
-  }, [view]);
+    document.title = `${pageTitle(view, language) || 'First Delivery'} · First Delivery`;
+  }, [view, language]);
 
   // Load Public Data (Equipment) immediately
   const loadEquipment = async () => {
@@ -259,7 +263,7 @@ const AppContent: React.FC = () => {
       // And auto-disable loading after 5 seconds to prevent infinite spinner
       if (loading && isMounted) {
          console.log('⏳ Slow loading detected, showing text...');
-         setLoadingText('Загрузка данных...');
+         setLoadingText(tr('app.loading_data'));
          
          // Failsafe: if still loading after 20s total, force stop loading
          setTimeout(() => {
@@ -363,12 +367,12 @@ const AppContent: React.FC = () => {
           if (eventType === 'UPDATE' && newRecord.user_id === currentUserId) {
              if (newRecord.status !== oldRecord.status) {
                  const statusMap: Record<string, string> = {
-                     'APPROVED': 'ОДОБРЕНА ✅',
-                     'REJECTED': 'ОТКЛОНЕНА ❌',
-                     'PENDING': 'НА РАССМОТРЕНИИ ⏳'
+                     'APPROVED': tr('app.st_approved'),
+                     'REJECTED': tr('app.st_rejected'),
+                     'PENDING': tr('app.st_pending')
                  };
                  const statusText = statusMap[newRecord.status] || newRecord.status;
-                 showToast(`Статус вашей заявки обновлен: ${statusText}`, 'info');
+                 showToast(tr('app.status_changed', { status: statusText }), 'info');
              }
           }
 
@@ -451,10 +455,10 @@ const AppContent: React.FC = () => {
         // Profile missing in DB. Create it.
         const newProfileState = {
             id: authUser.id,
-            name: authUser.user_metadata?.full_name || authUser.email?.split('@')[0] || 'Пользователь',
+            name: authUser.user_metadata?.full_name || authUser.email?.split('@')[0] || tr('ui.user'),
             email: authUser.email,
             role: isActualAdmin ? UserRole.ADMIN : UserRole.PARTNER,
-            companyName: 'Новый Пользователь',
+            companyName: tr('app.new_user_company'),
             phone: ''
         };
 
@@ -530,9 +534,9 @@ const AppContent: React.FC = () => {
       setSelectedEquipment(null);
       setEditingRequest(null);
       loadRequests();
-      showToast(editingRequest ? "Заявка успешно обновлена" : "Заявка успешно создана", "success");
+      showToast(editingRequest ? tr('app.req_updated') : tr('app.req_created'), "success");
     } catch (error) {
-      showToast("Ошибка при сохранении заявки", "error");
+      showToast(tr('app.req_save_error'), "error");
     }
   };
 
@@ -540,10 +544,9 @@ const AppContent: React.FC = () => {
     try {
       await updateRequestStatusInDb(reqId, status);
       loadRequests();
-      const statusText = status === RequestStatus.APPROVED ? 'одобрена' : status === RequestStatus.REJECTED ? 'отклонена' : 'обновлена';
-      showToast(`Заявка успешно ${statusText}`, status === RequestStatus.REJECTED ? 'warning' : 'success');
+      showToast(tr(status === RequestStatus.APPROVED ? 'app.req_approved' : status === RequestStatus.REJECTED ? 'app.req_rejected' : 'app.req_status_updated'), status === RequestStatus.REJECTED ? 'warning' : 'success');
     } catch (e) {
-      showToast("Ошибка обновления статуса", "error");
+      showToast(tr('app.status_error'), "error");
     }
   };
 
@@ -552,7 +555,7 @@ const AppContent: React.FC = () => {
     if (item) {
        await updateEquipmentInDb({ ...item, isAvailable: !currentStatus });
        loadEquipment();
-       showToast(`Статус техники "${item.name}" обновлен`, "info");
+       showToast(tr('app.eq_status', { name: item.name }), "info");
     }
   };
 
@@ -560,9 +563,9 @@ const AppContent: React.FC = () => {
     try {
       await createEquipment(item);
       loadEquipment();
-      showToast("Техника успешно добавлена", "success");
+      showToast(tr('app.eq_added'), "success");
     } catch (e) {
-      showToast("Ошибка при добавлении техники", "error");
+      showToast(tr('app.eq_add_error'), "error");
     }
   };
 
@@ -570,20 +573,20 @@ const AppContent: React.FC = () => {
     try {
       await updateEquipmentInDb(item);
       loadEquipment();
-      showToast("Данные техники обновлены", "success");
+      showToast(tr('app.eq_updated'), "success");
     } catch (e) {
-      showToast("Ошибка обновления техники", "error");
+      showToast(tr('app.eq_update_error'), "error");
     }
   };
 
   const handleDeleteEquipment = async (id: string) => {
-    if (!window.confirm("Удалить технику?")) return;
+    if (!window.confirm(tr('app.eq_delete_confirm'))) return;
     try {
       await deleteEquipmentFromDb(id);
       loadEquipment();
-      showToast("Техника удалена", "warning");
+      showToast(tr('app.eq_deleted'), "warning");
     } catch (e) {
-      showToast("Ошибка при удалении", "error");
+      showToast(tr('app.eq_delete_error'), "error");
     }
   };
 
@@ -592,7 +595,7 @@ const AppContent: React.FC = () => {
     if (item) {
        await updateEquipmentInDb({ ...item, aiSummary: text });
        loadEquipment();
-       showToast("AI-анализ сохранен", "success");
+       showToast(tr('app.ai_saved'), "success");
     }
   };
 
@@ -640,7 +643,7 @@ const AppContent: React.FC = () => {
   };
 
   const computedEquipmentList = getComputedEquipmentList();
-  const notices = useNotices(requests, equipmentList, user?.id || '', user?.role === UserRole.ADMIN);
+  const notices = useNotices(requests, equipmentList, user?.id || '', user?.role === UserRole.ADMIN, language);
   const pendingCount = requests.filter(r => r.status === RequestStatus.PENDING && new Date(r.endDate) > new Date()).length;
 
   if (loading) {
@@ -748,8 +751,8 @@ const AppContent: React.FC = () => {
             />
           )}
           {(view === 'my_requests' || view === 'calendar') && (
-            <div className="segmented mb-5" role="tablist" aria-label="Вид">
-              {[['my_requests', 'Список', Icons.List], ['calendar', 'Календарь', Icons.Calendar]].map(([id, label, Icon]: any) => (
+            <div className="segmented mb-5" role="tablist" aria-label={tr('app.view')}>
+              {[['my_requests', tr('app.list'), Icons.List], ['calendar', tr('page.calendar'), Icons.Calendar]].map(([id, label, Icon]: any) => (
                 <button key={id} role="tab" aria-selected={view === id} onClick={() => navigate(id)} className={`segmented-item ${view === id ? 'segmented-item-active' : ''}`}>
                   <Icon size={16} />{label}
                 </button>
@@ -766,7 +769,7 @@ const AppContent: React.FC = () => {
               onRepeat={(req) => {
                 const eq = equipmentList.find(e => e.id === req.equipmentId);
                 if (eq) { setEditingRequest(null); setSelectedEquipment(eq); }
-                else showToast('Эта техника больше не доступна', 'warning');
+                else showToast(tr('app.eq_unavailable'), 'warning');
               }}
             />
           )}

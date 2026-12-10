@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Equipment, RentRequest, RequestStatus } from '../types';
+import { useLanguage } from '../context/LanguageContext';
 
 interface Props {
   equipmentList: Equipment[];
@@ -12,6 +13,7 @@ const DAY_W = 34; // px per day column
 
 /** Gantt-style fleet load for one month: a row per machine, a bar per booking */
 export const FleetTimeline: React.FC<Props> = ({ equipmentList, requests, year, month }) => {
+  const { t, locale } = useLanguage();
   const NAME_W = typeof window !== 'undefined' && window.innerWidth < 640 ? 128 : 176;
   const scroller = useRef<HTMLDivElement>(null);
   const daysInMonth = new Date(year, month + 1, 0).getDate();
@@ -45,7 +47,7 @@ export const FleetTimeline: React.FC<Props> = ({ equipmentList, requests, year, 
         <div style={{ width: NAME_W + daysInMonth * DAY_W }}>
           {/* Day header */}
           <div className="flex border-b border-gray-200/80 dark:border-white/[0.07] sticky top-0 bg-white dark:bg-surface z-[2]">
-            <div className="shrink-0 sticky left-0 z-[3] bg-white dark:bg-surface px-4 py-2 text-xs font-medium text-gray-500 border-r border-gray-100 dark:border-white/[0.06]" style={{ width: NAME_W }}>Техника · загрузка</div>
+            <div className="shrink-0 sticky left-0 z-[3] bg-white dark:bg-surface px-4 py-2 text-xs font-medium text-gray-500 border-r border-gray-100 dark:border-white/[0.06]" style={{ width: NAME_W }}>{t('fleet.head')}</div>
             {Array.from({ length: daysInMonth }, (_, i) => {
               const d = new Date(year, month, i + 1);
               const weekend = d.getDay() === 0 || d.getDay() === 6;
@@ -76,7 +78,7 @@ export const FleetTimeline: React.FC<Props> = ({ equipmentList, requests, year, 
                 {bookings.map(({ r, left, width }) => (
                   <div
                     key={r.id}
-                    title={`${r.userCompany || r.userName}: ${new Date(r.startDate).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} — ${new Date(r.endDate).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`}
+                    title={`${r.userCompany || r.userName}: ${new Date(r.startDate).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} — ${new Date(r.endDate).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`}
                     className={`absolute top-2.5 h-7 rounded-lg px-2 flex items-center text-[11px] font-medium truncate ${
                       r.status === RequestStatus.APPROVED
                         ? 'bg-brand-500 text-white'

@@ -66,7 +66,7 @@ export const EquipmentFormView: React.FC<EquipmentFormViewProps> = ({ initialDat
       images = await ensureUploaded(photos);
     } catch (err) {
       console.error(err);
-      setSaveError('Не удалось загрузить фото. Проверьте интернет и попробуйте ещё раз.');
+      setSaveError(t('eqform.upload_failed'));
       setSaving(false);
       return;
     }
@@ -76,7 +76,7 @@ export const EquipmentFormView: React.FC<EquipmentFormViewProps> = ({ initialDat
       name,
       type,
       pricePerHour: Number(price),
-      description: description || 'Новое оборудование',
+      description: description || t('eqform.new_equipment'),
       imageUrl,
       images,
       isAvailable: initialData ? initialData.isAvailable : true,
@@ -109,20 +109,20 @@ export const EquipmentFormView: React.FC<EquipmentFormViewProps> = ({ initialDat
         {/* Photos */}
         <div>
           <div className="flex items-baseline justify-between mb-2">
-            <span className="label mb-0">Фотографии</span>
+            <span className="label mb-0">{t('eqform.photos')}</span>
             <span className="text-xs text-gray-500 tabular">{photos.length} / {MAX_PHOTOS}</span>
           </div>
           <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
             {photos.map((src, i) => (
               <div key={src.slice(-40) + i} className="relative aspect-[4/3] rounded-xl overflow-hidden bg-gray-100 dark:bg-surface-muted group">
-                <img src={src} alt={`Фото ${i + 1}`} className="w-full h-full object-cover text-transparent" />
-                {i === 0 && <span className="absolute left-1.5 bottom-1.5 badge bg-brand-500 text-white border-transparent">Обложка</span>}
+                <img src={src} alt={t('eqform.photo_n', { n: i + 1 })} className="w-full h-full object-cover text-transparent" />
+                {i === 0 && <span className="absolute left-1.5 bottom-1.5 badge bg-brand-500 text-white border-transparent">{t('eqform.cover')}</span>}
                 <div className="absolute top-1.5 right-1.5 flex gap-1">
                   {i > 0 && (
-                    <button type="button" onClick={() => makeCover(i)} title="Сделать обложкой" aria-label={`Сделать фото ${i + 1} обложкой`}
+                    <button type="button" onClick={() => makeCover(i)} title={t('eqform.make_cover')} aria-label={t('eqform.make_cover_n', { n: i + 1 })}
                       className="w-7 h-7 rounded-full bg-black/55 text-white flex items-center justify-center backdrop-blur-sm"><Icons.Sparkles size={14} /></button>
                   )}
-                  <button type="button" onClick={() => removePhoto(i)} title="Удалить" aria-label={`Удалить фото ${i + 1}`}
+                  <button type="button" onClick={() => removePhoto(i)} title={t('eqform.delete')} aria-label={t('eqform.delete_n', { n: i + 1 })}
                     className="w-7 h-7 rounded-full bg-black/55 text-white flex items-center justify-center backdrop-blur-sm"><Icons.X size={14} /></button>
                 </div>
               </div>
@@ -131,11 +131,11 @@ export const EquipmentFormView: React.FC<EquipmentFormViewProps> = ({ initialDat
               <label className="aspect-[4/3] rounded-xl border-2 border-dashed border-gray-300 dark:border-white/[0.12] flex flex-col items-center justify-center gap-1 text-gray-500 cursor-pointer hover:border-brand-500 hover:text-accent transition-colors">
                 <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" onChange={handleImageUpload} />
                 <Icons.Plus size={22} />
-                <span className="text-xs font-medium">{photos.length ? 'Ещё фото' : t('admin_equipment.image_upload')}</span>
+                <span className="text-xs font-medium">{photos.length ? t('eqform.more') : t('admin_equipment.image_upload')}</span>
               </label>
             )}
           </div>
-          <p className="text-xs text-gray-500 mt-2 mb-0">Первое фото будет обложкой. Фото сжимаются автоматически перед загрузкой.</p>
+          <p className="text-xs text-gray-500 mt-2 mb-0">{t('eqform.hint')}</p>
         </div>
 
         <div>
@@ -145,7 +145,7 @@ export const EquipmentFormView: React.FC<EquipmentFormViewProps> = ({ initialDat
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label htmlFor="eq-type" className="label">Категория</label>
+            <label htmlFor="eq-type" className="label">{t('eqform.category')}</label>
             <div className="relative">
               <select id="eq-type" className="field appearance-none pr-9 cursor-pointer" value={type} onChange={(e) => setType(e.target.value as EquipmentType)}>
                 <option value={EquipmentType.HEAVY}>{t('catalog.category_heavy')}</option>
@@ -172,7 +172,7 @@ export const EquipmentFormView: React.FC<EquipmentFormViewProps> = ({ initialDat
 
         <div>
           <label htmlFor="eq-desc" className="label">{t('admin_equipment.desc_placeholder').replace('...', '')}</label>
-          <textarea id="eq-desc" rows={4} placeholder="Гос. номер, год выпуска, грузоподъёмность…" className="field h-auto py-3 resize-y" value={description} onChange={(e) => setDescription(e.target.value)} />
+          <textarea id="eq-desc" rows={4} placeholder={t('eqform.desc_ph')} className="field h-auto py-3 resize-y" value={description} onChange={(e) => setDescription(e.target.value)} />
         </div>
 
         {saveError && (

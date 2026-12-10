@@ -315,7 +315,7 @@ async function partnerFlow(browser, mobile) {
   if (!mobile) {
     await step(page, tag + 'Смена языка (KZ / EN / RU)', async () => {
       for (const l of ['KZ', 'EN', 'RU']) {
-        await page.getByRole('button', { name: 'Аккаунт', exact: true }).click(); await page.waitForTimeout(200);
+        await page.getByRole('button', { name: /^(Аккаунт|Account)$/ }).click(); await page.waitForTimeout(200);
         const b = page.locator('[role=menu] [aria-label=Language] button', { hasText: new RegExp('^' + l + '$', 'i') }).first();
         await b.click(); await page.waitForTimeout(300);
         await page.keyboard.press('Escape');

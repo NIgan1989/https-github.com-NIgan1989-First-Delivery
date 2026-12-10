@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { Icons } from './Icons';
+import { useLanguage } from '../context/LanguageContext';
 
 export type ToastType = 'success' | 'error' | 'info' | 'warning';
 
@@ -11,6 +12,7 @@ interface ToastProps {
 }
 
 export const Toast: React.FC<ToastProps> = ({ message, type = 'info', onClose, duration = 3000 }) => {
+  const { t } = useLanguage();
   useEffect(() => {
     const timer = setTimeout(() => {
       onClose();
@@ -34,7 +36,7 @@ export const Toast: React.FC<ToastProps> = ({ message, type = 'info', onClose, d
         <p className="text-sm font-medium m-0 text-inherit flex-1">{message}</p>
         <button
           onClick={onClose}
-          aria-label="Закрыть"
+          aria-label={t('ui.close')}
           className="w-8 h-8 rounded-full flex items-center justify-center opacity-60 hover:opacity-100 transition-opacity"
         >
           <Icons.X size={16} />

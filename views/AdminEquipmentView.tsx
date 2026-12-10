@@ -43,7 +43,7 @@ export const AdminEquipmentView: React.FC<AdminEquipmentViewProps> = ({
         await onSilentUpdate({ ...eq, images, imageUrl: images[0] });
       } catch (err) {
         console.error(err);
-        setMigrateError(`Не удалось перенести фото «${eq.name}». Попробуйте ещё раз.`);
+        setMigrateError(t('fleetadm.migrate_failed', { name: eq.name }));
         break;
       }
       done += 1;
@@ -143,7 +143,7 @@ export const AdminEquipmentView: React.FC<AdminEquipmentViewProps> = ({
         <div>
           <h1 className="page-title">{t('admin_equipment.title')}</h1>
           <p className="page-subtitle">
-            Всего <span className="tabular font-medium text-gray-900 dark:text-gray-100">{equipmentList.length}</span> · доступно <span className="tabular font-medium text-gray-900 dark:text-gray-100">{availableCount}</span>
+            {t('fleetadm.total')} <span className="tabular font-medium text-gray-900 dark:text-gray-100">{equipmentList.length}</span> · {t('fleetadm.available')} <span className="tabular font-medium text-gray-900 dark:text-gray-100">{availableCount}</span>
           </p>
         </div>
         <Button onClick={onAddClick} leftIcon={<Icons.Plus size={18} />} className="hidden sm:inline-flex">
@@ -155,14 +155,14 @@ export const AdminEquipmentView: React.FC<AdminEquipmentViewProps> = ({
         <div className="card p-4 mb-5 flex flex-col sm:flex-row sm:items-center gap-3 border-warning/30 dark:border-warning/30">
           <span className="w-10 h-10 rounded-xl bg-warning/10 text-warning flex items-center justify-center shrink-0"><Icons.Alert size={18} /></span>
           <div className="flex-1 min-w-0">
-            <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">Фото замедляют каталог</div>
+            <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">{t('fleetadm.slow_title')}</div>
             <div className="text-xs text-gray-500 dark:text-gray-400">
               {migrating
-                ? `Переношу фото: ${migrating.done} из ${migrating.total}…`
-                : migrateError || `У ${inline.length} ед. техники фото хранятся прямо в базе. Перенесите их в хранилище: каталог будет грузиться в разы быстрее.`}
+                ? t('fleetadm.migrating', { done: migrating.done, total: migrating.total })
+                : migrateError || t('fleetadm.slow_desc', { n: inline.length })}
             </div>
           </div>
-          <Button size="sm" variant="primary" className="h-10 shrink-0" isLoading={!!migrating} disabled={!!migrating} onClick={migratePhotos}>Перенести фото</Button>
+          <Button size="sm" variant="primary" className="h-10 shrink-0" isLoading={!!migrating} disabled={!!migrating} onClick={migratePhotos}>{t('fleetadm.migrate_btn')}</Button>
         </div>
       )}
 
