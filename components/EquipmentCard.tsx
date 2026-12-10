@@ -61,6 +61,7 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
           case EquipmentType.HEAVY: return t('catalog.category_heavy');
           case EquipmentType.LIGHT: return t('catalog.category_light');
           case EquipmentType.CARS: return t('catalog.category_cars');
+          case EquipmentType.PARTNER: return t('catalog.category_partner');
           default: return 'Техника';
       }
   };
@@ -70,6 +71,7 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
         case EquipmentType.HEAVY: return 'bg-orange-500';
         case EquipmentType.LIGHT: return 'bg-sky-500';
         case EquipmentType.CARS: return 'bg-emerald-500';
+        case EquipmentType.PARTNER: return 'bg-violet-500';
         default: return 'bg-gray-400';
     }
   };
@@ -85,9 +87,11 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
   );
 
   const TypeLabel = () => (
-    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-500 dark:text-gray-400">
-      <span className={`w-1.5 h-1.5 rounded-full ${getTypeDot(equipment.type)}`} />
-      {getTypeLabel(equipment.type)}
+    <span className="inline-flex items-center gap-1.5 min-w-0 text-xs font-medium text-gray-500 dark:text-gray-400">
+      <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${getTypeDot(equipment.type)}`} />
+      {equipment.type === EquipmentType.PARTNER && equipment.partnerName
+        ? <span className="truncate min-w-0">Партнёр · {equipment.partnerName}</span>
+        : getTypeLabel(equipment.type)}
     </span>
   );
 

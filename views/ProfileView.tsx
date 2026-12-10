@@ -105,7 +105,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
   const getFavoriteCategory = () => {
       if (approvedRequests.length === 0) return t('analytics.no_data');
-      const counts: Record<string, number> = { [EquipmentType.HEAVY]: 0, [EquipmentType.LIGHT]: 0, [EquipmentType.CARS]: 0 };
+      const counts: Record<string, number> = { [EquipmentType.HEAVY]: 0, [EquipmentType.LIGHT]: 0, [EquipmentType.CARS]: 0, [EquipmentType.PARTNER]: 0 };
       approvedRequests.forEach(r => { if (counts[r.equipmentType] !== undefined) counts[r.equipmentType]++ });
       const max = Object.entries(counts).reduce((a, b) => a[1] > b[1] ? a : b);
       
@@ -113,6 +113,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           case EquipmentType.HEAVY: return t('catalog.category_heavy');
           case EquipmentType.LIGHT: return t('catalog.category_light');
           case EquipmentType.CARS: return t('catalog.category_cars');
+          case EquipmentType.PARTNER: return t('catalog.category_partner');
           default: return t('analytics.other');
       }
   };

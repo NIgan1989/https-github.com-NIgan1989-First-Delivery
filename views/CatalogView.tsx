@@ -136,7 +136,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({ equipmentList, userRol
     });
   }
 
-  const tabs: Array<'ALL' | EquipmentType> = ['ALL', EquipmentType.HEAVY, EquipmentType.LIGHT, EquipmentType.CARS];
+  const tabs: Array<'ALL' | EquipmentType> = ['ALL', EquipmentType.HEAVY, EquipmentType.LIGHT, EquipmentType.CARS, EquipmentType.PARTNER];
 
   const getCategoryLabel = (type: 'ALL' | EquipmentType) => {
       switch(type) {
@@ -144,6 +144,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({ equipmentList, userRol
           case EquipmentType.HEAVY: return t('catalog.category_heavy');
           case EquipmentType.LIGHT: return t('catalog.category_light');
           case EquipmentType.CARS: return t('catalog.category_cars');
+          case EquipmentType.PARTNER: return t('catalog.category_partner');
           default: return type;
       }
   }

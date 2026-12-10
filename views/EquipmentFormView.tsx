@@ -26,6 +26,9 @@ export const EquipmentFormView: React.FC<EquipmentFormViewProps> = ({ initialDat
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [city, setCity] = useState('');
+  const [partnerName, setPartnerName] = useState('');
+  const [partnerContract, setPartnerContract] = useState('');
+  const [partnerContractUntil, setPartnerContractUntil] = useState('');
 
   useEffect(() => {
     if (initialData) {
@@ -35,6 +38,9 @@ export const EquipmentFormView: React.FC<EquipmentFormViewProps> = ({ initialDat
       setDescription(initialData.description);
       setPhotos(initialData.images && initialData.images.length ? initialData.images : (initialData.imageUrl ? [initialData.imageUrl] : []));
       setCity(initialData.city || '');
+      setPartnerName(initialData.partnerName || '');
+      setPartnerContract(initialData.partnerContract || '');
+      setPartnerContractUntil(initialData.partnerContractUntil || '');
     } else {
       // Reset form for new entry
       setName('');
@@ -43,8 +49,13 @@ export const EquipmentFormView: React.FC<EquipmentFormViewProps> = ({ initialDat
       setDescription('');
       setPhotos([]);
       setCity('');
+      setPartnerName('');
+      setPartnerContract('');
+      setPartnerContractUntil('');
     }
   }, [initialData]);
+
+  const isPartner = type === EquipmentType.PARTNER;
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []).slice(0, MAX_PHOTOS - photos.length);
@@ -60,6 +71,7 @@ export const EquipmentFormView: React.FC<EquipmentFormViewProps> = ({ initialDat
 
   const handleSubmit = async () => {
     if (!name || !price || saving) return;
+    if (isPartner && !partnerName.trim()) return;
     setSaving(true); setSaveError(null);
     let images: string[];
     try {
@@ -80,7 +92,10 @@ export const EquipmentFormView: React.FC<EquipmentFormViewProps> = ({ initialDat
       imageUrl,
       images,
       isAvailable: initialData ? initialData.isAvailable : true,
-      city
+      city,
+      partnerName: isPartner ? partnerName.trim() : undefined,
+      partnerContract: isPartner ? (partnerContract.trim() || undefined) : undefined,
+      partnerContractUntil: isPartner ? (partnerContractUntil || undefined) : undefined
     };
 
     try {
@@ -151,6 +166,7 @@ export const EquipmentFormView: React.FC<EquipmentFormViewProps> = ({ initialDat
                 <option value={EquipmentType.HEAVY}>{t('catalog.category_heavy')}</option>
                 <option value={EquipmentType.LIGHT}>{t('catalog.category_light')}</option>
                 <option value={EquipmentType.CARS}>{t('catalog.category_cars')}</option>
+                <option value={EquipmentType.PARTNER}>{t('catalog.category_partner')}</option>
               </select>
               <Icons.ChevronDown size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
             </div>
@@ -163,6 +179,27 @@ export const EquipmentFormView: React.FC<EquipmentFormViewProps> = ({ initialDat
             </div>
           </div>
         </div>
+
+        {isPartner && (
+          <fieldset className="rounded-2xl border border-violet-200 dark:border-violet-500/25 bg-violet-50/60 dark:bg-violet-500/[0.06] p-4 space-y-4">
+            <legend className="px-1.5 text-sm font-semibold text-violet-700 dark:text-violet-300">Субаренда у партнёра</legend>
+            <div>
+              <label htmlFor="eq-partner" className="label">Партнёр (владелец техники)</label>
+              <input id="eq-partner" type="text" required placeholder="ТОО «СпецТехСервис»" className="field" value={partnerName} onChange={(e) => setPartnerName(e.target.value)} />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="eq-contract" className="label">№ договора субаренды</label>
+                <input id="eq-contract" type="text" placeholder="СА-12/2026" className="field" value={partnerContract} onChange={(e) => setPartnerContract(e.target.value)} />
+              </div>
+              <div>
+                <label htmlFor="eq-contract-until" className="label">Договор действует до</label>
+                <input id="eq-contract-until" type="date" className="field" value={partnerContractUntil} onChange={(e) => setPartnerContractUntil(e.target.value)} />
+              </div>
+            </div>
+            <p className="text-xs text-gray-500 m-0">Партнёров видят все пользователи, номер и срок договора видят только администраторы.</p>
+          </fieldset>
+        )}
 
         <div>
           <label htmlFor="eq-city" className="label">{t('catalog.filter_city')}</label>
