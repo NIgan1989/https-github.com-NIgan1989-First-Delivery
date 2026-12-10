@@ -141,7 +141,10 @@ export const mapEquipment = (dbItem: any): Equipment => {
     description_kz: dbItem.description_kz || undefined,
     description_en: dbItem.description_en || undefined,
     latitude: dbItem.latitude ?? undefined,
-    longitude: dbItem.longitude ?? undefined
+    longitude: dbItem.longitude ?? undefined,
+    partnerName: dbItem.partner_name || undefined,
+    partnerContract: dbItem.partner_contract || undefined,
+    partnerContractUntil: dbItem.partner_contract_until || undefined
   };
 };
 
@@ -161,6 +164,15 @@ export const fetchEquipment = async (): Promise<Equipment[] | null> => {
   }
 };
 
+const partnerColumns = (item: Omit<Equipment, 'id'>) => {
+  const isPartner = item.type === EquipmentType.PARTNER;
+  return {
+    partner_name: isPartner ? (item.partnerName || null) : null,
+    partner_contract: isPartner ? (item.partnerContract || null) : null,
+    partner_contract_until: isPartner ? (item.partnerContractUntil || null) : null
+  };
+};
+
 export const createEquipment = async (item: Omit<Equipment, 'id'>) => {
   const { data, error } = await supabase.from('equipment').insert({
     id: crypto.randomUUID(),
@@ -173,7 +185,8 @@ export const createEquipment = async (item: Omit<Equipment, 'id'>) => {
     is_available: item.isAvailable,
     last_maintenance_date: item.lastMaintenanceDate,
     maintenance_history: item.maintenanceHistory || [],
-    city: item.city
+    city: item.city,
+    ...partnerColumns(item)
   }).select().single();
   if (error) throw error;
   return mapEquipment(data);
@@ -191,7 +204,8 @@ export const updateEquipmentInDb = async (item: Equipment) => {
     ai_summary: item.aiSummary,
     last_maintenance_date: item.lastMaintenanceDate,
     maintenance_history: item.maintenanceHistory,
-    city: item.city
+    city: item.city,
+    ...partnerColumns(item)
   }).eq('id', item.id);
   if (error) throw error;
 };

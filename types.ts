@@ -7,7 +7,8 @@ export enum UserRole {
 export enum EquipmentType {
   HEAVY = 'HEAVY', // ГПМ (Грузоподъемные машины)
   LIGHT = 'LIGHT', // Спецтехника
-  CARS = 'CARS'    // Машины (Пикапы, Газели)
+  CARS = 'CARS',   // Машины (Пикапы, Газели)
+  PARTNER = 'PARTNER' // Техника партнёров (субаренда по договору)
 }
 
 export enum RequestStatus {
@@ -53,6 +54,10 @@ export interface Equipment {
   city?: string; // City filter
   latitude?: number; // Geolocation
   longitude?: number; // Geolocation
+  // Sublease (type = PARTNER): who owns the machine and under which contract we rent it
+  partnerName?: string;
+  partnerContract?: string;
+  partnerContractUntil?: string; // YYYY-MM-DD
 }
 
 export interface WaybillData {

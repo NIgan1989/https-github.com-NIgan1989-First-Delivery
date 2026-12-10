@@ -177,6 +177,7 @@ export const HomeView: React.FC<Props> = ({ user, isAdmin, requests, equipmentLi
               { t: EquipmentType.HEAVY, label: 'ГПМ и краны' },
               { t: EquipmentType.LIGHT, label: 'Спецтехника' },
               { t: EquipmentType.CARS, label: 'Автомобили' },
+              { t: EquipmentType.PARTNER, label: 'Техника партнёров' },
             ].map(c => {
               const n = equipmentList.filter(e => e.type === c.t).length;
               return (
