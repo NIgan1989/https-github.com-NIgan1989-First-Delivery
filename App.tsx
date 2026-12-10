@@ -706,7 +706,7 @@ const AppContent: React.FC = () => {
             <Icons.Repeat size={16} />
           </span>
         </div>
-        <main key={view} className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-6 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-12 pt-5 lg:pt-6 animate-fade-in">
+        <main key={view} className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-6 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-12 pt-5 lg:pt-6 animate-fade-in">
           {view === 'home' && (
             <HomeView
               user={user}
