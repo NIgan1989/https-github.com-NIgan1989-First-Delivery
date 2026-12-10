@@ -56,12 +56,16 @@ export const AdminEquipmentView: React.FC<AdminEquipmentViewProps> = ({
   const heavyEquipment = equipmentList.filter(eq => eq.type === EquipmentType.HEAVY);
   const lightEquipment = equipmentList.filter(eq => eq.type === EquipmentType.LIGHT);
   const carsEquipment = equipmentList.filter(eq => eq.type === EquipmentType.CARS);
+  const partnerEquipment = equipmentList.filter(eq => eq.type === EquipmentType.PARTNER);
+
+  const contractExpired = (eq: Equipment) => !!eq.partnerContractUntil && new Date(eq.partnerContractUntil + 'T23:59:59') < new Date();
 
   const getTypeName = (type: EquipmentType) => {
       switch(type) {
           case EquipmentType.HEAVY: return t('catalog.category_heavy');
           case EquipmentType.LIGHT: return t('catalog.category_light');
           case EquipmentType.CARS: return t('catalog.category_cars');
+          case EquipmentType.PARTNER: return t('catalog.category_partner');
           default: return '';
       }
   };
@@ -83,6 +87,10 @@ export const AdminEquipmentView: React.FC<AdminEquipmentViewProps> = ({
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
           <span className="tabular font-medium text-gray-700 dark:text-gray-300">{eq.pricePerHour.toLocaleString('ru-RU')} ₸ <span className="font-normal text-gray-500">{t('catalog.per_hour_label')}</span></span>
           {eq.city && <span className="inline-flex items-center gap-1"><Icons.Pin size={12} />{eq.city}</span>}
+          {eq.type === EquipmentType.PARTNER && (eq.partnerName || eq.partnerContract) && (
+            <span className="truncate">{[eq.partnerName, eq.partnerContract && `дог. № ${eq.partnerContract}`].filter(Boolean).join(' · ')}</span>
+          )}
+          {eq.type === EquipmentType.PARTNER && contractExpired(eq) && <span className="badge badge-error">Договор истёк</span>}
           <span className={`badge ${eq.isAvailable ? 'badge-success' : 'badge-error'}`}>
             {eq.isAvailable ? t('catalog.available') : t('catalog.busy')}
           </span>
@@ -134,6 +142,7 @@ export const AdminEquipmentView: React.FC<AdminEquipmentViewProps> = ({
     { key: 'heavy', title: t('catalog.category_heavy'), items: heavyEquipment, dot: 'bg-orange-500' },
     { key: 'light', title: t('catalog.category_light'), items: lightEquipment, dot: 'bg-sky-500' },
     { key: 'cars', title: t('catalog.category_cars'), items: carsEquipment, dot: 'bg-emerald-500' },
+    { key: 'partner', title: t('catalog.category_partner'), items: partnerEquipment, dot: 'bg-violet-500' },
   ];
   const availableCount = equipmentList.filter(e => e.isAvailable).length;
 
@@ -188,7 +197,7 @@ export const AdminEquipmentView: React.FC<AdminEquipmentViewProps> = ({
                 {sec.items.map(renderEquipmentCard)}
               </div>
             ) : (
-              <p className="text-sm text-gray-500 py-6 text-center card border-dashed shadow-none m-0">{t('admin_equipment.list_empty')}</p>
+              <p className="text-sm text-gray-500 py-6 px-4 text-center card border-dashed shadow-none m-0">{sec.key === 'partner' ? 'Здесь будет техника, взятая в субаренду у партнёров по договору. Нажмите «Добавить технику» и выберите категорию «Техника партнёров».' : t('admin_equipment.list_empty')}</p>
             )}
           </section>
         ))}

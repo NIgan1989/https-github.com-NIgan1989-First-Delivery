@@ -455,6 +455,32 @@ async function adminFlow(browser, mobile) {
     const item = fake.db.tables.equipment.find(e => e.name.includes('Hyundai')); note('цена: ' + item.price_per_day);
     expect(item.price_per_day === 9500, 'цена не обновилась');
   });
+  await step(page, tag + 'Автопарк: добавить технику партнёра (субаренда)', async () => {
+    await page.locator('main button[aria-label="Добавить технику"]:visible, main button:visible:has-text("Добавить")').first().click(); await page.waitForTimeout(400);
+    await page.fill('#eq-name', 'Автовышка Isuzu 22м (субаренда тест)');
+    await page.fill('#eq-price', '11000');
+    await page.selectOption('#eq-type', 'PARTNER');
+    await page.waitForSelector('#eq-partner');
+    const cnt = fake.db.tables.equipment.length;
+    await page.getByRole('button', { name: /Добавить в каталог/ }).click(); await page.waitForTimeout(400);
+    expect(fake.db.tables.equipment.length === cnt, 'сохранено без партнёра');
+    await page.fill('#eq-partner', 'ТОО ВысотСервис');
+    await page.fill('#eq-contract', 'СА-15/2026');
+    await page.fill('#eq-contract-until', '2027-03-31');
+    await page.fill('#eq-city', 'Павлодар');
+    await shot(page, P + '05b-partner-form');
+    await page.getByRole('button', { name: /Добавить в каталог/ }).click(); await page.waitForTimeout(1200);
+    const item = fake.db.tables.equipment.find(e => e.name.includes('Isuzu'));
+    const c = item && fake.db.tables.equipment_partner_contracts.find(x => x.equipment_id === item.id);
+    expect(item && item.type === 'PARTNER' && item.partner_name === 'ТОО ВысотСервис' && !('partner_contract' in item) && c && c.contract_number === 'СА-15/2026' && c.valid_until === '2027-03-31', 'поля партнёра не сохранились');
+    note(`в базе: ${item.type}, ${item.partner_name}; договор (только админ): ${c.contract_number} до ${c.valid_until}`);
+    await page.locator('#sec-partner').scrollIntoViewIfNeeded(); await page.waitForTimeout(300);
+    await shot(page, P + '05c-partner-section');
+    // remove it again so the rest of the run sees the original fleet
+    const row = page.locator('main div').filter({ has: page.locator('text=Isuzu') }).filter({ has: page.locator('button[aria-label=Удалить]') }).last();
+    await row.locator('button[aria-label=Удалить]').click(); await page.waitForTimeout(1200);
+    expect(!fake.db.tables.equipment.find(e => e.name.includes('Isuzu')), 'не удалено');
+  });
   await step(page, tag + 'Автопарк: удалить технику', async () => {
     const row = page.locator('main div').filter({ has: page.locator('text=Hyundai') }).filter({ has: page.locator('button[aria-label=Удалить]') }).last();
     await row.locator('button[aria-label=Удалить]').click(); await page.waitForTimeout(1200);

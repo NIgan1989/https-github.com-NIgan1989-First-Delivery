@@ -20,6 +20,7 @@ const TYPE_LABELS: Record<string, string> = {
   [EquipmentType.HEAVY]: 'ГПМ',
   [EquipmentType.LIGHT]: 'Спецтехника',
   [EquipmentType.CARS]: 'Машины',
+  [EquipmentType.PARTNER]: 'Партнёры',
 };
 
 // 1 запись, 2 записи, 5 записей
