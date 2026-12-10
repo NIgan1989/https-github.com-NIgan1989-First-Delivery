@@ -5,8 +5,7 @@ import { useLanguage } from '../context/LanguageContext';
 
 /** 14 small day cells: green = free, red = has an approved booking */
 export const BusyStrip: React.FC<{ equipmentId: string; requests: RentRequest[]; days?: number }> = ({ equipmentId, requests, days = 14 }) => {
-  const { t, language } = useLanguage();
-  const locale = language === 'en' ? 'en-US' : language === 'kz' ? 'kk-KZ' : 'ru-RU';
+  const { t, language, locale } = useLanguage();
   const cells = busyDays(equipmentId, requests, days);
   return (
     <div>

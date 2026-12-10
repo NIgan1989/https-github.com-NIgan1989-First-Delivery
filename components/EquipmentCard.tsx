@@ -62,7 +62,7 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
           case EquipmentType.LIGHT: return t('catalog.category_light');
           case EquipmentType.CARS: return t('catalog.category_cars');
           case EquipmentType.PARTNER: return t('catalog.category_partner');
-          default: return 'Техника';
+          default: return t('ui.equipment');
       }
   };
 
@@ -90,7 +90,7 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
     <span className="inline-flex items-center gap-1.5 min-w-0 text-xs font-medium text-gray-500 dark:text-gray-400">
       <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${getTypeDot(equipment.type)}`} />
       {equipment.type === EquipmentType.PARTNER && equipment.partnerName
-        ? <span className="truncate min-w-0">Партнёр · {equipment.partnerName}</span>
+        ? <span className="truncate min-w-0">{t('partner.label', { name: equipment.partnerName || '' })}</span>
         : getTypeLabel(equipment.type)}
     </span>
   );

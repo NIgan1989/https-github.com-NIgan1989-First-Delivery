@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { RequestStatus } from '../types';
+import { useLanguage } from '../context/LanguageContext';
 
 interface RentalTimerProps {
   startDate: string;
@@ -9,6 +10,7 @@ interface RentalTimerProps {
 }
 
 export const RentalTimer: React.FC<RentalTimerProps> = ({ startDate, endDate, status }) => {
+  const { t, locale } = useLanguage();
   const [now, setNow] = useState(new Date());
 
   useEffect(() => {
@@ -25,13 +27,13 @@ export const RentalTimer: React.FC<RentalTimerProps> = ({ startDate, endDate, st
   // Если аренда еще не началась
   if (current < start) {
     const startDateObj = new Date(startDate);
-    const dateStr = startDateObj.toLocaleDateString('ru-RU');
-    const timeStr = startDateObj.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    const dateStr = startDateObj.toLocaleDateString(locale);
+    const timeStr = startDateObj.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
 
     return (
       <div className="mt-4 flex items-center gap-2 bg-sky-50 dark:bg-sky-500/10 px-3 py-2 rounded-xl text-sky-700 dark:text-sky-300">
         <p className="text-xs font-medium m-0 text-inherit">
-          Аренда начнется {dateStr} в {timeStr}
+          {t('timer.starts', { date: dateStr, time: timeStr })}
         </p>
       </div>
     );
@@ -44,14 +46,14 @@ export const RentalTimer: React.FC<RentalTimerProps> = ({ startDate, endDate, st
 
   // Форматирование оставшегося времени
   const formatTimeLeft = (ms: number) => {
-    if (ms <= 0) return "Время вышло";
+    if (ms <= 0) return t('timer.time_up');
     const days = Math.floor(ms / (1000 * 60 * 60 * 24));
     const hours = Math.floor((ms % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
     const minutes = Math.floor((ms % (1000 * 60 * 60)) / (1000 * 60));
 
-    if (days > 0) return `${days}д ${hours}ч осталось`;
-    if (hours > 0) return `${hours}ч ${minutes}м осталось`;
-    return `${minutes}м осталось`;
+    if (days > 0) return t('timer.left_d', { d: days, h: hours });
+    if (hours > 0) return t('timer.left_h', { h: hours, m: minutes });
+    return t('timer.left_m', { m: minutes });
   };
 
   const isExpired = percentage >= 100;
@@ -67,7 +69,7 @@ export const RentalTimer: React.FC<RentalTimerProps> = ({ startDate, endDate, st
       <div className="flex justify-between items-center mb-2 text-xs">
         <span className="inline-flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
           {!isExpired && <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />}
-          {isExpired ? 'Аренда завершена' : 'Идёт аренда'}
+          {isExpired ? t('timer.finished') : t('timer.running')}
         </span>
         <span className={`font-semibold tabular ${isExpired ? 'text-error' : 'text-gray-900 dark:text-gray-100'}`}>
           {formatTimeLeft(timeLeft)}

@@ -1,4 +1,5 @@
 import { Icons } from './Icons';
+import { translate, getLanguage } from '../context/LanguageContext';
 
 export interface NavEntry {
   id: string;
@@ -45,20 +46,11 @@ export const getNavItems = (isAdmin: boolean): NavEntry[] =>
         { id: 'profile', label: 'Профиль', icon: 'User' },
       ];
 
-/** Titles for every screen, used by the mobile header and the browser tab. */
-export const PAGE_TITLES: Record<string, string> = {
-  home: 'Сегодня',
-  catalog: 'Техника',
-  reports: 'Отчёты',
-  my_requests: 'Аренды',
-  admin_equipment: 'Парк техники',
-  equipment_form: 'Техника',
-  calendar: 'Календарь',
-  profile: 'Профиль',
-  notifications: 'Уведомления',
-  settings: 'Настройки',
-  support: 'Помощь',
-};
+const PAGE_IDS = ['home', 'catalog', 'reports', 'my_requests', 'admin_equipment', 'equipment_form', 'calendar', 'profile', 'notifications', 'settings', 'support'];
+
+/** Title of a screen in the given (or current) language, used by the mobile header, the browser tab and search. */
+export const pageTitle = (view: string, lang: Lang = getLanguage()): string | undefined =>
+  PAGE_IDS.includes(view) ? translate(lang, `page.${view}`) : undefined;
 
 /** The screen a role starts on (logo tap, back from inner screens). */
 export const startViewFor = (isAdmin: boolean) => (isAdmin ? 'home' : 'catalog');

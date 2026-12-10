@@ -8,6 +8,7 @@ import { MaintenanceModal } from '../components/MaintenanceModal';
 import { getAllProfiles, updateWaybillDataInDb } from '../services/supabase';
 import { Icons } from '../components/Icons';
 import { maintenanceDue, downloadCsv, hoursOf } from '../lib/rental';
+import { useLanguage } from '../context/LanguageContext';
 
 interface AdminDashboardViewProps {
   requests: RentRequest[];
@@ -17,10 +18,10 @@ interface AdminDashboardViewProps {
 }
 
 const TYPE_LABELS: Record<string, string> = {
-  [EquipmentType.HEAVY]: 'ГПМ',
-  [EquipmentType.LIGHT]: 'Спецтехника',
-  [EquipmentType.CARS]: 'Машины',
-  [EquipmentType.PARTNER]: 'Партнёры',
+  [EquipmentType.HEAVY]: 'catalog.category_heavy',
+  [EquipmentType.LIGHT]: 'catalog.category_light',
+  [EquipmentType.CARS]: 'catalog.category_cars',
+  [EquipmentType.PARTNER]: 'catalog.category_partner',
 };
 
 // 1 запись, 2 записи, 5 записей
@@ -37,6 +38,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   onStatusChange, 
   onUpdateEquipment 
 }) => {
+  const { t, language, locale } = useLanguage();
+  const records = (n: number) => (language === 'ru' ? `${n} ${pluralRecords(n)}` : t('dash.records', { n }));
   const [activeTab, setActiveTab] = useState<'OVERVIEW' | 'USERS' | 'MAINTENANCE' | 'WAYBILLS'>('OVERVIEW');
   const [period, setPeriod] = useState<30 | 90 | 0>(30);
   
@@ -93,7 +96,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     try {
         const newRecord: MaintenanceRecord = {
           date: new Date(date).toISOString(),
-          description: description || 'Плановое обслуживание'
+          description: description || t('maint.planned')
         };
 
         const updatedHistory = [newRecord, ...(editingMaintenance.maintenanceHistory || [])];
@@ -107,7 +110,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         setEditingMaintenance(null);
     } catch (e) {
         console.error(e);
-        alert('Не удалось обновить дату ТО');
+        alert(t('maint.update_failed'));
     }
   };
 
@@ -126,7 +129,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       : 0;
 
   // --- REPORTS ---
-  const STATUS_RU: Record<string, string> = { APPROVED: 'Одобрена', PENDING: 'Ожидает', REJECTED: 'Отклонена' };
+  const STATUS_LABEL: Record<string, string> = { APPROVED: t('dash.st_approved'), PENDING: t('dash.st_pending'), REJECTED: t('dash.st_rejected') };
   const periodStart = period ? new Date(Date.now() - period * 86400000) : null;
   const inPeriod = requests.filter(r => !periodStart || new Date(r.startDate) >= periodStart);
   const approvedInPeriod = inPeriod.filter(r => r.status === RequestStatus.APPROVED);
@@ -140,7 +143,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     return [...m.entries()].sort((a, b) => b[1] - a[1]);
   };
   const byEquipment = groupSum(r => r.equipmentName).slice(0, 6);
-  const cityOf = (r: RentRequest) => equipmentList.find(e => e.id === r.equipmentId)?.city?.trim() || 'Без города';
+  const cityOf = (r: RentRequest) => equipmentList.find(e => e.id === r.equipmentId)?.city?.trim() || t('dash.no_city');
   const byCity = groupSum(cityOf);
   const byClient = groupSum(r => r.userCompany || r.userName || '—').slice(0, 5);
 
@@ -148,15 +151,15 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
   const exportCsv = () => {
     const rows: (string | number)[][] = [[
-      'ID', 'Статус', 'Техника', 'Город', 'Клиент', 'Компания', 'Телефон', 'Начало', 'Окончание', 'Часы', 'Сумма, ₸'
+      'ID', ...['status', 'equipment', 'city', 'client', 'company', 'phone', 'start', 'end', 'hours', 'sum'].map(k => t(`dash.csv_${k}`))
     ]];
     inPeriod
       .slice()
       .sort((a, b) => +new Date(a.startDate) - +new Date(b.startDate))
       .forEach(r => rows.push([
-        r.id.slice(-6).toUpperCase(), STATUS_RU[r.status] || r.status, r.equipmentName, cityOf(r),
+        r.id.slice(-6).toUpperCase(), STATUS_LABEL[r.status] || r.status, r.equipmentName, cityOf(r),
         r.userName || '', r.userCompany || '', r.userPhone || '',
-        new Date(r.startDate).toLocaleString('ru-RU'), new Date(r.endDate).toLocaleString('ru-RU'),
+        new Date(r.startDate).toLocaleString(locale), new Date(r.endDate).toLocaleString(locale),
         Math.round(hoursOf(r) * 10) / 10, r.totalPrice,
       ]));
     const stamp = new Date().toISOString().slice(0, 10);
@@ -168,7 +171,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     return (
       <div className="card p-4 sm:p-5">
         <h3 className="text-sm font-semibold mb-3">{title}</h3>
-        {data.length === 0 ? <p className="text-sm text-gray-500 m-0">Нет данных за период</p> : (
+        {data.length === 0 ? <p className="text-sm text-gray-500 m-0">{t('dash.no_data')}</p> : (
           <ul className="space-y-2.5">
             {data.map(([label, value]) => (
               <li key={label}>
@@ -193,10 +196,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     <div className="-mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto no-scrollbar mb-6">
       <div className="segmented" role="tablist">
        {[
-         { id: 'OVERVIEW', label: 'Выручка', icon: Icons.BarChart },
-         { id: 'USERS', label: 'Партнёры', icon: Icons.User },
-         { id: 'MAINTENANCE', label: 'Обслуживание', icon: Icons.Wrench },
-         { id: 'WAYBILLS', label: 'Путевые листы', icon: Icons.Requests },
+         { id: 'OVERVIEW', label: t('dash.tab_revenue'), icon: Icons.BarChart },
+         { id: 'USERS', label: t('dash.tab_partners'), icon: Icons.User },
+         { id: 'MAINTENANCE', label: t('dash.tab_maint'), icon: Icons.Wrench },
+         { id: 'WAYBILLS', label: t('dash.tab_waybills'), icon: Icons.Requests },
        ].map(tab => {
          const Icon = tab.icon;
          const active = activeTab === tab.id;
@@ -241,28 +244,28 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             style={{ backgroundImage: 'repeating-linear-gradient(-45deg, #2E5BFF 0 10px, transparent 10px 20px)' }}
           />
           <div className="relative z-10">
-            <p className="text-sm text-white/60 mb-1">Общая выручка</p>
+            <p className="text-sm text-white/60 mb-1">{t('dash.total_revenue')}</p>
             <div className="text-4xl sm:text-5xl font-bold tracking-tight mb-4 tabular">
               {totalMoney.toLocaleString('ru-RU')} <span className="text-3xl text-brand-500">₸</span>
             </div>
             <span className="inline-flex items-center gap-2 text-xs font-medium bg-white/10 px-2.5 py-1 rounded-full">
-              Поступления <span className="text-white/50">· за всё время</span>
+              {t('dash.income')} <span className="text-white/50">{t('dash.all_time')}</span>
             </span>
           </div>
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            <StatCard value={activeRentalsCount} label="В аренде сейчас" tone="warning" icon={Icons.Clock} />
-            <StatCard value={`${utilizationRate}%`} label="Загрузка парка" tone="success" icon={Icons.Truck} />
-            <StatCard value={requests.length} label="Всего заявок" icon={Icons.Requests} />
-            <StatCard value={rejectedCount} label="Отклонено" tone="error" icon={Icons.XCircle} />
+            <StatCard value={activeRentalsCount} label={t('home.ph_active')} tone="warning" icon={Icons.Clock} />
+            <StatCard value={`${utilizationRate}%`} label={t('dash.fleet_load')} tone="success" icon={Icons.Truck} />
+            <StatCard value={requests.length} label={t('dash.total_requests')} icon={Icons.Requests} />
+            <StatCard value={rejectedCount} label={t('dash.rejected')} tone="error" icon={Icons.XCircle} />
         </div>
 
         {overdueMaint.length > 0 && (
           <button onClick={() => setActiveTab('MAINTENANCE')} className="w-full card p-4 flex items-center gap-3 text-left border-error/30 dark:border-error/30 hover:bg-error/5 transition-colors">
             <span className="w-10 h-10 rounded-xl bg-error/10 text-error flex items-center justify-center shrink-0"><Icons.Wrench size={18} /></span>
             <span className="flex-1 min-w-0">
-              <span className="block text-sm font-semibold text-gray-900 dark:text-gray-100">Пора на ТО: {overdueMaint.length} ед.</span>
+              <span className="block text-sm font-semibold text-gray-900 dark:text-gray-100">{t('dash.maint_due', { n: overdueMaint.length })}</span>
               <span className="block text-xs text-gray-500 truncate">{overdueMaint.map(e => e.name).join(', ')}</span>
             </span>
             <Icons.ChevronRight size={18} className="text-gray-400" />
@@ -272,10 +275,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         {/* Reports */}
         <div className="pt-4">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <h2 className="text-lg font-semibold m-0 flex items-center gap-2"><Icons.BarChart size={20} />Отчёты</h2>
+            <h2 className="text-lg font-semibold m-0 flex items-center gap-2"><Icons.BarChart size={20} />{t('dash.reports')}</h2>
             <div className="flex items-center gap-2">
-              <div className="segmented" role="group" aria-label="Период">
-                {([[30, '30 дней'], [90, '90 дней'], [0, 'Всё время']] as const).map(([v, l]) => (
+              <div className="segmented" role="group" aria-label={t('dash.period')}>
+                {([[30, t('dash.d30')], [90, t('dash.d90')], [0, t('dash.all')]] as const).map(([v, l]) => (
                   <button key={v} onClick={() => setPeriod(v)} aria-pressed={period === v} className={`segmented-item ${period === v ? 'segmented-item-active' : ''}`}>{l}</button>
                 ))}
               </div>
@@ -283,14 +286,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             </div>
           </div>
           <div className="grid grid-cols-3 gap-3 sm:gap-4 mb-4">
-            <div className="card p-4"><div className="text-xl sm:text-2xl font-bold tabular truncate">{periodRevenue.toLocaleString('ru-RU')} ₸</div><p className="text-xs sm:text-sm text-gray-500 mt-1 mb-0">Выручка</p></div>
-            <div className="card p-4"><div className="text-xl sm:text-2xl font-bold tabular">{periodHours}</div><p className="text-xs sm:text-sm text-gray-500 mt-1 mb-0">Часов аренды</p></div>
-            <div className="card p-4"><div className="text-xl sm:text-2xl font-bold tabular truncate">{avgCheck.toLocaleString('ru-RU')} ₸</div><p className="text-xs sm:text-sm text-gray-500 mt-1 mb-0">Средний чек</p></div>
+            <div className="card p-4"><div className="text-xl sm:text-2xl font-bold tabular truncate">{periodRevenue.toLocaleString('ru-RU')} ₸</div><p className="text-xs sm:text-sm text-gray-500 mt-1 mb-0">{t('dash.revenue')}</p></div>
+            <div className="card p-4"><div className="text-xl sm:text-2xl font-bold tabular">{periodHours}</div><p className="text-xs sm:text-sm text-gray-500 mt-1 mb-0">{t('dash.rent_hours')}</p></div>
+            <div className="card p-4"><div className="text-xl sm:text-2xl font-bold tabular truncate">{avgCheck.toLocaleString('ru-RU')} ₸</div><p className="text-xs sm:text-sm text-gray-500 mt-1 mb-0">{t('dash.avg_check')}</p></div>
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4">
-            <BarList title="Выручка по технике" data={byEquipment} />
-            <BarList title="По городам" data={byCity} />
-            <BarList title="Топ клиентов" data={byClient} />
+            <BarList title={t('dash.by_equipment')} data={byEquipment} />
+            <BarList title={t('dash.by_city')} data={byCity} />
+            <BarList title={t('dash.top_clients')} data={byClient} />
           </div>
         </div>
     </div>
@@ -299,7 +302,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   const renderUsers = () => (
     <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
         {loadingUsers ? (
-            <div className="xl:col-span-2 text-center py-12 text-sm text-gray-500">Загрузка пользователей…</div>
+            <div className="xl:col-span-2 text-center py-12 text-sm text-gray-500">{t('dash.loading_users')}</div>
         ) : (
             allUsers.map(u => {
                 const whatsappLink = u.phone ? `https://wa.me/${u.phone.replace(/[^\d]/g, '')}` : '#';
@@ -312,15 +315,15 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                             <div className="flex justify-between items-start mb-1">
                                 <h4 className="font-semibold text-gray-900 dark:text-gray-100 text-base m-0">{u.name}</h4>
                                 <span className={`badge ${u.role === UserRole.PARTNER ? 'badge-neutral' : 'badge-warning'}`}>
-                                    {u.role === UserRole.PARTNER ? 'Партнер' : 'Админ'}
+                                    {u.role === UserRole.PARTNER ? t('dash.partner') : t('dash.admin')}
                                 </span>
                             </div>
                             <div className="text-sm text-gray-500 mb-2">
-                                {u.jobTitle ? <span className="font-medium text-gray-700 dark:text-gray-300">{u.jobTitle}</span> : 'Должность не указана'} · {u.companyName || 'Компания не указана'}
+                                {u.jobTitle ? <span className="font-medium text-gray-700 dark:text-gray-300">{u.jobTitle}</span> : t('dash.no_job')} · {u.companyName || t('dash.no_company')}
                             </div>
                             <div className="text-xs text-gray-400 mb-2 flex items-center gap-1">
                                 <svg xmlns="http://www.w3.org/2000/svg" className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
-                                {u.city || 'Город не указан'}
+                                {u.city || t('dash.no_city_user')}
                             </div>
                             <div className="flex gap-2 text-xs">
                                 <a href={`mailto:${u.email}`} className="text-accent hover:underline">{u.email}</a>
@@ -343,7 +346,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
     return (
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
-            <p className="xl:col-span-2 text-sm text-gray-500 mb-1">Нажмите на технику, чтобы отметить ТО</p>
+            <p className="xl:col-span-2 text-sm text-gray-500 mb-1">{t('dash.tap_maint')}</p>
             {sortedEquipment.map(eq => {
                 const lastMaint = eq.lastMaintenanceDate ? new Date(eq.lastMaintenanceDate) : null;
                 const diffTime = lastMaint ? Math.abs(new Date().getTime() - lastMaint.getTime()) : 0;
@@ -362,15 +365,15 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                             <div>
                                 <h4 className="font-semibold text-gray-900 dark:text-gray-100 text-base m-0">{eq.name}</h4>
                                 <div className="flex items-center gap-2 mt-1">
-                                    <span className="text-xs text-gray-500 ">{TYPE_LABELS[eq.type] || eq.type}</span>
-                                    <span className="badge badge-neutral">{historyCount} {pluralRecords(historyCount)}</span>
+                                    <span className="text-xs text-gray-500 ">{TYPE_LABELS[eq.type] ? t(TYPE_LABELS[eq.type]) : eq.type}</span>
+                                    <span className="badge badge-neutral">{records(historyCount)}</span>
                                 </div>
                             </div>
                         </div>
                         <div className="text-right pl-4">
-                            <p className="text-xs text-gray-500 mb-0.5">Последнее ТО</p>
+                            <p className="text-xs text-gray-500 mb-0.5">{t('dash.last_maint')}</p>
                             <p className={`text-base font-semibold tabular m-0 ${isOverdue ? 'text-error' : 'text-gray-900 dark:text-gray-100'}`}>
-                                {lastMaint ? lastMaint.toLocaleDateString('ru-RU') : '—'}
+                                {lastMaint ? lastMaint.toLocaleDateString(locale) : '—'}
                             </p>
                         </div>
                     </div>
@@ -384,9 +387,9 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     const approvedRequests = requests.filter(r => r.status === RequestStatus.APPROVED);
     return (
          <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
-            <p className="xl:col-span-2 text-sm text-gray-500 mb-1">Выберите заявку, чтобы сформировать путевой лист</p>
+            <p className="xl:col-span-2 text-sm text-gray-500 mb-1">{t('dash.pick_request')}</p>
             {approvedRequests.length === 0 ? (
-                <div className="empty-state py-12 xl:col-span-2"><p className="text-sm text-gray-500 m-0">Нет одобренных заявок</p></div>
+                <div className="empty-state py-12 xl:col-span-2"><p className="text-sm text-gray-500 m-0">{t('dash.no_approved')}</p></div>
             ) : (
                 approvedRequests.map(req => (
                     <div 
@@ -395,17 +398,17 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                         className="card-interactive p-4 sm:p-5 cursor-pointer"
                     >
                         <div className="flex justify-between items-start mb-2">
-                            <span className="text-xs text-gray-500 tabular">Заявка #{req.id.slice(-6).toUpperCase()}</span>
+                            <span className="text-xs text-gray-500 tabular">{t('dash.request_n', { id: req.id.slice(-6).toUpperCase() })}</span>
                             {req.waybillData ? (
-                                <span className="badge badge-success">Путевой лист заполнен</span>
+                                <span className="badge badge-success">{t('dash.wb_filled')}</span>
                             ) : (
-                                <span className="badge badge-warning">Создать путевой лист</span>
+                                <span className="badge badge-warning">{t('dash.wb_create')}</span>
                             )}
                         </div>
                         <h4 className="font-semibold text-gray-900 dark:text-gray-100 text-base mb-1">{req.equipmentName}</h4>
                         <div className="flex justify-between items-center text-sm text-gray-500 dark:text-gray-400">
                             <span>{req.userName}</span>
-                            <span>{new Date(req.startDate).toLocaleDateString('ru-RU')}</span>
+                            <span>{new Date(req.startDate).toLocaleDateString(locale)}</span>
                         </div>
                     </div>
                 ))

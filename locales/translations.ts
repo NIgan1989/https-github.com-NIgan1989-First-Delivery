@@ -1,6 +1,8 @@
+import { pages } from './pages';
+
 export type Language = 'ru' | 'kz' | 'en';
 
-export const translations = {
+const base = {
   ru: {
     common: {
       back: 'Назад',
@@ -499,4 +501,22 @@ export const translations = {
       phone: 'Phone'
     }
   }
+};
+
+const LANG_INDEX: Record<Language, number> = { ru: 0, kz: 1, en: 2 };
+
+/** Base dictionaries plus the per-screen strings from pages.ts. */
+const withPages = (lang: Language) => {
+  const out: Record<string, any> = { ...(base as any)[lang] };
+  for (const [ns, entries] of Object.entries(pages)) {
+    out[ns] = { ...(out[ns] || {}) };
+    for (const [key, values] of Object.entries(entries)) out[ns][key] = values[LANG_INDEX[lang]];
+  }
+  return out;
+};
+
+export const translations: Record<Language, Record<string, any>> = {
+  ru: withPages('ru'),
+  kz: withPages('kz'),
+  en: withPages('en'),
 };

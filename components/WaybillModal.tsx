@@ -5,6 +5,7 @@ import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
 import { Icons } from './Icons';
 import { useBackToClose } from '../lib/mobile';
+import { useLanguage } from '../context/LanguageContext';
 
 interface WaybillModalProps {
   request: RentRequest;
@@ -17,6 +18,7 @@ interface WaybillModalProps {
 }
 
 export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, customer, onClose, onSave, previous }) => {
+  const { t, locale } = useLanguage();
   const printRef = useRef<HTMLDivElement>(null);
   
   // Extract License Plate from description if possible
@@ -133,7 +135,7 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
           });
           setSavedAt(new Date());
           } catch (e) {
-            setSaveError('Не удалось сохранить. Проверьте интернет.');
+            setSaveError(t('wb.save_failed'));
           } finally {
             setIsSaving(false);
           }
@@ -189,7 +191,7 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (error) {
       console.error("Error generating PDF:", error);
-      alert("Не удалось скачать PDF.");
+      alert(t('wb.pdf_failed'));
     } finally {
       setIsDownloading(false);
     }
@@ -210,31 +212,31 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
       <div className="fixed top-0 left-0 right-0 bg-white/90 dark:bg-surface/90 backdrop-blur-xl border-b border-gray-200 dark:border-white/[0.07] z-50 print:hidden" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
          <div className="px-3 sm:px-4 h-14 flex justify-between items-center gap-2">
              <div className="flex items-center gap-2 min-w-0">
-                 <button onClick={onClose} aria-label="Закрыть" title="Закрыть" className="w-10 h-10 -ml-1 rounded-full flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.06]"><Icons.ChevronLeft size={22} /></button>
+                 <button onClick={onClose} aria-label={t('ui.close')} title={t('ui.close')} className="w-10 h-10 -ml-1 rounded-full flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.06]"><Icons.ChevronLeft size={22} /></button>
                  <div className="min-w-0">
-                   <div className="text-sm sm:text-base font-semibold text-gray-900 dark:text-gray-100 truncate"><span className="hidden sm:inline">Путевой лист </span><span className="sm:hidden">ПЛ </span>№{request.id.slice(-6).toUpperCase()}</div>
+                   <div className="text-sm sm:text-base font-semibold text-gray-900 dark:text-gray-100 truncate"><span className="hidden sm:inline">{t('wb.title')} </span><span className="sm:hidden">{t('wb.short')} </span>№{request.id.slice(-6).toUpperCase()}</div>
                    <div className="text-[11px] text-gray-500 truncate">
-                     {saveError ? <span className="text-red-500">{saveError}</span> : savedAt ? `Сохранено в ${savedAt.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}` : `Заполнено ${filled} из ${required.length} обязательных`}
+                     {saveError ? <span className="text-red-500">{saveError}</span> : savedAt ? t('wb.saved_at', { time: savedAt.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }) }) : t('wb.filled', { n: filled, total: required.length })}
                    </div>
                  </div>
              </div>
              <div className="flex gap-1.5 items-center shrink-0">
                  <div className="flex lg:hidden segmented">
-                    <button onClick={() => setActiveTab('edit')} className={`segmented-item h-8 px-2.5 text-xs ${activeTab === 'edit' ? 'segmented-item-active' : ''}`}>Ввод</button>
-                    <button onClick={() => setActiveTab('preview')} className={`segmented-item h-8 px-2.5 text-xs ${activeTab === 'preview' ? 'segmented-item-active' : ''}`}>Вид</button>
+                    <button onClick={() => setActiveTab('edit')} className={`segmented-item h-8 px-2.5 text-xs ${activeTab === 'edit' ? 'segmented-item-active' : ''}`}>{t('wb.tab_edit')}</button>
+                    <button onClick={() => setActiveTab('preview')} className={`segmented-item h-8 px-2.5 text-xs ${activeTab === 'preview' ? 'segmented-item-active' : ''}`}>{t('wb.tab_view')}</button>
                  </div>
-                 <button onClick={handleDownload} disabled={isDownloading} title="Скачать PDF" aria-label="Скачать PDF"
+                 <button onClick={handleDownload} disabled={isDownloading} title={t('wb.download_pdf')} aria-label={t('wb.download_pdf')}
                    className="h-10 w-10 sm:w-auto sm:px-3.5 rounded-xl flex items-center justify-center gap-2 text-sm font-semibold bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-white/[0.08] dark:text-gray-100 dark:hover:bg-white/[0.12] disabled:opacity-60">
                    <Icons.Download size={18} /><span className="hidden sm:inline">{isDownloading ? '…' : 'PDF'}</span>
                  </button>
-                 <button onClick={handlePrint} title="Печать" aria-label="Печать"
+                 <button onClick={handlePrint} title={t('wb.print')} aria-label={t('wb.print')}
                    className="hidden sm:flex h-10 px-3.5 rounded-xl items-center gap-2 text-sm font-semibold bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-white/[0.08] dark:text-gray-100 dark:hover:bg-white/[0.12]">
-                   <Icons.Requests size={18} />Печать
+                   <Icons.Requests size={18} />{t('wb.print')}
                  </button>
                  {onSave && (
-                   <button onClick={handleSave} disabled={isSaving} title="Сохранить"
+                   <button onClick={handleSave} disabled={isSaving} title={t('ui.save')}
                      className="h-10 px-3.5 rounded-xl flex items-center gap-2 text-sm font-semibold bg-brand-500 text-white hover:bg-brand-600 disabled:opacity-60">
-                     <Icons.Check size={18} /><span className="hidden sm:inline">{isSaving ? 'Сохраняю…' : 'Сохранить'}</span>
+                     <Icons.Check size={18} /><span className="hidden sm:inline">{isSaving ? t('wb.saving') : t('ui.save')}</span>
                    </button>
                  )}
              </div>
@@ -251,56 +253,56 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
         {canPrefill && (
           <button onClick={prefill} className="w-full flex items-center gap-3 p-3.5 text-left bg-brand-500/10 border-b border-brand-500/20">
             <Icons.Repeat size={18} className="text-accent shrink-0" />
-            <span className="text-sm"><span className="font-semibold text-gray-900 dark:text-gray-100">Заполнить из прошлого ПЛ</span><span className="block text-xs text-gray-500">водитель, механик, спидометр и топливо на выезде</span></span>
+            <span className="text-sm"><span className="font-semibold text-gray-900 dark:text-gray-100">{t('wb.prefill')}</span><span className="block text-xs text-gray-500">{t('wb.prefill_sub')}</span></span>
           </button>
         )}
         <div className="p-4 space-y-5">
-          <WbSection title="Документ">
+          <WbSection title={t('wb.s_doc')}>
             <div className="grid grid-cols-2 gap-2.5">
-              <WbField label="Серия" value={series} onChange={setSeries} />
-              <WbField label="Гос. номер" required value={plate} onChange={setPlate} placeholder="123 ABC 14" />
+              <WbField label={t('wb.series')} value={series} onChange={setSeries} />
+              <WbField label={t('wb.plate')} required value={plate} onChange={setPlate} placeholder="123 ABC 14" />
             </div>
-            <WbField label="Организация" value={organization} onChange={setOrganization} />
-            <WbField label="Место работы (адрес)" value={workAddress} onChange={setWorkAddress} placeholder="Объект, улица" />
+            <WbField label={t('wb.org')} value={organization} onChange={setOrganization} />
+            <WbField label={t('wb.address')} value={workAddress} onChange={setWorkAddress} placeholder={t('wb.address_ph')} />
           </WbSection>
 
-          <WbSection title="Экипаж">
-            <WbField label="Водитель (ФИО)" required value={driverName} onChange={setDriverName} autoComplete="name" />
-            <WbField label="№ удостоверения" required value={licenseNumber} onChange={setLicenseNumber} />
+          <WbSection title={t('wb.s_crew')}>
+            <WbField label={t('wb.driver')} required value={driverName} onChange={setDriverName} autoComplete="name" />
+            <WbField label={t('wb.license')} required value={licenseNumber} onChange={setLicenseNumber} />
             <div className="grid grid-cols-2 gap-2.5">
-              <WbCheck label="Медосмотр пройден" checked={medicalCheck} onChange={setMedicalCheck} />
-              <WbCheck label="Техосмотр пройден" checked={techCheck} onChange={setTechCheck} />
-            </div>
-          </WbSection>
-
-          <WbSection title="Спидометр, км" hint={mileage !== null ? (mileage < 0 ? 'возврат меньше выезда' : `пробег ${fmt1(mileage)} км`) : undefined} warn={mileage !== null && mileage < 0}>
-            <div className="grid grid-cols-2 gap-2.5">
-              <WbField label="Выезд" value={speedometerStart} onChange={setSpeedometerStart} numeric />
-              <WbField label="Возврат" value={speedometerEnd} onChange={setSpeedometerEnd} numeric />
+              <WbCheck label={t('wb.medical')} checked={medicalCheck} onChange={setMedicalCheck} />
+              <WbCheck label={t('wb.tech')} checked={techCheck} onChange={setTechCheck} />
             </div>
           </WbSection>
 
-          <WbSection title="Топливо, л" hint={fuelUsed !== null ? (fuelUsed < 0 ? 'проверьте остатки' : `расход ${fmt1(fuelUsed)} л`) : undefined} warn={fuelUsed !== null && fuelUsed < 0}>
+          <WbSection title={t('wb.s_odo')} hint={mileage !== null ? (mileage < 0 ? t('wb.odo_neg') : t('wb.mileage', { n: fmt1(mileage) })) : undefined} warn={mileage !== null && mileage < 0}>
+            <div className="grid grid-cols-2 gap-2.5">
+              <WbField label={t('wb.out')} value={speedometerStart} onChange={setSpeedometerStart} numeric />
+              <WbField label={t('wb.back')} value={speedometerEnd} onChange={setSpeedometerEnd} numeric />
+            </div>
+          </WbSection>
+
+          <WbSection title={t('wb.s_fuel')} hint={fuelUsed !== null ? (fuelUsed < 0 ? t('wb.fuel_check') : t('wb.fuel_used', { n: fmt1(fuelUsed) })) : undefined} warn={fuelUsed !== null && fuelUsed < 0}>
             <div className="flex gap-1.5">
               {['ДТ', 'АИ-92', 'АИ-95', 'Газ'].map(b => (
                 <button key={b} type="button" onClick={() => setFuelBrand(b)} className={`chip h-8 text-xs ${fuelBrand === b ? 'chip-active' : 'chip-idle'}`}>{b}</button>
               ))}
             </div>
             <div className="grid grid-cols-3 gap-2.5">
-              <WbField label="Остаток выезд" value={fuelStart} onChange={setFuelStart} numeric />
-              <WbField label="Выдано" value={fuelIssued} onChange={setFuelIssued} numeric />
-              <WbField label="Остаток возврат" value={fuelEnd} onChange={setFuelEnd} numeric />
+              <WbField label={t('wb.fuel_out')} value={fuelStart} onChange={setFuelStart} numeric />
+              <WbField label={t('wb.fuel_issued')} value={fuelIssued} onChange={setFuelIssued} numeric />
+              <WbField label={t('wb.fuel_back')} value={fuelEnd} onChange={setFuelEnd} numeric />
             </div>
           </WbSection>
 
-          <WbSection title="Подписи">
-            <WbField label="Механик (выпуск)" required value={mechanicName} onChange={setMechanicName} />
-            <WbField label="Диспетчер" required value={dispatcherName} onChange={setDispatcherName} />
+          <WbSection title={t('wb.s_signs')}>
+            <WbField label={t('wb.mechanic')} required value={mechanicName} onChange={setMechanicName} />
+            <WbField label={t('wb.dispatcher')} required value={dispatcherName} onChange={setDispatcherName} />
           </WbSection>
 
-          <WbSection title="Особые отметки">
+          <WbSection title={t('wb.s_notes')}>
             <textarea value={notes} onChange={e => setNotes(e.target.value)} rows={3}
-              className="field h-auto py-2.5 resize-none" placeholder="Задержки, простой, замечания" />
+              className="field h-auto py-2.5 resize-none" placeholder={t('wb.notes_ph')} />
           </WbSection>
         </div>
       </div>

@@ -6,6 +6,7 @@ import { supabase, signInWithRest } from '../services/supabase';
 import { Logo, LogoMark } from '../components/Logo';
 import { Icons } from '../components/Icons';
 import { SUPPORT_WHATSAPP_URL } from '../components/navItems';
+import { useLanguage } from '../context/LanguageContext';
 
 const ADMIN_EMAILS = [
   'aidar.karabalayev@firstdelivery.kz',
@@ -13,6 +14,7 @@ const ADMIN_EMAILS = [
 ];
 
 export const LoginView: React.FC = () => {
+  const { t, language, setLanguage } = useLanguage();
   const [isSignUp, setIsSignUp] = useState(false);
   const [isReset, setIsReset] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -48,12 +50,12 @@ export const LoginView: React.FC = () => {
         redirectTo: window.location.origin,
       });
       if (resetError) throw resetError;
-      setSuccessMessage('Если такой аккаунт есть, мы отправили на почту ссылку для смены пароля. Проверьте также папку «Спам».');
+      setSuccessMessage(t('login.reset_sent'));
     } catch (err: any) {
       const msg = String(err?.message || '');
       setError(/rate limit|seconds/i.test(msg)
-        ? 'Слишком много запросов. Подождите минуту и попробуйте снова.'
-        : 'Не удалось отправить письмо. Проверьте адрес почты и попробуйте снова.');
+        ? t('login.rate_limit')
+        : t('login.reset_failed'));
     } finally {
       setLoading(false);
     }
@@ -72,15 +74,15 @@ export const LoginView: React.FC = () => {
           password,
           options: {
             data: {
-              name: name || 'Пользователь',
-              company_name: companyName || 'Частное лицо',
+              name: name || t('ui.user'),
+              company_name: companyName || t('login.private_person'),
             }
           }
         });
 
         if (authError) {
            if (authError.message.includes("User already registered")) {
-              setError("Пользователь с таким Email уже существует. Пожалуйста, войдите.");
+              setError(t('login.exists'));
               return;
            }
            throw authError;
@@ -88,7 +90,7 @@ export const LoginView: React.FC = () => {
 
         if (authData.user) {
           if (!authData.session) {
-            setSuccessMessage("Регистрация успешна! Пожалуйста, проверьте почту для подтверждения.");
+            setSuccessMessage(t('login.registered'));
             setIsSignUp(false);
           }
         }
@@ -117,7 +119,7 @@ export const LoginView: React.FC = () => {
                 await signInWithRest(email, password);
              } catch (restErr: any) {
                  if (restErr.message.includes("Email not confirmed")) {
-                    throw new Error("Ваш Email еще не подтвержден.");
+                    throw new Error(t('login.not_confirmed'));
                  }
                  throw restErr;
              }
@@ -130,7 +132,7 @@ export const LoginView: React.FC = () => {
         }
       }
     } catch (err: any) {
-      setError(err.message || "Ошибка аутентификации");
+      setError(err.message || t('login.auth_error'));
     } finally {
       setTimeout(() => {
           setLoading(false);
@@ -153,22 +155,22 @@ export const LoginView: React.FC = () => {
         />
 
         <div className="relative z-10 p-12 xl:p-16 flex flex-col justify-between w-full">
-          <Logo size={44} inverted animated showTagline tagline="Аренда спецтехники" />
+          <Logo size={44} inverted animated showTagline tagline={t('ui.tagline')} />
 
           <div className="max-w-md">
-            <p className="text-sm font-medium text-brand-500 mb-4">Внутренний сервис филиала</p>
+            <p className="text-sm font-medium text-brand-500 mb-4">{t('login.internal')}</p>
             <h1 className="text-5xl font-bold text-white leading-[1.05] mb-6">
-              Спецтехника для объектов — в пару нажатий
+              {t('login.hero')}
             </h1>
             <p className="text-base text-white/60 max-w-sm">
-              Каталог автопарка, заявки на аренду, путевые листы и календарь загрузки в одном месте.
+              {t('login.hero_sub')}
             </p>
 
             <dl className="mt-10 grid grid-cols-3 gap-6 border-t border-white/10 pt-8">
               {[
-                { k: 'Города', v: 'Павлодар · Атырау' },
-                { k: 'Заявка', v: 'онлайн 24/7' },
-                { k: 'Документы', v: 'путевые листы' },
+                { k: t('login.k_cities'), v: t('login.v_cities') },
+                { k: t('login.k_request'), v: t('login.v_request') },
+                { k: t('login.k_docs'), v: t('login.v_docs') },
               ].map((i) => (
                 <div key={i.k}>
                   <dt className="text-xs text-white/45 mb-1">{i.k}</dt>
@@ -180,13 +182,20 @@ export const LoginView: React.FC = () => {
 
           <div className="flex gap-6 text-white/40 text-xs">
             <span>© {new Date().getFullYear()} First Delivery</span>
-            <span>Казахстан</span>
+            <span>{t('login.country')}</span>
           </div>
         </div>
       </aside>
 
       {/* Auth form */}
-      <main className="flex-1 flex flex-col items-center justify-center px-5 py-10 sm:p-12">
+      <main className="relative flex-1 flex flex-col items-center justify-center px-5 py-10 sm:p-12">
+        {/* Language: the sign-in screen must be readable before there is an account */}
+        <div className="absolute right-4 sm:right-6 segmented" style={{ top: 'max(1rem, env(safe-area-inset-top))' }} role="group" aria-label={t('login.language')}>
+          {([['ru', 'RU'], ['kz', 'KZ'], ['en', 'EN']] as const).map(([id, label]) => (
+            <button key={id} type="button" aria-pressed={language === id} onClick={() => setLanguage(id)}
+              className={`segmented-item h-8 px-2.5 text-xs ${language === id ? 'segmented-item-active' : ''}`}>{label}</button>
+          ))}
+        </div>
         <div className="w-full max-w-[400px] animate-slide-up">
           {/* Mobile brand */}
           <div className="lg:hidden mb-10 flex flex-col items-center text-center">
@@ -194,14 +203,14 @@ export const LoginView: React.FC = () => {
             <div className="mt-4 text-2xl font-extrabold tracking-[-0.03em] text-gray-900 dark:text-gray-100">
               First<span className="font-medium"> Delivery</span>
             </div>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Аренда спецтехники · Павлодар, Атырау</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{t('login.mobile_tag')}</p>
           </div>
 
           {isReset ? (
             <>
               <header className="mb-8">
-                <h2 className="text-3xl font-bold mb-2">Восстановление пароля</h2>
-                <p className="text-sm text-gray-500 dark:text-gray-400">Укажите почту, с которой входите. Пришлём ссылку для смены пароля.</p>
+                <h2 className="text-3xl font-bold mb-2">{t('login.reset_title')}</h2>
+                <p className="text-sm text-gray-500 dark:text-gray-400">{t('login.reset_sub')}</p>
               </header>
               <form onSubmit={handleResetRequest} className="space-y-4">
                 {error && (
@@ -216,28 +225,28 @@ export const LoginView: React.FC = () => {
                     <span>{successMessage}</span>
                   </div>
                 )}
-                <Input id="reset-email" name="email" label="Электронная почта" required type="email" inputMode="email" placeholder="name@company.kz" value={email} autoComplete="email" leftIcon={inputIcon(Icons.Mail)} onChange={e => setEmail(e.target.value)} />
+                <Input id="reset-email" name="email" label={t('login.email')} required type="email" inputMode="email" placeholder="name@company.kz" value={email} autoComplete="email" leftIcon={inputIcon(Icons.Mail)} onChange={e => setEmail(e.target.value)} />
                 <Button type="submit" disabled={loading || !email} variant="primary" fullWidth isLoading={loading} size="lg" className="!mt-6">
-                  Отправить ссылку
+                  {t('login.send_link')}
                 </Button>
                 <button type="button" onClick={() => { setIsReset(false); setError(null); setSuccessMessage(null); }} className="w-full text-sm font-medium text-accent hover:underline">
-                  ← Вернуться ко входу
+                  {t('login.back_to_login')}
                 </button>
               </form>
             </>
           ) : (
           <>
           <header className="mb-8">
-            <h2 className="text-3xl font-bold mb-2">{isSignUp ? 'Создать аккаунт' : 'Вход в систему'}</h2>
+            <h2 className="text-3xl font-bold mb-2">{isSignUp ? t('login.create') : t('login.signin_title')}</h2>
             <p className="text-sm text-gray-500 dark:text-gray-400">
-              {isSignUp ? 'Заполните данные компании, чтобы оформлять заявки на технику.' : 'Войдите рабочей почтой, чтобы продолжить.'}
+              {isSignUp ? t('login.create_sub') : t('login.signin_sub')}
             </p>
           </header>
 
           {/* Mode switch */}
           <div className="segmented w-full mb-6" role="tablist">
-            <button type="button" role="tab" aria-selected={!isSignUp} onClick={() => { setIsSignUp(false); setError(null); }} className={`segmented-item flex-1 justify-center h-9 ${!isSignUp ? 'segmented-item-active' : ''}`}>Вход</button>
-            <button type="button" role="tab" aria-selected={isSignUp} onClick={() => { setIsSignUp(true); setError(null); }} className={`segmented-item flex-1 justify-center h-9 ${isSignUp ? 'segmented-item-active' : ''}`}>Регистрация</button>
+            <button type="button" role="tab" aria-selected={!isSignUp} onClick={() => { setIsSignUp(false); setError(null); }} className={`segmented-item flex-1 justify-center h-9 ${!isSignUp ? 'segmented-item-active' : ''}`}>{t('login.tab_signin')}</button>
+            <button type="button" role="tab" aria-selected={isSignUp} onClick={() => { setIsSignUp(true); setError(null); }} className={`segmented-item flex-1 justify-center h-9 ${isSignUp ? 'segmented-item-active' : ''}`}>{t('login.tab_signup')}</button>
           </div>
 
           <form onSubmit={handleAuth} className="space-y-4" noValidate={false}>
@@ -256,17 +265,17 @@ export const LoginView: React.FC = () => {
 
             {isSignUp && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Input id="name" name="name" label="Имя и фамилия" required type="text" placeholder="Алихан Ибрагимов" value={name} autoComplete="name" onChange={e => setName(e.target.value)} />
-                <Input id="company" name="company" label="Компания" required type="text" placeholder="ТОО «СпецСтрой»" value={companyName} autoComplete="organization" onChange={e => setCompanyName(e.target.value)} />
+                <Input id="name" name="name" label={t('login.name')} required type="text" placeholder={t('login.name_ph')} value={name} autoComplete="name" onChange={e => setName(e.target.value)} />
+                <Input id="company" name="company" label={t('login.company')} required type="text" placeholder={t('login.company_ph')} value={companyName} autoComplete="organization" onChange={e => setCompanyName(e.target.value)} />
               </div>
             )}
 
-            <Input id="email" name="email" label="Электронная почта" required type="email" inputMode="email" placeholder="name@company.kz" value={email} autoComplete="email" leftIcon={inputIcon(Icons.Mail)} onChange={e => setEmail(e.target.value)} />
+            <Input id="email" name="email" label={t('login.email')} required type="email" inputMode="email" placeholder="name@company.kz" value={email} autoComplete="email" leftIcon={inputIcon(Icons.Mail)} onChange={e => setEmail(e.target.value)} />
 
             <div>
-              <Input id="password" name="password" label="Пароль" required type={showPassword ? 'text' : 'password'} placeholder="Минимум 6 символов" value={password} autoComplete={isSignUp ? 'new-password' : 'current-password'} leftIcon={inputIcon(Icons.Lock)}
+              <Input id="password" name="password" label={t('login.password')} required type={showPassword ? 'text' : 'password'} placeholder={t('ui.min_6')} value={password} autoComplete={isSignUp ? 'new-password' : 'current-password'} leftIcon={inputIcon(Icons.Lock)}
                 rightSlot={
-                  <button type="button" onClick={() => setShowPassword(v => !v)} className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 p-1" aria-label={showPassword ? 'Скрыть пароль' : 'Показать пароль'}>
+                  <button type="button" onClick={() => setShowPassword(v => !v)} className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 p-1" aria-label={showPassword ? t('ui.hide_password') : t('ui.show_password')}>
                     {showPassword ? <Icons.EyeOff size={18} /> : <Icons.Eye size={18} />}
                   </button>
                 }
@@ -282,22 +291,22 @@ export const LoginView: React.FC = () => {
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
                   />
-                  Запомнить меня
+                  {t('login.remember')}
                 </label>
-                <button type="button" onClick={() => { setIsReset(true); setError(null); setSuccessMessage(null); }} className="text-sm font-medium text-accent hover:underline">Забыли пароль?</button>
+                <button type="button" onClick={() => { setIsReset(true); setError(null); setSuccessMessage(null); }} className="text-sm font-medium text-accent hover:underline">{t('login.forgot')}</button>
               </div>
             )}
 
             <Button type="submit" disabled={loading} variant="primary" fullWidth isLoading={loading} size="lg" className="!mt-6">
-              {isSignUp ? 'Зарегистрироваться' : 'Войти'}
+              {isSignUp ? t('login.signup_btn') : t('login.signin_btn')}
             </Button>
           </form>
           </>
           )}
 
           <p className="mt-8 text-center text-xs text-gray-500 dark:text-gray-400">
-            Нужна помощь со входом?{' '}
-            <a href={SUPPORT_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="font-medium text-accent hover:underline">Написать в WhatsApp</a>
+            {t('login.need_help')}{' '}
+            <a href={SUPPORT_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="font-medium text-accent hover:underline">{t('ui.write_whatsapp')}</a>
           </p>
         </div>
       </main>

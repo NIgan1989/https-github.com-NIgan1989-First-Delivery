@@ -20,7 +20,7 @@ export const StatusTimeline: React.FC<{ request: RentRequest }> = ({ request }) 
   const current = steps.findIndex(s => s.key === phase);
 
   return (
-    <ol className="flex items-start mt-4" aria-label="Статус заявки">
+    <ol className="flex items-start mt-4" aria-label={t('status.aria')}>
       {steps.map((s, i) => {
         const done = i < current || (i === current && phase === 'DONE');
         const now = i === current && phase !== 'DONE';
