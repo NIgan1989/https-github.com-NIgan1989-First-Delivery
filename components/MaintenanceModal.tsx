@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Equipment, MaintenanceRecord } from '../types';
+import { useLanguage } from '../context/LanguageContext';
 
 interface MaintenanceModalProps {
   equipment: Equipment;
@@ -8,6 +9,7 @@ interface MaintenanceModalProps {
 }
 
 export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({ equipment, onClose, onSave }) => {
+  const { t, locale } = useLanguage();
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
   const [description, setDescription] = useState('');
   const [loading, setLoading] = useState(false);
@@ -25,7 +27,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({ equipment, o
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-gray-950/60 backdrop-blur-sm p-4">
       <div className="bg-white dark:bg-surface rounded-3xl p-6 w-full max-w-md shadow-2xl border border-gray-200 dark:border-white/[0.07] animate-slide-up">
         <div className="flex justify-between items-center mb-6">
-          <h3 className="text-xl font-bold text-gray-900 dark:text-gray-100">Техническое обслуживание</h3>
+          <h3 className="text-xl font-bold text-gray-900 dark:text-gray-100">{t('maint.title')}</h3>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
             <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
@@ -40,7 +42,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({ equipment, o
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="label">Дата проведения</label>
+            <label className="label">{t('maint.date')}</label>
             <input 
               type="date" 
               required
@@ -51,10 +53,10 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({ equipment, o
           </div>
           
           <div>
-            <label className="label">Описание работ</label>
+            <label className="label">{t('maint.desc')}</label>
             <textarea 
               rows={3}
-              placeholder="Замена масла, фильтров..."
+              placeholder={t('maint.desc_ph')}
               value={description}
               onChange={e => setDescription(e.target.value)}
               className="field h-auto py-2.5"
@@ -67,31 +69,31 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({ equipment, o
               onClick={onClose}
               className="flex-1 py-3 rounded-xl bg-gray-100 dark:bg-white/[0.08] text-gray-900 dark:text-gray-100 font-bold hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
             >
-              Отмена
+              {t('ui.cancel')}
             </button>
             <button 
               type="submit" 
               disabled={loading}
               className="flex-1 py-3 rounded-xl bg-brand-yellow text-brand-dark font-bold hover:bg-yellow-400 transition-colors disabled:opacity-50 flex justify-center"
             >
-              {loading ? <div className="w-5 h-5 border-2 border-brand-dark/30 border-t-brand-dark rounded-full animate-spin"></div> : 'Сохранить'}
+              {loading ? <div className="w-5 h-5 border-2 border-brand-dark/30 border-t-brand-dark rounded-full animate-spin"></div> : t('ui.save')}
             </button>
           </div>
         </form>
 
         {/* History */}
         <div className="mt-8 pt-6 border-t border-gray-100 dark:border-white/[0.07]">
-          <h5 className="text-sm font-bold text-gray-900 dark:text-gray-100 mb-3">История обслуживания</h5>
+          <h5 className="text-sm font-bold text-gray-900 dark:text-gray-100 mb-3">{t('maint.history')}</h5>
           <div className="space-y-3 max-h-40 overflow-y-auto pr-2 custom-scrollbar">
             {equipment.maintenanceHistory && equipment.maintenanceHistory.length > 0 ? (
               equipment.maintenanceHistory.map((rec, idx) => (
                 <div key={idx} className="flex gap-3 text-sm">
-                  <span className="text-gray-400 font-mono text-xs pt-0.5">{new Date(rec.date).toLocaleDateString('ru-RU')}</span>
+                  <span className="text-gray-400 font-mono text-xs pt-0.5">{new Date(rec.date).toLocaleDateString(locale)}</span>
                   <span className="text-gray-700 dark:text-gray-300">{rec.description}</span>
                 </div>
               ))
             ) : (
-              <p className="text-xs text-gray-400 italic">История пуста</p>
+              <p className="text-xs text-gray-400 italic">{t('maint.empty')}</p>
             )}
           </div>
         </div>

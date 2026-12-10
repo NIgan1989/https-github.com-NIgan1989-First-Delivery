@@ -13,7 +13,7 @@ interface CalendarViewProps {
 }
 
 export const CalendarView: React.FC<CalendarViewProps> = ({ requests, equipmentList = [], isAdmin = false }) => {
-  const { t, language } = useLanguage();
+  const { t, language, locale } = useLanguage();
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState<Date | null>(new Date());
   const [viewMode, setViewMode] = useState<'GRID' | 'LIST' | 'FLEET'>(isAdmin ? 'FLEET' : 'GRID');
@@ -87,7 +87,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ requests, equipmentL
             <span className="inline-flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-warning" />{t('requests.status_pending')}</span>
           </div>
           <div className="segmented" role="group">
-            {isAdmin && <button onClick={() => setViewMode('FLEET')} aria-pressed={viewMode === 'FLEET'} className={`segmented-item ${viewMode === 'FLEET' ? 'segmented-item-active' : ''}`}><Icons.Truck size={16} />Парк</button>}
+            {isAdmin && <button onClick={() => setViewMode('FLEET')} aria-pressed={viewMode === 'FLEET'} className={`segmented-item ${viewMode === 'FLEET' ? 'segmented-item-active' : ''}`}><Icons.Truck size={16} />{t('cal.fleet')}</button>}
             <button onClick={() => setViewMode('GRID')} aria-pressed={viewMode === 'GRID'} className={`segmented-item ${viewMode === 'GRID' ? 'segmented-item-active' : ''}`}><Icons.Grid size={16} />{t('calendar.view_grid')}</button>
             <button onClick={() => setViewMode('LIST')} aria-pressed={viewMode === 'LIST'} className={`segmented-item ${viewMode === 'LIST' ? 'segmented-item-active' : ''}`}><Icons.List size={16} />{t('calendar.view_list')}</button>
           </div>
@@ -103,9 +103,9 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ requests, equipmentL
         </div>
         <FleetTimeline equipmentList={equipmentList} requests={requests} year={year} month={month} />
         <div className="flex items-center gap-4 mt-3 text-xs text-gray-500">
-          <span className="inline-flex items-center gap-1.5"><span className="w-4 h-2.5 rounded bg-brand-500" />Одобрено</span>
-          <span className="inline-flex items-center gap-1.5"><span className="w-4 h-2.5 rounded border border-dashed border-warning bg-warning/10" />Ждёт решения</span>
-          <span className="hidden sm:inline">Полоса под названием: загрузка за месяц</span>
+          <span className="inline-flex items-center gap-1.5"><span className="w-4 h-2.5 rounded bg-brand-500" />{t('cal.approved')}</span>
+          <span className="inline-flex items-center gap-1.5"><span className="w-4 h-2.5 rounded border border-dashed border-warning bg-warning/10" />{t('cal.pending')}</span>
+          <span className="hidden sm:inline">{t('cal.legend')}</span>
         </div>
       </div>
       ) : (
@@ -234,7 +234,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ requests, equipmentL
             <h3 className="text-base font-semibold mb-4 flex items-center gap-2 first-letter:uppercase">
               <Icons.Calendar size={18} className="text-gray-400" />
               {selectedDate 
-                ? selectedDate.toLocaleDateString(language === 'en' ? 'en-US' : language === 'kz' ? 'kk-KZ' : 'ru-RU', { day: 'numeric', month: 'long', weekday: 'long' }) 
+                ? selectedDate.toLocaleDateString(locale, { day: 'numeric', month: 'long', weekday: 'long' }) 
                 : t('calendar.select_date')}
             </h3>
 
@@ -247,7 +247,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ requests, equipmentL
                         {req.status === RequestStatus.APPROVED ? t('requests.status_approved') : t('requests.status_pending')}
                       </span>
                       <span className="text-xs text-gray-500 tabular">
-                         {new Date(req.startDate).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}–{new Date(req.endDate).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}
+                         {new Date(req.startDate).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}–{new Date(req.endDate).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}
                       </span>
                     </div>
                     <h4 className="font-semibold text-gray-900 dark:text-gray-100 text-sm leading-snug mb-1">{req.equipmentName}</h4>

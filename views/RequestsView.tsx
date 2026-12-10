@@ -32,7 +32,7 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
   // Admins see requests that wait for a decision already open, with the buttons at hand
   const [expanded, setExpanded] = useState<string[]>(() => (isAdmin ? requests.filter(r => r.status === RequestStatus.PENDING).map(r => r.id) : []));
   const toggle = (id: string) => setExpanded(x => (x.includes(id) ? x.filter(i => i !== id) : [...x, id]));
-  const { t, language } = useLanguage();
+  const { t, language, locale } = useLanguage();
   const [activeTab, setActiveTab] = useState<'ALL' | RequestStatus>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [viewMode, setViewMode] = useState<'GRID' | 'LIST'>('GRID');
@@ -83,8 +83,6 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
     ? requests.filter(r => r.status === RequestStatus.PENDING).sort((a, b) => +new Date(a.startDate) - +new Date(b.startDate))
     : [];
 
-  // Locale for date formatting
-  const locale = language === 'en' ? 'en-US' : language === 'kz' ? 'kk-KZ' : 'ru-RU';
 
   const fmtDate = (iso: string) => new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'short' });
   const fmtTime = (iso: string) => new Date(iso).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
@@ -101,7 +99,7 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
     <div className="flex items-center gap-3 min-w-0">
       <Avatar user={{ name: req.userName || '?' }} size={compact ? 32 : 36} />
       <div className="min-w-0">
-        <div className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">{req.userName || 'Неизвестный'}</div>
+        <div className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">{req.userName || t('ui.unknown')}</div>
         {(req.userCompany || req.userPhone) && (
           <div className="text-xs text-gray-500 dark:text-gray-400 truncate">
             {[req.userCompany, req.userPhone].filter(Boolean).join(' · ')}
@@ -162,7 +160,7 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
         <section className="mb-8" aria-labelledby="inbox-title">
           <div className="flex items-center gap-2 mb-3">
             <span className="w-2 h-2 rounded-full bg-warning animate-pulse" />
-            <h2 id="inbox-title" className="text-base font-semibold m-0">Ждут решения</h2>
+            <h2 id="inbox-title" className="text-base font-semibold m-0">{t('reqs.awaiting')}</h2>
             <span className="badge badge-warning">{pending.length}</span>
           </div>
           <div className="card divide-y divide-gray-100 dark:divide-white/[0.06] overflow-hidden">
@@ -180,7 +178,7 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
                     <div className="text-sm text-gray-500 dark:text-gray-400">{fmtPeriod(req)} · <span className="font-medium text-gray-900 dark:text-gray-100 tabular">{money(req.totalPrice)}</span></div>
                     {conflicts.length > 0 && (
                       <div className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-medium text-error-dark dark:text-red-300 bg-error/10 rounded-lg px-2 py-1">
-                        <Icons.Alert size={13} /> Пересекается с одобренной арендой {fmtPeriod(conflicts[0])}
+                        <Icons.Alert size={13} /> {t('reqs.conflict', { period: fmtPeriod(conflicts[0]) })}
                       </div>
                     )}
                   </div>
@@ -189,7 +187,7 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
                       <a href={`https://wa.me/${req.userPhone.replace(/[^\d]/g, '')}`} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="w-10 h-10 rounded-xl flex items-center justify-center bg-[#25D366]/15 text-[#1DA851] dark:text-[#4ADE80]"><WhatsAppIcon size={18} /></a>
                     )}
                     <Button variant="secondary" size="sm" className="h-10 flex-1 sm:flex-none" onClick={() => onStatusChange(req.id, RequestStatus.REJECTED)} leftIcon={<Icons.X size={16} />}>{t('requests.reject')}</Button>
-                    <Button variant="primary" size="sm" className="h-10 flex-1 sm:flex-none" disabled={conflicts.length > 0} title={conflicts.length > 0 ? 'Сначала решите конфликт по времени' : undefined} onClick={() => onStatusChange(req.id, RequestStatus.APPROVED)} leftIcon={<Icons.Check size={16} />}>{t('requests.approve')}</Button>
+                    <Button variant="primary" size="sm" className="h-10 flex-1 sm:flex-none" disabled={conflicts.length > 0} title={conflicts.length > 0 ? t('reqs.resolve_first') : undefined} onClick={() => onStatusChange(req.id, RequestStatus.APPROVED)} leftIcon={<Icons.Check size={16} />}>{t('requests.approve')}</Button>
                   </div>
                 </div>
               );
@@ -202,7 +200,7 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
         <div className="empty-state">
           <span className="w-12 h-12 rounded-2xl bg-gray-100 dark:bg-surface text-gray-400 flex items-center justify-center mb-4"><Icons.Inbox size={24} /></span>
           <h3 className="text-base font-semibold mb-1">{t('requests.empty')}</h3>
-          <p className="text-sm text-gray-500 max-w-xs m-0">{searchQuery || activeTab !== 'ALL' ? 'Попробуйте изменить фильтр или запрос поиска.' : 'Здесь появятся ваши заявки на аренду техники.'}</p>
+          <p className="text-sm text-gray-500 max-w-xs m-0">{searchQuery || activeTab !== 'ALL' ? t('reqs.try_filter') : t('reqs.empty_hint')}</p>
         </div>
       ) : viewMode === 'LIST' ? (
         <div className="card overflow-hidden">
@@ -211,12 +209,12 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
               <thead>
                 <tr className="border-b border-gray-200/80 dark:border-white/[0.07] text-xs text-gray-500 dark:text-gray-400">
                   <th className="px-5 py-3 font-medium">ID</th>
-                  <th className="px-5 py-3 font-medium">Техника</th>
-                  {isAdmin && <th className="px-5 py-3 font-medium">Клиент</th>}
-                  <th className="px-5 py-3 font-medium">Период</th>
+                  <th className="px-5 py-3 font-medium">{t('reqs.col_equipment')}</th>
+                  {isAdmin && <th className="px-5 py-3 font-medium">{t('reqs.col_client')}</th>}
+                  <th className="px-5 py-3 font-medium">{t('reqs.col_period')}</th>
                   <th className="px-5 py-3 font-medium text-right">{t('requests.total')}</th>
-                  <th className="px-5 py-3 font-medium">Статус</th>
-                  <th className="px-5 py-3 font-medium text-right"><span className="sr-only">Действия</span></th>
+                  <th className="px-5 py-3 font-medium">{t('reqs.col_status')}</th>
+                  <th className="px-5 py-3 font-medium text-right"><span className="sr-only">{t('reqs.col_actions')}</span></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 dark:divide-white/[0.06]">
@@ -297,7 +295,7 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
 
               <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
                 <div>
-                  <dt className="text-xs text-gray-500 dark:text-gray-400 mb-0.5">Период</dt>
+                  <dt className="text-xs text-gray-500 dark:text-gray-400 mb-0.5">{t('reqs.col_period')}</dt>
                   <dd className="font-medium text-gray-900 dark:text-gray-100">{fmtPeriod(req)}</dd>
                   <dd className="text-xs text-gray-500">{req.rentDetails}</dd>
                 </div>
@@ -324,7 +322,7 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
               {!isAdmin && (
                 <div className="mt-5 flex gap-2">
                   <a
-                    href={`${SUPPORT_WHATSAPP_URL}?text=${encodeURIComponent(`Здравствуйте! Вопрос по заявке ${shortId(req.id)} (${req.equipmentName}).`)}`}
+                    href={`${SUPPORT_WHATSAPP_URL}?text=${encodeURIComponent(t('ui.wa_request', { id: shortId(req.id), name: req.equipmentName }))}`}
                     target="_blank" rel="noopener noreferrer"
                     aria-label={t('x.contact')} title={t('x.contact')}
                     className="w-9 h-9 shrink-0 rounded-xl flex items-center justify-center bg-[#25D366]/15 text-[#1DA851] dark:text-[#4ADE80]"

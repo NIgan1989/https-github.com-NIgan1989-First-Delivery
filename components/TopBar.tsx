@@ -23,7 +23,7 @@ interface TopBarProps {
 
 /** Desktop navigation: one floating bar instead of a sidebar (pill tabs, search, inbox, account menu). */
 export const TopBar: React.FC<TopBarProps> = ({ user, isAdmin, currentView, onNavigate, onOpenSearch, unread, onPrimaryAction, onLogout, theme, onThemeChange }) => {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   // Profile lives behind the avatar on desktop, so it is not repeated as a tab
   const items = getLocalizedNavItems(isAdmin, language).filter(i => i.id !== 'profile');
   const activeTab = activeTabOf(currentView);
@@ -75,12 +75,12 @@ export const TopBar: React.FC<TopBarProps> = ({ user, isAdmin, currentView, onNa
         </nav>
 
         <div className="flex items-center gap-1 shrink-0">
-          <button onClick={onOpenSearch} className="h-10 pl-3 pr-2 rounded-full inline-flex items-center gap-2 text-sm text-gray-500 hover:text-gray-900 bg-gray-900/[0.04] hover:bg-gray-900/[0.07] transition-colors" aria-label="Поиск">
+          <button onClick={onOpenSearch} className="h-10 pl-3 pr-2 rounded-full inline-flex items-center gap-2 text-sm text-gray-500 hover:text-gray-900 bg-gray-900/[0.04] hover:bg-gray-900/[0.07] transition-colors" aria-label={t('ui.search')}>
             <Icons.Search size={17} />
-            <span className="hidden xl:inline">Поиск</span>
+            <span className="hidden xl:inline">{t('ui.search')}</span>
             <kbd className="hidden xl:inline-flex h-6 px-1.5 items-center rounded-md bg-white border border-gray-200 text-[11px] font-medium text-gray-500">⌘K</kbd>
           </button>
-          <button onClick={() => onNavigate('notifications')} className={iconBtn} aria-label={`Уведомления${unread ? `: ${unread} новых` : ''}`}>
+          <button onClick={() => onNavigate('notifications')} className={iconBtn} aria-label={unread ? t('ui.notifications_new', { n: unread }) : t('page.notifications')}>
             <Icons.Bell size={20} />
             {unread > 0 && (
               <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-error text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-white">
@@ -90,10 +90,10 @@ export const TopBar: React.FC<TopBarProps> = ({ user, isAdmin, currentView, onNa
           </button>
           <button onClick={onPrimaryAction} className="h-10 px-4 ml-1 rounded-full inline-flex items-center gap-1.5 text-sm font-semibold bg-brand-500 text-white hover:bg-brand-600 shadow-glow transition-colors">
             <Icons.Plus size={17} strokeWidth={2.2} />
-            {isAdmin ? 'Добавить технику' : 'Арендовать'}
+            {isAdmin ? t('ui.add_equipment') : t('ui.rent')}
           </button>
           <div className="relative ml-1" ref={menuRef}>
-            <button onClick={() => setMenuOpen(v => !v)} className={`flex items-center gap-1 p-1 rounded-full hover:bg-gray-900/[0.05] ${currentView === 'profile' || currentView === 'settings' || currentView === 'support' ? 'ring-2 ring-brand-500' : ''}`} aria-haspopup="menu" aria-expanded={menuOpen} aria-label="Аккаунт" title="Профиль и настройки">
+            <button onClick={() => setMenuOpen(v => !v)} className={`flex items-center gap-1 p-1 rounded-full hover:bg-gray-900/[0.05] ${currentView === 'profile' || currentView === 'settings' || currentView === 'support' ? 'ring-2 ring-brand-500' : ''}`} aria-haspopup="menu" aria-expanded={menuOpen} aria-label={t('ui.account')} title={t('ui.profile_settings')}>
               <Avatar user={user} size={34} />
               <Icons.ChevronDown size={14} className={`text-gray-400 transition-transform ${menuOpen ? 'rotate-180' : ''}`} />
             </button>

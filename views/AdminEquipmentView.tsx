@@ -43,7 +43,7 @@ export const AdminEquipmentView: React.FC<AdminEquipmentViewProps> = ({
         await onSilentUpdate({ ...eq, images, imageUrl: images[0] });
       } catch (err) {
         console.error(err);
-        setMigrateError(`Не удалось перенести фото «${eq.name}». Попробуйте ещё раз.`);
+        setMigrateError(t('fleetadm.migrate_failed', { name: eq.name }));
         break;
       }
       done += 1;
@@ -88,9 +88,9 @@ export const AdminEquipmentView: React.FC<AdminEquipmentViewProps> = ({
           <span className="tabular font-medium text-gray-700 dark:text-gray-300">{eq.pricePerHour.toLocaleString('ru-RU')} ₸ <span className="font-normal text-gray-500">{t('catalog.per_hour_label')}</span></span>
           {eq.city && <span className="inline-flex items-center gap-1"><Icons.Pin size={12} />{eq.city}</span>}
           {eq.type === EquipmentType.PARTNER && (eq.partnerName || eq.partnerContract) && (
-            <span className="truncate">{[eq.partnerName, eq.partnerContract && `дог. № ${eq.partnerContract}`].filter(Boolean).join(' · ')}</span>
+            <span className="truncate">{[eq.partnerName, eq.partnerContract && t('partner.contract_short', { n: eq.partnerContract })].filter(Boolean).join(' · ')}</span>
           )}
-          {eq.type === EquipmentType.PARTNER && contractExpired(eq) && <span className="badge badge-error">Договор истёк</span>}
+          {eq.type === EquipmentType.PARTNER && contractExpired(eq) && <span className="badge badge-error">{t('partner.expired')}</span>}
           <span className={`badge ${eq.isAvailable ? 'badge-success' : 'badge-error'}`}>
             {eq.isAvailable ? t('catalog.available') : t('catalog.busy')}
           </span>
@@ -152,7 +152,7 @@ export const AdminEquipmentView: React.FC<AdminEquipmentViewProps> = ({
         <div>
           <h1 className="page-title">{t('admin_equipment.title')}</h1>
           <p className="page-subtitle">
-            Всего <span className="tabular font-medium text-gray-900 dark:text-gray-100">{equipmentList.length}</span> · доступно <span className="tabular font-medium text-gray-900 dark:text-gray-100">{availableCount}</span>
+            {t('fleetadm.total')} <span className="tabular font-medium text-gray-900 dark:text-gray-100">{equipmentList.length}</span> · {t('fleetadm.available')} <span className="tabular font-medium text-gray-900 dark:text-gray-100">{availableCount}</span>
           </p>
         </div>
         <Button onClick={onAddClick} leftIcon={<Icons.Plus size={18} />} className="hidden sm:inline-flex">
@@ -164,14 +164,14 @@ export const AdminEquipmentView: React.FC<AdminEquipmentViewProps> = ({
         <div className="card p-4 mb-5 flex flex-col sm:flex-row sm:items-center gap-3 border-warning/30 dark:border-warning/30">
           <span className="w-10 h-10 rounded-xl bg-warning/10 text-warning flex items-center justify-center shrink-0"><Icons.Alert size={18} /></span>
           <div className="flex-1 min-w-0">
-            <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">Фото замедляют каталог</div>
+            <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">{t('fleetadm.slow_title')}</div>
             <div className="text-xs text-gray-500 dark:text-gray-400">
               {migrating
-                ? `Переношу фото: ${migrating.done} из ${migrating.total}…`
-                : migrateError || `У ${inline.length} ед. техники фото хранятся прямо в базе. Перенесите их в хранилище: каталог будет грузиться в разы быстрее.`}
+                ? t('fleetadm.migrating', { done: migrating.done, total: migrating.total })
+                : migrateError || t('fleetadm.slow_desc', { n: inline.length })}
             </div>
           </div>
-          <Button size="sm" variant="primary" className="h-10 shrink-0" isLoading={!!migrating} disabled={!!migrating} onClick={migratePhotos}>Перенести фото</Button>
+          <Button size="sm" variant="primary" className="h-10 shrink-0" isLoading={!!migrating} disabled={!!migrating} onClick={migratePhotos}>{t('fleetadm.migrate_btn')}</Button>
         </div>
       )}
 
@@ -197,7 +197,7 @@ export const AdminEquipmentView: React.FC<AdminEquipmentViewProps> = ({
                 {sec.items.map(renderEquipmentCard)}
               </div>
             ) : (
-              <p className="text-sm text-gray-500 py-6 px-4 text-center card border-dashed shadow-none m-0">{sec.key === 'partner' ? 'Здесь будет техника, взятая в субаренду у партнёров по договору. Нажмите «Добавить технику» и выберите категорию «Техника партнёров».' : t('admin_equipment.list_empty')}</p>
+              <p className="text-sm text-gray-500 py-6 px-4 text-center card border-dashed shadow-none m-0">{sec.key === 'partner' ? t('partner.empty') : t('admin_equipment.list_empty')}</p>
             )}
           </section>
         ))}
