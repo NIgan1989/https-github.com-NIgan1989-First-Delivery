@@ -8,9 +8,9 @@ export interface NavEntry {
 
 type Lang = 'ru' | 'kz' | 'en';
 const TAB_LABELS: Record<string, Record<Lang, string>> = {
-  home: { ru: 'Главная', kz: 'Басты', en: 'Home' },
-  overview: { ru: 'Обзор', kz: 'Шолу', en: 'Overview' },
-  catalog: { ru: 'Каталог', kz: 'Каталог', en: 'Catalog' },
+  today: { ru: 'Сегодня', kz: 'Бүгін', en: 'Today' },
+  catalog: { ru: 'Техника', kz: 'Техника', en: 'Equipment' },
+  reports: { ru: 'Отчёты', kz: 'Есептер', en: 'Reports' },
   rentals: { ru: 'Аренды', kz: 'Жалға алу', en: 'Rentals' },
   requests: { ru: 'Заявки', kz: 'Өтінімдер', en: 'Requests' },
   park: { ru: 'Парк', kz: 'Парк', en: 'Fleet' },
@@ -21,30 +21,35 @@ const TAB_LABELS: Record<string, Record<Lang, string>> = {
 /** Main tabs in the active language. */
 export const getLocalizedNavItems = (isAdmin: boolean, lang: string): NavEntry[] => {
   const l = (['ru', 'kz', 'en'].includes(lang) ? lang : 'ru') as Lang;
-  const keys = isAdmin ? ['overview', 'requests', 'park', 'profile'] : ['home', 'catalog', 'rentals', 'profile'];
+  const keys = isAdmin ? ['today', 'requests', 'park', 'reports', 'profile'] : ['catalog', 'rentals', 'profile'];
   return getNavItems(isAdmin).map((item, i) => ({ ...item, label: TAB_LABELS[keys[i]][l] }));
 };
 
-/** Main tabs: bottom tab bar on phones, top pill bar on desktop. */
+/**
+ * Main tabs: bottom tab bar on phones, top pill bar on desktop (Профиль sits behind the avatar there).
+ * One job per tab, nothing repeated: partners land straight on the equipment list,
+ * admins on «Сегодня» (only what needs doing now).
+ */
 export const getNavItems = (isAdmin: boolean): NavEntry[] =>
   isAdmin
     ? [
-        { id: 'home', label: 'Обзор', icon: 'Home' },
+        { id: 'home', label: 'Сегодня', icon: 'Home' },
         { id: 'my_requests', label: 'Заявки', icon: 'Requests' },
         { id: 'admin_equipment', label: 'Парк', icon: 'Truck' },
+        { id: 'reports', label: 'Отчёты', icon: 'BarChart' },
         { id: 'profile', label: 'Профиль', icon: 'User' },
       ]
     : [
-        { id: 'home', label: 'Главная', icon: 'Home' },
-        { id: 'catalog', label: 'Каталог', icon: 'Catalog' },
+        { id: 'catalog', label: 'Техника', icon: 'Catalog' },
         { id: 'my_requests', label: 'Аренды', icon: 'Requests' },
         { id: 'profile', label: 'Профиль', icon: 'User' },
       ];
 
 /** Titles for every screen, used by the mobile header and the browser tab. */
 export const PAGE_TITLES: Record<string, string> = {
-  home: 'Главная',
-  catalog: 'Каталог',
+  home: 'Сегодня',
+  catalog: 'Техника',
+  reports: 'Отчёты',
   my_requests: 'Аренды',
   admin_equipment: 'Парк техники',
   equipment_form: 'Техника',
@@ -54,6 +59,9 @@ export const PAGE_TITLES: Record<string, string> = {
   settings: 'Настройки',
   support: 'Помощь',
 };
+
+/** The screen a role starts on (logo tap, back from inner screens). */
+export const startViewFor = (isAdmin: boolean) => (isAdmin ? 'home' : 'catalog');
 
 /** Screens that sit "under" a tab: the tab stays highlighted and the header shows a back button. */
 export const PARENT_TAB: Record<string, string> = {
