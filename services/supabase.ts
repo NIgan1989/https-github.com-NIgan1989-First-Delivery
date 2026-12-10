@@ -119,7 +119,7 @@ export const mapEquipment = (dbItem: any): Equipment => {
   let type = dbItem.type as EquipmentType;
   
   // ПРИНУДИТЕЛЬНОЕ ИСПРАВЛЕНИЕ: Если в базе Газель все еще в спецтехнике, переносим в Машины
-  if (dbItem.name && dbItem.name.toLowerCase().includes('газель')) {
+  if (type !== EquipmentType.PARTNER && dbItem.name && dbItem.name.toLowerCase().includes('газель')) {
     type = EquipmentType.CARS;
   }
 
@@ -141,24 +141,50 @@ export const mapEquipment = (dbItem: any): Equipment => {
     description_kz: dbItem.description_kz || undefined,
     description_en: dbItem.description_en || undefined,
     latitude: dbItem.latitude ?? undefined,
-    longitude: dbItem.longitude ?? undefined
+    longitude: dbItem.longitude ?? undefined,
+    partnerName: dbItem.partner_name || undefined
   };
 };
 
 export const fetchEquipment = async (): Promise<Equipment[] | null> => {
   try {
-    const { data, error } = await supabase
-      .from('equipment')
-      .select('*')
-      .order('created_at', { ascending: false });
+    const [{ data, error }, contracts] = await Promise.all([
+      supabase.from('equipment').select('*').order('created_at', { ascending: false }),
+      // Admin-only table (RLS): partners simply get no rows back
+      supabase.from('equipment_partner_contracts').select('equipment_id, contract_number, valid_until')
+    ]);
 
     if (error) throw error;
     if (!data) return null;
-    return data.map(mapEquipment);
+    const byId = new Map<string, any>((contracts.data || []).map((c: any) => [c.equipment_id, c]));
+    return data.map((row: any) => {
+      const eq = mapEquipment(row);
+      const c = byId.get(eq.id);
+      if (c) { eq.partnerContract = c.contract_number || undefined; eq.partnerContractUntil = c.valid_until || undefined; }
+      return eq;
+    });
   } catch (err: any) {
     console.warn("Supabase fetch error (falling back to mocks):", err.message || JSON.stringify(err));
     return null;
   }
+};
+
+const partnerColumns = (item: Omit<Equipment, 'id'>) => ({
+  partner_name: item.type === EquipmentType.PARTNER ? (item.partnerName || null) : null
+});
+
+/** Contract number / end date live in an admin-only table so partners can't read them via the API */
+const savePartnerContract = async (id: string, item: Omit<Equipment, 'id'>) => {
+  const hasContract = item.type === EquipmentType.PARTNER && (item.partnerContract || item.partnerContractUntil);
+  const { error } = hasContract
+    ? await supabase.from('equipment_partner_contracts').upsert({
+        equipment_id: id,
+        contract_number: item.partnerContract || null,
+        valid_until: item.partnerContractUntil || null,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'equipment_id' })
+    : await supabase.from('equipment_partner_contracts').delete().eq('equipment_id', id);
+  if (error) throw error;
 };
 
 export const createEquipment = async (item: Omit<Equipment, 'id'>) => {
@@ -173,9 +199,11 @@ export const createEquipment = async (item: Omit<Equipment, 'id'>) => {
     is_available: item.isAvailable,
     last_maintenance_date: item.lastMaintenanceDate,
     maintenance_history: item.maintenanceHistory || [],
-    city: item.city
+    city: item.city,
+    ...partnerColumns(item)
   }).select().single();
   if (error) throw error;
+  await savePartnerContract(data.id, item);
   return mapEquipment(data);
 };
 
@@ -191,9 +219,11 @@ export const updateEquipmentInDb = async (item: Equipment) => {
     ai_summary: item.aiSummary,
     last_maintenance_date: item.lastMaintenanceDate,
     maintenance_history: item.maintenanceHistory,
-    city: item.city
+    city: item.city,
+    ...partnerColumns(item)
   }).eq('id', item.id);
   if (error) throw error;
+  await savePartnerContract(item.id, item);
 };
 
 export const deleteEquipmentFromDb = async (id: string) => {

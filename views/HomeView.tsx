@@ -180,6 +180,7 @@ export const HomeView: React.FC<Props> = ({ user, isAdmin, requests, equipmentLi
               { t: EquipmentType.HEAVY, label: t('home.cat_heavy') },
               { t: EquipmentType.LIGHT, label: t('home.cat_light') },
               { t: EquipmentType.CARS, label: t('home.cat_cars') },
+              { t: EquipmentType.PARTNER, label: t('home.cat_partner') },
             ].map(c => {
               const n = equipmentList.filter(e => e.type === c.t).length;
               return (

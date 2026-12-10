@@ -25,7 +25,7 @@ export const EquipmentSheet: React.FC<Props> = ({ equipment, requests, isAdmin, 
   const fav = isFav(equipment.id);
   const name = language === 'kz' ? (equipment.name_kz || equipment.name) : language === 'en' ? (equipment.name_en || equipment.name) : equipment.name;
   const desc = language === 'kz' ? (equipment.description_kz || equipment.description) : language === 'en' ? (equipment.description_en || equipment.description) : equipment.description;
-  const typeLabel = { [EquipmentType.HEAVY]: t('catalog.category_heavy'), [EquipmentType.LIGHT]: t('catalog.category_light'), [EquipmentType.CARS]: t('catalog.category_cars') }[equipment.type];
+  const typeLabel = { [EquipmentType.HEAVY]: t('catalog.category_heavy'), [EquipmentType.LIGHT]: t('catalog.category_light'), [EquipmentType.CARS]: t('catalog.category_cars'), [EquipmentType.PARTNER]: t('catalog.category_partner') }[equipment.type];
 
   const history = requests
     .filter(r => r.equipmentId === equipment.id && r.status === RequestStatus.APPROVED)
@@ -85,6 +85,25 @@ export const EquipmentSheet: React.FC<Props> = ({ equipment, requests, isAdmin, 
                 <span className="text-sm text-gray-500">{t('catalog.per_hour_label')}</span>
               </div>
             </div>
+
+            {equipment.type === EquipmentType.PARTNER && (equipment.partnerName || (isAdmin && (equipment.partnerContract || equipment.partnerContractUntil))) && (() => {
+              const expired = !!equipment.partnerContractUntil && new Date(equipment.partnerContractUntil + 'T23:59:59') < new Date();
+              return (
+                <div className={`flex items-start gap-3 rounded-2xl p-3.5 ${isAdmin && expired ? 'bg-error/10 text-error-dark dark:text-red-300' : 'bg-violet-50 dark:bg-violet-500/10'}`}>
+                  <Icons.Briefcase size={16} className="mt-0.5 shrink-0 text-violet-600 dark:text-violet-300" />
+                  <div className="min-w-0 text-sm">
+                    <div className="font-medium">{equipment.partnerName ? t('partner.owner', { name: equipment.partnerName }) : t('partner.equipment')}</div>
+                    {isAdmin && (equipment.partnerContract || equipment.partnerContractUntil) && (
+                      <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                        {t('partner.sublease')}{equipment.partnerContract ? t('partner.by_contract', { n: equipment.partnerContract }) : ''}
+                        {equipment.partnerContractUntil ? t('partner.until', { date: new Date(equipment.partnerContractUntil + 'T00:00:00').toLocaleDateString(locale) }) : ''}
+                        {expired ? t('partner.expired_inline') : ''}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })()}
 
             <BusyStrip equipmentId={equipment.id} requests={requests} />
 
