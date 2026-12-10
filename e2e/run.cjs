@@ -471,8 +471,9 @@ async function adminFlow(browser, mobile) {
     await shot(page, P + '05b-partner-form');
     await page.getByRole('button', { name: /Добавить в каталог/ }).click(); await page.waitForTimeout(1200);
     const item = fake.db.tables.equipment.find(e => e.name.includes('Isuzu'));
-    expect(item && item.type === 'PARTNER' && item.partner_name === 'ТОО ВысотСервис' && item.partner_contract === 'СА-15/2026' && item.partner_contract_until === '2027-03-31', 'поля партнёра не сохранились');
-    note(`в базе: ${item.type}, ${item.partner_name}, дог. ${item.partner_contract} до ${item.partner_contract_until}`);
+    const c = item && fake.db.tables.equipment_partner_contracts.find(x => x.equipment_id === item.id);
+    expect(item && item.type === 'PARTNER' && item.partner_name === 'ТОО ВысотСервис' && !('partner_contract' in item) && c && c.contract_number === 'СА-15/2026' && c.valid_until === '2027-03-31', 'поля партнёра не сохранились');
+    note(`в базе: ${item.type}, ${item.partner_name}; договор (только админ): ${c.contract_number} до ${c.valid_until}`);
     await page.locator('#sec-partner').scrollIntoViewIfNeeded(); await page.waitForTimeout(300);
     await shot(page, P + '05c-partner-section');
     // remove it again so the rest of the run sees the original fleet

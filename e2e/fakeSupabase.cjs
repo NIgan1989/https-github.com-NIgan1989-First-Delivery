@@ -41,7 +41,7 @@ function seed() {
     rq('req-reject-0005', 'u-p1', 'h-xcmg-25', 'REJECTED', 10, 14, 60000),
     rq('req-past-00006', 'u-p1', 'c-gazelle-3302', 'APPROVED', -50, -40, 40000, { waybill: { driverName: 'Иванов И.И.', licenseNumber: 'AB123456', mechanicName: 'Петров', dispatcherName: 'Сидоров' } }),
   ];
-  return { users, tables: { equipment, requests, profiles: users.map(({ password, ...p }) => ({ ...p, avatar_url: null })) } };
+  return { users, tables: { equipment, requests, equipment_partner_contracts: [], profiles: users.map(({ password, ...p }) => ({ ...p, avatar_url: null })) } };
 }
 
 function parseFilters(url) {
@@ -130,6 +130,11 @@ function createFake(opts = {}) {
       const single = (req.headers()['accept'] || '').includes('vnd.pgrst.object');
       const wantRep = (req.headers()['prefer'] || '').includes('return=representation');
       const reply = (rows) => single ? (rows.length ? json(route, 200, rows[0]) : json(route, 406, { message: 'no rows' })) : json(route, 200, rows);
+      if (tm[1] === 'equipment_partner_contracts') { // mimic RLS: admins only
+        const u = sessions.get((req.headers()['authorization'] || '').replace('Bearer ', ''));
+        const isAdmin = u && db.tables.profiles.find(p => p.id === u.id)?.role === 'ADMIN';
+        if (!isAdmin) return method === 'GET' ? reply([]) : json(route, 403, { code: '42501', message: 'new row violates row-level security policy' });
+      }
       if (opts.failWrites && method !== 'GET') return json(route, 403, { code: '42501', message: 'new row violates row-level security policy' });
       if (method === 'GET' || method === 'HEAD') {
         let rows = table.filter(r => match(r, filters));
@@ -145,8 +150,9 @@ function createFake(opts = {}) {
         const items = Array.isArray(body) ? body : [body];
         const out = [];
         for (const it of items) {
-          const row = { id: it.id || crypto.randomUUID(), created_at: new Date().toISOString(), ...it };
-          const i = table.findIndex(r => r.id === row.id);
+          const key = url.searchParams.get('on_conflict') || 'id';
+          const row = key === 'id' ? { id: it.id || crypto.randomUUID(), created_at: new Date().toISOString(), ...it } : { ...it };
+          const i = table.findIndex(r => r[key] === row[key]);
           if (i >= 0) table[i] = { ...table[i], ...row }; else table.push(row);
           out.push(row);
         }
