@@ -28,7 +28,7 @@ export const StatusTimeline: React.FC<{ request: RentRequest }> = ({ request }) 
         const dot = rejected && i === current
           ? 'bg-error text-white'
           : done ? 'bg-success text-white'
-          : now ? 'bg-brand-yellow-500 text-gray-900 ring-4 ring-brand-yellow-500/20'
+          : now ? 'bg-brand-500 text-white ring-4 ring-brand-500/20'
           : 'bg-gray-200 text-gray-400 dark:bg-white/[0.08] dark:text-gray-500';
         return (
           <li key={s.key} className="flex-1 min-w-0 flex flex-col items-center relative" aria-current={now ? 'step' : undefined}>

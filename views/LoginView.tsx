@@ -144,22 +144,19 @@ export const LoginView: React.FC = () => {
     <div className="min-h-screen flex bg-surface-canvas">
       {/* Brand panel (desktop) */}
       <aside className="hidden lg:flex lg:w-[46%] xl:w-1/2 relative overflow-hidden bg-gray-950 text-white">
-        {/* Industrial yellow/black hazard accent + soft glow */}
-        <div className="absolute -top-40 -right-40 w-[520px] h-[520px] rounded-full bg-brand-yellow-500/20 blur-3xl" />
-        <div
-          className="absolute bottom-0 inset-x-0 h-3 opacity-90"
-          style={{ backgroundImage: 'repeating-linear-gradient(-45deg, #FFCC00 0 14px, #0B0E14 14px 28px)' }}
-        />
+        {/* Cobalt glow */}
+        <div className="absolute -top-40 -right-40 w-[520px] h-[520px] rounded-full bg-brand-500/30 blur-3xl" />
+        <div className="absolute -bottom-48 -left-32 w-[420px] h-[420px] rounded-full bg-brand-mint/10 blur-3xl" />
         <div
           className="absolute inset-0 opacity-[0.06]"
           style={{ backgroundImage: 'linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)', backgroundSize: '48px 48px' }}
         />
 
         <div className="relative z-10 p-12 xl:p-16 flex flex-col justify-between w-full">
-          <Logo size={44} inverted showTagline tagline="Аренда спецтехники" />
+          <Logo size={44} inverted animated showTagline tagline="Аренда спецтехники" />
 
           <div className="max-w-md">
-            <p className="text-sm font-medium text-brand-yellow-500 mb-4">Внутренний сервис филиала</p>
+            <p className="text-sm font-medium text-brand-500 mb-4">Внутренний сервис филиала</p>
             <h1 className="text-5xl font-bold text-white leading-[1.05] mb-6">
               Спецтехника для объектов — в пару нажатий
             </h1>
@@ -193,7 +190,7 @@ export const LoginView: React.FC = () => {
         <div className="w-full max-w-[400px] animate-slide-up">
           {/* Mobile brand */}
           <div className="lg:hidden mb-10 flex flex-col items-center text-center">
-            <LogoMark size={64} />
+            <LogoMark size={64} animated />
             <div className="mt-4 text-2xl font-extrabold tracking-[-0.03em] text-gray-900 dark:text-gray-100">
               First<span className="font-medium"> Delivery</span>
             </div>
@@ -281,7 +278,7 @@ export const LoginView: React.FC = () => {
                 <label className="flex items-center gap-2 cursor-pointer select-none text-sm text-gray-600 dark:text-gray-300">
                   <input
                     type="checkbox"
-                    className="w-4 h-4 rounded border-gray-300 dark:border-white/[0.07] accent-brand-yellow-500"
+                    className="w-4 h-4 rounded border-gray-300 dark:border-white/[0.07] accent-brand-500"
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
                   />

@@ -39,7 +39,7 @@ export const CommandPalette: React.FC<Props> = ({ isAdmin, equipment, onClose, o
     const pages: Item[] = [
       ...getNavItems(isAdmin).map(n => ({ id: 'p-' + n.id, label: n.id === 'admin_equipment' ? PAGE_TITLES[n.id] : n.label, icon: n.icon, run: go(n.id) })),
       { id: 'p-notifications', label: 'Уведомления', icon: 'Bell', run: go('notifications') },
-      ...(!isAdmin ? [{ id: 'p-favorites', label: 'Избранное', icon: 'Heart' as const, run: go('favorites') }] : []),
+      { id: 'p-calendar', label: 'Календарь', icon: 'Calendar', run: go('calendar') },
       { id: 'p-settings', label: 'Настройки', icon: 'Settings', run: go('settings') },
       { id: 'p-support', label: 'Помощь и поддержка', icon: 'Help', run: go('support') },
     ];

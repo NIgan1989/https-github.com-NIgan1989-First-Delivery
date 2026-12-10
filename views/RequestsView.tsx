@@ -28,6 +28,10 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
   onStatusChange,
   onRepeat
 }) => {
+  // Compact list: each rental opens on tap
+  // Admins see requests that wait for a decision already open, with the buttons at hand
+  const [expanded, setExpanded] = useState<string[]>(() => (isAdmin ? requests.filter(r => r.status === RequestStatus.PENDING).map(r => r.id) : []));
+  const toggle = (id: string) => setExpanded(x => (x.includes(id) ? x.filter(i => i !== id) : [...x, id]));
   const { t, language } = useLanguage();
   const [activeTab, setActiveTab] = useState<'ALL' | RequestStatus>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
@@ -254,16 +258,36 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          {filteredRequests.map(req => (
-            <article key={req.id} className="card p-5 flex flex-col">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="text-xs text-gray-500 dark:text-gray-400 tabular mb-1">{shortId(req.id)}</div>
-                  <h3 className="text-base font-semibold leading-snug m-0">{req.equipmentName}</h3>
-                </div>
-                <span className={`badge ${getStatusStyles(req.status)}`}>{getStatusLabel(req.status)}</span>
-              </div>
+        <div className="card overflow-hidden divide-y divide-gray-100 dark:divide-white/[0.06]">
+          {filteredRequests.map(req => {
+            const open = expanded.includes(req.id);
+            const phase = getPhase(req);
+            const dot = phase === 'ACTIVE' ? 'bg-emerald-500 animate-pulse' : phase === 'APPROVED' ? 'bg-brand-500' : phase === 'SENT' ? 'bg-warning' : phase === 'REJECTED' ? 'bg-error' : 'bg-gray-300';
+            return (
+            <article key={req.id} className={`transition-colors ${open ? 'bg-gray-50/60 dark:bg-white/[0.02]' : ''}`}>
+              {/* Compact row: tap to expand */}
+              <button
+                onClick={() => toggle(req.id)}
+                aria-expanded={open}
+                className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-gray-50 dark:hover:bg-white/[0.03] active:bg-gray-100"
+              >
+                <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${dot}`} aria-hidden="true" />
+                <span className="min-w-0 flex-1">
+                  <h3 className="text-[15px] font-semibold leading-snug m-0 truncate">{req.equipmentName}</h3>
+                  <span className="block text-[13px] text-gray-500 dark:text-gray-400 truncate">
+                    {isAdmin ? `${req.userCompany || req.userName} · ` : ''}{fmtPeriod(req)}
+                  </span>
+                </span>
+                <span className="text-right shrink-0">
+                  <span className="block text-[15px] font-semibold text-gray-900 dark:text-gray-100 tabular">{money(req.totalPrice)}</span>
+                  <span className={`badge ${getStatusStyles(req.status)} !text-[11px] !px-1.5 !py-0`}>{getStatusLabel(req.status)}</span>
+                </span>
+                <Icons.ChevronDown size={18} className={`text-gray-400 shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+              </button>
+
+              {open && (
+              <div className="px-4 pb-4 -mt-1 animate-fade-in">
+              <div className="text-xs text-gray-500 dark:text-gray-400 tabular">{shortId(req.id)}</div>
 
               {isAdmin && (
                 <div className="mt-4 p-3 rounded-2xl bg-gray-50 dark:bg-white/[0.03]">
@@ -271,7 +295,7 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
                 </div>
               )}
 
-              <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
+              <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
                 <div>
                   <dt className="text-xs text-gray-500 dark:text-gray-400 mb-0.5">Период</dt>
                   <dd className="font-medium text-gray-900 dark:text-gray-100">{fmtPeriod(req)}</dd>
@@ -316,8 +340,11 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
                   ) : null}
                 </div>
               )}
+              </div>
+              )}
             </article>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

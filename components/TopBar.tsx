@@ -3,7 +3,7 @@ import { User } from '../types';
 import { LogoMark } from './Logo';
 import { Icons } from './Icons';
 import { Avatar } from './Avatar';
-import { getLocalizedNavItems, PARENT_TAB } from './navItems';
+import { getLocalizedNavItems, activeTabOf } from './navItems';
 import { useLanguage } from '../context/LanguageContext';
 import { AccountMenu } from './AccountMenu';
 import { Theme } from '../lib/theme';
@@ -25,7 +25,7 @@ interface TopBarProps {
 export const TopBar: React.FC<TopBarProps> = ({ user, isAdmin, currentView, onNavigate, onOpenSearch, unread, onPrimaryAction, onLogout, theme, onThemeChange }) => {
   const { language } = useLanguage();
   const items = getLocalizedNavItems(isAdmin, language);
-  const activeTab = PARENT_TAB[currentView] || currentView;
+  const activeTab = activeTabOf(currentView);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -87,7 +87,7 @@ export const TopBar: React.FC<TopBarProps> = ({ user, isAdmin, currentView, onNa
               </span>
             )}
           </button>
-          <button onClick={onPrimaryAction} className="h-10 px-4 ml-1 rounded-full inline-flex items-center gap-1.5 text-sm font-semibold bg-gray-900 text-white hover:bg-gray-800 transition-colors">
+          <button onClick={onPrimaryAction} className="h-10 px-4 ml-1 rounded-full inline-flex items-center gap-1.5 text-sm font-semibold bg-brand-500 text-white hover:bg-brand-600 shadow-glow transition-colors">
             <Icons.Plus size={17} strokeWidth={2.2} />
             {isAdmin ? 'Добавить технику' : 'Арендовать'}
           </button>

@@ -6,16 +6,19 @@
 
 /* ---------- Design tokens ---------- */
 :root {
-  --fd-accent-text: 148 111 0;     /* #946F00 — AA on white */
+  --fd-accent-text: 31 69 230;     /* brand-600 #1F45E6 — AA on white */
   --fd-surface: 255 255 255;
   --fd-surface-muted: 247 248 250;
   --fd-canvas: 244 245 248;
   color-scheme: light;
 }
-/* "Нейтральная" theme: soft grey canvas, white cards (iOS grouped look) */
-.theme-neutral {
-  --fd-surface-muted: 238 238 241;
-  --fd-canvas: 226 227 231;        /* #E2E3E7 */
+/* Dark theme: deep slate-navy, deliberately not black */
+.dark {
+  --fd-accent-text: 142 169 255;   /* brand-300 #8EA9FF */
+  --fd-surface: 38 46 66;          /* #262E42 cards */
+  --fd-surface-muted: 33 40 58;    /* #21283A */
+  --fd-canvas: 28 34 50;           /* #1C2232 page */
+  color-scheme: dark;
 }
 
 @layer base {
@@ -48,7 +51,7 @@
   }
 
   :focus-visible {
-    @apply outline-none ring-2 ring-brand-yellow-500/80 ring-offset-2 ring-offset-white dark:ring-offset-[#2A2B30] rounded-lg;
+    @apply outline-none ring-2 ring-brand-500/80 ring-offset-2 ring-offset-white dark:ring-offset-[#1C2232] rounded-lg;
   }
 
   body {
@@ -122,7 +125,7 @@
     @apply bg-white border border-gray-200/80 rounded-3xl shadow-card dark:bg-surface dark:border-white/[0.06] dark:shadow-none;
   }
   .card-interactive {
-    @apply card transition-all duration-200 hover:shadow-raised hover:border-gray-300 dark:hover:border-white/[0.12] dark:hover:bg-[#3B3C42];
+    @apply card transition-all duration-200 hover:shadow-raised hover:border-gray-300 dark:hover:border-white/[0.12] dark:hover:bg-[#2E3750];
   }
   /* Pressed feedback on touch */
   .card-interactive:active { transform: scale(0.985); }
@@ -143,11 +146,11 @@
 
   .chip { @apply inline-flex items-center gap-2 h-9 px-4 rounded-full border text-sm font-medium whitespace-nowrap transition-all; }
   .chip-idle { @apply bg-white text-gray-600 border-gray-200 hover:border-gray-300 dark:bg-transparent dark:text-gray-400 dark:border-white/[0.08] dark:hover:text-gray-200 dark:hover:border-white/[0.16]; }
-  .chip-active { @apply bg-gray-900 text-white border-gray-900 dark:bg-brand-yellow-500/[0.14] dark:text-brand-yellow-300 dark:border-brand-yellow-500/30; }
+  .chip-active { @apply bg-gray-900 text-white border-gray-900 dark:bg-brand-500/[0.14] dark:text-brand-300 dark:border-brand-500/30; }
 
   /* Form fields */
   .field {
-    @apply w-full h-11 px-3.5 bg-white border border-gray-200 rounded-xl text-[15px] text-gray-900 placeholder-gray-400 outline-none transition-all hover:border-gray-300 focus:border-brand-yellow-500 focus:ring-4 focus:ring-brand-yellow-500/15 dark:bg-white/[0.04] dark:border-white/[0.08] dark:text-gray-100 dark:placeholder-gray-500 dark:hover:border-white/[0.14] dark:focus:border-brand-yellow-500/60 dark:focus:ring-brand-yellow-500/10;
+    @apply w-full h-11 px-3.5 bg-white border border-gray-200 rounded-xl text-[15px] text-gray-900 placeholder-gray-400 outline-none transition-all hover:border-gray-300 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 dark:bg-white/[0.04] dark:border-white/[0.08] dark:text-gray-100 dark:placeholder-gray-500 dark:hover:border-white/[0.14] dark:focus:border-brand-500/60 dark:focus:ring-brand-500/10;
   }
 
   /* Status badges */
@@ -163,7 +166,7 @@
 
 @layer utilities {
   .glass {
-    @apply bg-white/80 dark:bg-[#2A2B30]/80 backdrop-blur-xl backdrop-saturate-150;
+    @apply bg-white/80 dark:bg-[#1C2232]/80 backdrop-blur-xl backdrop-saturate-150;
   }
   .glass-card {
     @apply bg-white/85 dark:bg-gray-800/85 backdrop-blur-md border border-gray-200/70 dark:border-gray-700/60 shadow-soft;
@@ -180,3 +183,38 @@
   0% { transform: translateX(-100%); }
   100% { transform: translateX(200%); }
 }
+
+/* ---------- Logo motion ---------- */
+.fd-logo .fd-logo-arrow { transition: transform 300ms cubic-bezier(.2,.8,.2,1); }
+.group:hover .fd-logo .fd-logo-arrow, .fd-logo:hover .fd-logo-arrow { transform: translateX(3px); }
+.fd-logo-intro .fd-logo-stem { transform-origin: 50% 100%; animation: fdStem 520ms cubic-bezier(.2,.8,.2,1) both; }
+.fd-logo-intro .fd-logo-top { transform-origin: 0% 50%; animation: fdBar 460ms 180ms cubic-bezier(.2,.8,.2,1) both; }
+.fd-logo-intro .fd-logo-arrow { animation: fdArrow 620ms 380ms cubic-bezier(.2,.9,.25,1.2) both; }
+.fd-logo-intro .fd-logo-shine { animation: fdShine 1100ms 900ms ease-in-out both; }
+.fd-logo-loop .fd-logo-arrow { animation: fdArrowLoop 1.4s ease-in-out infinite; }
+.fd-logo-loop .fd-logo-shine { animation: fdShine 1.4s ease-in-out infinite; }
+@keyframes fdStem { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes fdBar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes fdArrow { from { transform: translateX(-30px); opacity: 0; } 60% { opacity: 1; } to { transform: translateX(0); opacity: 1; } }
+@keyframes fdArrowLoop { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(4px); } }
+@keyframes fdShine { from { transform: skewX(-20deg) translateX(0); } to { transform: skewX(-20deg) translateX(140px); } }
+@media (prefers-reduced-motion: reduce) {
+  .fd-logo-intro *, .fd-logo-loop *, .fd-logo .fd-logo-arrow { animation: none !important; transition: none !important; }
+}
+
+/* ---------- Dark theme fallbacks for screens styled with plain light utilities ----------
+   Low specificity (:where), so explicit dark: classes still win. */
+.dark :where(.bg-white) { background-color: rgb(var(--fd-surface)); }
+.dark :where(.bg-gray-50) { background-color: rgb(255 255 255 / 0.03); }
+.dark :where(.bg-gray-100) { background-color: rgb(255 255 255 / 0.06); }
+.dark :where(.bg-gray-900) { background-color: #2E3750; }
+.dark :where(.border-gray-100, .border-gray-200, .border-gray-200\/80, .border-gray-200\/70) { border-color: rgb(255 255 255 / 0.07); }
+.dark :where(.divide-gray-100) > :not([hidden]) ~ :not([hidden]) { border-color: rgb(255 255 255 / 0.06); }
+.dark :where(.text-gray-900, .text-gray-800) { color: #EEF0F4; }
+.dark :where(.text-gray-700, .text-gray-600) { color: #CBD0DB; }
+.dark :where(.text-gray-500) { color: #9AA2B3; }
+.dark :where(.hover\:bg-gray-50:hover, .hover\:bg-gray-100:hover, .active\:bg-gray-100:active) { background-color: rgb(255 255 255 / 0.05); }
+.dark :where(.bg-gray-900\/\[0\.04\]) { background-color: rgb(255 255 255 / 0.05); }
+.dark :where(.ring-white) { --tw-ring-color: rgb(var(--fd-canvas)); }
+.dark :where(.bg-rose-50, .bg-emerald-50, .bg-sky-50, .bg-violet-50, .bg-amber-50, .bg-brand-50, .bg-brand-100) { background-color: rgb(255 255 255 / 0.07); }
+.dark :where(.text-brand-700, .text-brand-800) { color: #8EA9FF; }

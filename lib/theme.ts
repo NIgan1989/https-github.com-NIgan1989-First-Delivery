@@ -1,21 +1,35 @@
 import { useEffect, useState } from 'react';
 
-/** Two light looks only: pure white and a soft neutral grey. The dark theme was removed. */
-export type Theme = 'white' | 'neutral';
+/** Light, dark (deep slate-navy, not black) or follow the device. */
+export type Theme = 'light' | 'dark' | 'system';
 
 const read = (): Theme => {
   try {
     const t = localStorage.getItem('fd_theme');
-    return t === 'neutral' || t === 'dark' ? 'neutral' : 'white';
-  } catch { return 'white'; }
+    return t === 'dark' || t === 'system' ? t : 'light';
+  } catch { return 'light'; }
+};
+
+const prefersDark = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+
+const apply = (t: Theme) => {
+  const dark = t === 'dark' || (t === 'system' && prefersDark());
+  const root = document.documentElement;
+  root.classList.toggle('dark', dark);
+  root.classList.remove('theme-neutral');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#1C2232' : '#F4F5F8');
 };
 
 export const useTheme = () => {
   const [theme, setTheme] = useState<Theme>(read);
   useEffect(() => {
-    document.documentElement.classList.toggle('theme-neutral', theme === 'neutral');
-    document.documentElement.classList.remove('dark');
+    apply(theme);
     try { localStorage.setItem('fd_theme', theme); } catch {}
+    if (theme !== 'system') return;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const on = () => apply('system');
+    mq.addEventListener?.('change', on);
+    return () => mq.removeEventListener?.('change', on);
   }, [theme]);
   return { theme, setTheme };
 };

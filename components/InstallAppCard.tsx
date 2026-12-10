@@ -38,7 +38,7 @@ export const InstallAppCard: React.FC = () => {
 
   return (
     <section className="card mt-4 p-4 sm:p-5 flex items-center gap-4">
-      <span className="w-11 h-11 rounded-2xl bg-brand-yellow-500/15 text-accent flex items-center justify-center shrink-0"><Icons.Smartphone size={20} /></span>
+      <span className="w-11 h-11 rounded-2xl bg-brand-500/15 text-accent flex items-center justify-center shrink-0"><Icons.Smartphone size={20} /></span>
       <div className="flex-1 min-w-0">
         <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">{t('x.install_app')}</div>
         <div className="text-xs text-gray-500 dark:text-gray-400">{showIosHint ? t('x.install_ios') : t('x.install_desc')}</div>

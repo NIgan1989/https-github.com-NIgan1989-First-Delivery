@@ -2,14 +2,15 @@ import React from 'react';
 import { Theme } from '../lib/theme';
 import { Icons } from './Icons';
 
-const OPTIONS: { id: Theme; label: string; canvas: string; card: string }[] = [
-  { id: 'white', label: 'Белая', canvas: '#F4F5F8', card: '#FFFFFF' },
-  { id: 'neutral', label: 'Нейтральная', canvas: '#E2E3E7', card: '#FFFFFF' },
+const OPTIONS: { id: Theme; label: string; canvas: string; card: string; bar: string; split?: boolean }[] = [
+  { id: 'light', label: 'Светлая', canvas: '#F4F5F8', card: '#FFFFFF', bar: '#CBD0DB' },
+  { id: 'dark', label: 'Тёмная', canvas: '#1C2232', card: '#262E42', bar: '#3D4557' },
+  { id: 'system', label: 'Как в системе', canvas: '#F4F5F8', card: '#FFFFFF', bar: '#CBD0DB', split: true },
 ];
 
-/** Two theme tiles with a mini preview of the screen. */
+/** Theme tiles with a mini preview of the screen. */
 export const ThemePicker: React.FC<{ value: Theme; onChange: (t: Theme) => void; compact?: boolean }> = ({ value, onChange, compact }) => (
-  <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Тема">
+  <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Тема">
     {OPTIONS.map(o => {
       const active = value === o.id;
       return (
@@ -17,16 +18,18 @@ export const ThemePicker: React.FC<{ value: Theme; onChange: (t: Theme) => void;
           key={o.id}
           role="radio"
           aria-checked={active}
+          aria-label={o.label}
           onClick={() => onChange(o.id)}
-          className={`relative rounded-2xl border-2 text-left transition-all ${compact ? 'p-1.5' : 'p-2'} ${active ? 'border-brand-yellow-500' : 'border-transparent hover:border-gray-200'}`}
+          className={`relative rounded-2xl border-2 text-left transition-all ${compact ? 'p-1' : 'p-1.5'} ${active ? 'border-brand-500' : 'border-transparent hover:border-gray-200 dark:hover:border-white/10'}`}
         >
-          <span className={`block rounded-xl overflow-hidden border border-gray-200 ${compact ? 'h-12' : 'h-20'}`} style={{ background: o.canvas }}>
-            <span className="block mx-2 mt-2 h-2 w-8 rounded-full bg-gray-300/80" />
-            <span className="block mx-2 mt-1.5 rounded-md shadow-sm" style={{ background: o.card, height: compact ? 18 : 34 }} />
+          <span className={`relative block rounded-xl overflow-hidden border border-gray-200 dark:border-white/10 ${compact ? 'h-11' : 'h-20'}`} style={{ background: o.canvas }}>
+            {o.split && <span className="absolute inset-y-0 right-0 w-1/2" style={{ background: '#1C2232' }} />}
+            <span className="relative block mx-2 mt-2 h-1.5 w-7 rounded-full" style={{ background: o.bar }} />
+            <span className="relative block mx-2 mt-1.5 rounded-md shadow-sm" style={{ background: o.card, height: compact ? 14 : 34 }} />
           </span>
-          <span className={`flex items-center justify-between gap-1 px-1 ${compact ? 'mt-1 text-xs' : 'mt-2 text-sm'} font-medium text-gray-900`}>
-            {o.label}
-            {active && <Icons.CheckCircle size={compact ? 14 : 16} className="text-accent" />}
+          <span className={`flex items-center justify-between gap-1 px-0.5 ${compact ? 'mt-1 text-[11px]' : 'mt-2 text-sm'} font-medium text-gray-900 dark:text-gray-100`}>
+            <span className="truncate">{o.label}</span>
+            {active && <Icons.CheckCircle size={compact ? 13 : 16} className="text-accent shrink-0" />}
           </span>
         </button>
       );

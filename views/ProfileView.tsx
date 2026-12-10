@@ -131,11 +131,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
              </div>
 
              <div className="rounded-3xl p-6 relative overflow-hidden mb-4 bg-gray-950 text-white border border-gray-800 dark:bg-surface dark:border-white/[0.07]">
-                <div className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-brand-yellow-500/20 blur-3xl" />
+                <div className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-brand-500/20 blur-3xl" />
                 <div className="relative z-10">
                     <p className="text-sm text-white/60 mb-1 m-0">{t('analytics.total_spent')}</p>
                     <div className="text-4xl font-bold tracking-tight mb-4 tabular">
-                        {totalMoney.toLocaleString('ru-RU')} <span className="text-2xl text-brand-yellow-500">₸</span>
+                        {totalMoney.toLocaleString('ru-RU')} <span className="text-2xl text-brand-500">₸</span>
                     </div>
                     <span className="inline-flex items-center gap-2 text-xs font-medium bg-white/10 px-2.5 py-1 rounded-full">
                         {t('analytics.expenses')} <span className="text-white/50">· {t('analytics.all_time')}</span>
@@ -201,7 +201,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         {/* Identity */}
         <section className="card p-5 sm:p-6 flex items-center gap-4 sm:gap-5">
             <div className="relative group shrink-0">
-                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-brand-yellow-100 dark:bg-brand-yellow-500/15 text-brand-yellow-800 dark:text-brand-yellow-400 flex items-center justify-center text-2xl font-bold">
+                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-brand-100 dark:bg-brand-500/15 text-brand-800 dark:text-brand-400 flex items-center justify-center text-2xl font-bold">
                     {avatar ? <img src={avatar} className="w-full h-full object-cover" alt="" /> : (name ? name[0].toUpperCase() : 'U')}
                 </div>
                 {isEditing && (
@@ -268,13 +268,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         {/* Shortcuts (iOS grouped list) */}
         <section className="card mt-4 overflow-hidden divide-y divide-gray-100">
           {[
-            ...(isAdmin
-              ? [{ id: 'home', label: 'Отчёты и учёт', sub: 'Выручка, ТО, путевые листы', icon: <Icons.BarChart size={19} />, tint: 'bg-brand-yellow-100 text-brand-yellow-800', run: () => onNavigate?.('home') }]
-              : [
-                  { id: 'stats', label: t('analytics.my_stats'), sub: t('analytics.partner_desc'), icon: <Icons.BarChart size={19} />, tint: 'bg-brand-yellow-100 text-brand-yellow-800', run: () => setViewMode('ANALYTICS') },
-                  { id: 'favorites', label: 'Избранное', sub: 'Сохранённая техника', icon: <Icons.Heart size={19} />, tint: 'bg-rose-50 text-rose-500', run: () => onNavigate?.('favorites') },
-                ]),
-            { id: 'notifications', label: 'Уведомления', sub: 'Статусы заявок и напоминания', icon: <Icons.Bell size={19} />, tint: 'bg-sky-50 text-sky-600', run: () => onNavigate?.('notifications') },
+            ...(!isAdmin
+              ? [{ id: 'stats', label: t('analytics.my_stats'), sub: t('analytics.partner_desc'), icon: <Icons.BarChart size={19} />, tint: 'bg-brand-100 text-brand-700', run: () => setViewMode('ANALYTICS') }]
+              : []),
             { id: 'settings', label: 'Настройки', sub: 'Тема, язык, приложение', icon: <Icons.Settings size={19} />, tint: 'bg-gray-100 text-gray-600', run: () => onNavigate?.('settings') },
             { id: 'support', label: 'Помощь', sub: 'WhatsApp, звонок, частые вопросы', icon: <Icons.Help size={19} />, tint: 'bg-emerald-50 text-emerald-600', run: () => onNavigate?.('support') },
           ].map(m => (

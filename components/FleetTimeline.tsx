@@ -50,7 +50,7 @@ export const FleetTimeline: React.FC<Props> = ({ equipmentList, requests, year, 
               const d = new Date(year, month, i + 1);
               const weekend = d.getDay() === 0 || d.getDay() === 6;
               return (
-                <div key={i} className={`shrink-0 text-center py-2 text-[11px] tabular ${i === todayIdx ? 'text-gray-900 font-bold dark:text-brand-yellow-400' : weekend ? 'text-gray-400' : 'text-gray-500 dark:text-gray-400'}`} style={{ width: DAY_W }}>{i + 1}</div>
+                <div key={i} className={`shrink-0 text-center py-2 text-[11px] tabular ${i === todayIdx ? 'text-gray-900 font-bold dark:text-brand-400' : weekend ? 'text-gray-400' : 'text-gray-500 dark:text-gray-400'}`} style={{ width: DAY_W }}>{i + 1}</div>
               );
             })}
           </div>
@@ -60,7 +60,7 @@ export const FleetTimeline: React.FC<Props> = ({ equipmentList, requests, year, 
               <div className="shrink-0 sticky left-0 z-[1] bg-white dark:bg-surface px-4 flex flex-col justify-center border-r border-gray-100 dark:border-white/[0.06]" style={{ width: NAME_W }}>
                 <div className="text-[13px] font-medium truncate text-gray-900 dark:text-gray-100" title={eq.name}>{eq.name}</div>
                 <div className="flex items-center gap-1.5 mt-1">
-                  <div className="h-1 flex-1 rounded-full bg-gray-100 dark:bg-white/[0.08] overflow-hidden"><div className="h-full rounded-full bg-brand-yellow-500" style={{ width: `${load}%` }} /></div>
+                  <div className="h-1 flex-1 rounded-full bg-gray-100 dark:bg-white/[0.08] overflow-hidden"><div className="h-full rounded-full bg-brand-500" style={{ width: `${load}%` }} /></div>
                   <span className="text-[10px] text-gray-500 tabular w-7 text-right">{load}%</span>
                 </div>
               </div>
@@ -70,7 +70,7 @@ export const FleetTimeline: React.FC<Props> = ({ equipmentList, requests, year, 
                   const d = new Date(year, month, i + 1);
                   const weekend = d.getDay() === 0 || d.getDay() === 6;
                   return (weekend || i === todayIdx) ? (
-                    <div key={i} className={`absolute inset-y-0 ${i === todayIdx ? 'bg-brand-yellow-500/10 border-x border-brand-yellow-500/30' : 'bg-gray-50 dark:bg-white/[0.02]'}`} style={{ left: i * DAY_W, width: DAY_W }} />
+                    <div key={i} className={`absolute inset-y-0 ${i === todayIdx ? 'bg-brand-500/10 border-x border-brand-500/30' : 'bg-gray-50 dark:bg-white/[0.02]'}`} style={{ left: i * DAY_W, width: DAY_W }} />
                   ) : null;
                 })}
                 {bookings.map(({ r, left, width }) => (
@@ -79,7 +79,7 @@ export const FleetTimeline: React.FC<Props> = ({ equipmentList, requests, year, 
                     title={`${r.userCompany || r.userName}: ${new Date(r.startDate).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} — ${new Date(r.endDate).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`}
                     className={`absolute top-2.5 h-7 rounded-lg px-2 flex items-center text-[11px] font-medium truncate ${
                       r.status === RequestStatus.APPROVED
-                        ? 'bg-brand-yellow-500 text-gray-900'
+                        ? 'bg-brand-500 text-white'
                         : 'border border-dashed border-warning text-warning bg-warning/10'
                     }`}
                     style={{ left, width }}

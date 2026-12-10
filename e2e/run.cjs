@@ -51,6 +51,15 @@ async function login(page, email, mobile) {
   await page.waitForTimeout(800);
 }
 async function nav(page, label, mobile) {
+  // Calendar is now a segment of «Аренды» / «Заявки»
+  if (label === 'Календарь') {
+    await page.locator('[role=tablist][aria-label="Вид"] [role=tab]', { hasText: 'Календарь' }).first().click().catch(async () => {
+      const tab = await page.locator('nav[aria-label=Main]:visible').first().getByRole('button', { name: /^(Аренды|Заявки)$/ }).first();
+      await tab.click(); await page.waitForTimeout(300);
+      await page.locator('[role=tablist][aria-label="Вид"] [role=tab]', { hasText: 'Календарь' }).first().click();
+    });
+    await page.waitForTimeout(500); return;
+  }
   // desktop: top pill bar; mobile: floating tab bar (icon-only tabs carry aria-label)
   const alias = { 'Мои аренды': 'Аренды', 'Парк техники': 'Парк' };
   const scope = page.locator('nav[aria-label=Main]:visible').first();
@@ -248,6 +257,9 @@ async function partnerFlow(browser, mobile) {
     await shot(page, P + '10-my-requests');
   });
   await step(page, tag + 'Мои заявки: редактирование заявки в ожидании', async () => {
+    // rows are collapsed: open them all
+    const closed = page.locator('main article > button[aria-expanded=false]');
+    for (let i = await closed.count(); i > 0; i--) { await closed.first().click(); await page.waitForTimeout(80); }
     await page.locator('main button', { hasText: /Изменить|Редакт/i }).first().click(); await page.waitForTimeout(400);
     expect(await page.getByRole('button', { name: 'Сохранить' }).count(), 'окно редактирования не открылось');
     const s = await page.inputValue('#start-date'); const e = s.slice(0, 11) + String(Math.min(23, Number(s.slice(11, 13)) + 2)).padStart(2, '0') + ':00';
@@ -325,27 +337,34 @@ async function partnerFlow(browser, mobile) {
     note(((await text(page)).match(/Заявка [а-яё]+/gi) || []).slice(0, 3).join(', '));
     await shot(page, P + '17-notifications');
   });
-  await step(page, tag + 'Настройки: нейтральная тема', async () => {
+  await step(page, tag + 'Настройки: тёмная тема', async () => {
     await nav(page, 'Профиль', mobile);
     await page.locator('main button', { hasText: 'Настройки' }).first().click(); await page.waitForTimeout(400);
-    await page.getByRole('radio', { name: /Нейтральная/ }).click(); await page.waitForTimeout(300);
-    const neutral = await page.evaluate(() => document.documentElement.classList.contains('theme-neutral'));
+    await page.getByRole('radio', { name: 'Тёмная' }).click(); await page.waitForTimeout(300);
     const dark = await page.evaluate(() => document.documentElement.classList.contains('dark'));
-    expect(neutral && !dark, 'тема не переключилась'); note('neutral=' + neutral + ' dark=' + dark);
-    await shot(page, P + '18-settings-neutral');
-    await nav(page, 'Главная', mobile); await shot(page, P + '18-home-neutral');
+    const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    expect(dark, 'тёмная тема не включилась'); note('dark=' + dark + ' фон=' + bg);
+    await shot(page, P + '18-settings-dark');
+    await nav(page, 'Главная', mobile); await shot(page, P + '18-home-dark');
+    await nav(page, 'Каталог', mobile); await shot(page, P + '18-catalog-dark');
+    await nav(page, 'Мои аренды', mobile); await shot(page, P + '18-rentals-dark');
     await nav(page, 'Профиль', mobile);
     await page.locator('main button', { hasText: 'Настройки' }).first().click(); await page.waitForTimeout(300);
-    await page.getByRole('radio', { name: /Белая/ }).click(); await page.waitForTimeout(200);
+    await page.getByRole('radio', { name: 'Светлая' }).click(); await page.waitForTimeout(200);
   });
-  await step(page, tag + 'Помощь и Избранное', async () => {
+  await step(page, tag + 'Помощь', async () => {
     await nav(page, 'Профиль', mobile);
     await page.locator('main button', { hasText: 'Помощь' }).first().click(); await page.waitForTimeout(300);
     await page.locator('main summary').first().click(); await shot(page, P + '19-support');
-    await nav(page, 'Профиль', mobile);
-    await page.locator('main button', { hasText: 'Избранное' }).first().click(); await page.waitForTimeout(300);
-    note('в избранном: ' + await page.locator('main h3').count());
-    await shot(page, P + '20-favorites');
+  });
+  await step(page, tag + 'Мои аренды: компактный список раскрывается', async () => {
+    await nav(page, 'Мои аренды', mobile);
+    const rows = page.locator('main article > button[aria-expanded]');
+    note('строк: ' + await rows.count());
+    await shot(page, P + '20-rentals-collapsed');
+    await rows.first().click(); await page.waitForTimeout(300);
+    expect(await rows.first().getAttribute('aria-expanded') === 'true', 'не раскрылась');
+    await shot(page, P + '21-rentals-expanded');
   });
   await step(page, tag + 'Выход', async () => {
     await nav(page, 'Профиль', mobile);
@@ -448,7 +467,7 @@ async function adminFlow(browser, mobile) {
     note(((await text(page)).match(/Общая выручка\s*\n?\s*([\d\s ]+)/) || [])[1] || '');
   });
   await step(page, tag + 'Панель: пользователи', async () => {
-    await page.locator('main button', { hasText: 'Пользователи' }).click(); await page.waitForTimeout(800);
+    await page.locator('main button', { hasText: 'Партнёры' }).click(); await page.waitForTimeout(800);
     await shot(page, P + '09-users');
     const t = await text(page); expect(/Ерлан/.test(t) && /Асқар/.test(t), 'нет партнёров');
   });

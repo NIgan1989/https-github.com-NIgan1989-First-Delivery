@@ -2,7 +2,6 @@ import React from 'react';
 import { User } from '../types';
 import { LogoMark } from './Logo';
 import { Icons } from './Icons';
-import { Avatar } from './Avatar';
 import { PARENT_TAB } from './navItems';
 
 interface MobileHeaderProps {
@@ -40,7 +39,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({ user, currentView, o
         {/* Inner screens show a large title in the page itself, so the bar stays clean */}
         <span aria-hidden="true" />
         <div className="justify-self-end flex items-center">
-          {!inner && (
+          {!inner && currentView !== 'home' && (
             <button onClick={onOpenSearch} className={iconBtn} aria-label="Поиск">
               <Icons.Search size={20} />
             </button>
@@ -53,11 +52,6 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({ user, currentView, o
                   {unread > 9 ? '9+' : unread}
                 </span>
               )}
-            </button>
-          )}
-          {!inner && (
-            <button onClick={() => onNavigate('profile')} className="ml-1 mr-1" aria-label="Профиль">
-              <Avatar user={user} size={32} />
             </button>
           )}
         </div>

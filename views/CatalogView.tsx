@@ -14,6 +14,8 @@ interface CatalogViewProps {
   onDelete?: (id: string) => void;
   onOpen?: (equipment: Equipment) => void;
   isLoading?: boolean;
+  /** Open with the «Избранное» filter on (from the home screen) */
+  initialOnlyFav?: boolean;
 }
 
 // Approximate city centres, used for "Near me" when a unit has no exact coordinates.
@@ -25,10 +27,10 @@ const CITY_COORDS: Record<string, { lat: number; lng: number }> = {
   'астана': { lat: 51.1694, lng: 71.4491 },
 };
 
-export const CatalogView: React.FC<CatalogViewProps> = ({ equipmentList, userRole, onRent, onUpdateAI, onDelete, onOpen, isLoading }) => {
+export const CatalogView: React.FC<CatalogViewProps> = ({ equipmentList, userRole, onRent, onUpdateAI, onDelete, onOpen, isLoading, initialOnlyFav = false }) => {
   const { t, language } = useLanguage();
   const { ids: favIds } = useFavorites();
-  const [onlyFav, setOnlyFav] = useState(false);
+  const [onlyFav, setOnlyFav] = useState(initialOnlyFav);
   const [activeTab, setActiveTab] = useState<'ALL' | EquipmentType>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortOrder, setSortOrder] = useState<'ASC' | 'DESC' | null>(null);
@@ -203,7 +205,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({ equipmentList, userRol
             aria-pressed={isNearMeActive}
             className={`h-12 px-3.5 rounded-xl border inline-flex items-center gap-2 text-sm font-medium whitespace-nowrap transition-colors ${
               isNearMeActive
-                ? 'bg-gray-900 text-white border-gray-900 dark:bg-brand-yellow-500/[0.14] dark:text-brand-yellow-300 dark:border-brand-yellow-500/30'
+                ? 'bg-gray-900 text-white border-gray-900 dark:bg-brand-500/[0.14] dark:text-brand-300 dark:border-brand-500/30'
                 : 'bg-white dark:bg-white/[0.04] text-gray-700 dark:text-gray-300 border-gray-200 dark:border-white/[0.07] hover:border-gray-300 dark:hover:border-white/[0.14]'
             }`}
             title={t('catalog.near_me')}
@@ -216,7 +218,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({ equipmentList, userRol
             onClick={() => setSortOrder(sortOrder === 'ASC' ? 'DESC' : sortOrder === 'DESC' ? null : 'ASC')}
             className={`h-12 px-3.5 rounded-xl border inline-flex items-center gap-2 text-sm font-medium whitespace-nowrap transition-colors ${
               sortOrder
-                ? 'bg-gray-900 text-white border-gray-900 dark:bg-brand-yellow-500/[0.14] dark:text-brand-yellow-300 dark:border-brand-yellow-500/30'
+                ? 'bg-gray-900 text-white border-gray-900 dark:bg-brand-500/[0.14] dark:text-brand-300 dark:border-brand-500/30'
                 : 'bg-white dark:bg-white/[0.04] text-gray-700 dark:text-gray-300 border-gray-200 dark:border-white/[0.07] hover:border-gray-300 dark:hover:border-white/[0.14]'
             }`}
             title={sortLabel}
