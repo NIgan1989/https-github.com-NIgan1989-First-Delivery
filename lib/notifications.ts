@@ -46,7 +46,7 @@ export const buildNotices = (requests: RentRequest[], equipment: Equipment[], us
     const due = equipment.filter(eq => maintenanceDue(eq, now).overdue);
     if (due.length) {
       const sig = due.map(e => `${e.id}@${e.lastMaintenanceDate || ''}`).sort().join(',');
-      out.push({ key: `maint:${sig}`, title: due.length === 1 ? tr('maint_one', { name: due[0].name }) : tr('maint_many', { n: due.length }), body: due.slice(0, 3).map(e => e.name).join(', ') + (due.length > 3 ? '…' : ''), at: now, icon: 'Wrench', tone: 'error', target: 'home', group: 'recent' });
+      out.push({ key: `maint:${sig}`, title: due.length === 1 ? tr('maint_one', { name: due[0].name }) : tr('maint_many', { n: due.length }), body: due.slice(0, 3).map(e => e.name).join(', ') + (due.length > 3 ? '…' : ''), at: now, icon: 'Wrench', tone: 'error', target: 'admin_equipment', group: 'recent' });
     }
   } else {
     for (const r of requests.filter(x => x.userId === userId)) {

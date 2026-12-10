@@ -8,8 +8,9 @@ type Entry = readonly [ru: string, kz: string, en: string];
 
 export const pages: Record<string, Record<string, Entry>> = {
   page: {
-    home: ['Главная', 'Басты бет', 'Home'],
-    catalog: ['Каталог', 'Каталог', 'Catalog'],
+    home: ['Сегодня', 'Бүгін', 'Today'],
+    catalog: ['Техника', 'Техника', 'Equipment'],
+    reports: ['Отчёты', 'Есептер', 'Reports'],
     my_requests: ['Аренды', 'Жалға алу', 'Rentals'],
     admin_equipment: ['Парк техники', 'Техника паркі', 'Fleet'],
     equipment_form: ['Техника', 'Техника', 'Equipment'],
@@ -209,6 +210,17 @@ export const pages: Record<string, Record<string, Entry>> = {
     recent: ['Последние события', 'Соңғы оқиғалар', 'Recent activity'],
     help_title: ['Нужна помощь с выбором?', 'Таңдауға көмек керек пе?', 'Need help choosing?'],
     help_sub: ['Менеджер ответит в WhatsApp', 'Менеджер WhatsApp-та жауап береді', 'A manager will reply on WhatsApp'],
+    all_clear: ['Всё спокойно', 'Бәрі тыныш', 'All clear'],
+    all_clear_sub: ['Новых заявок, выездов и ТО на сегодня нет.', 'Бүгін жаңа өтінімдер, шығулар және ТҚ жоқ.', 'No new requests, departures or maintenance today.'],
+    all_requests: ['Все заявки', 'Барлық өтінімдер', 'All requests'],
+    moves: ['Выезды и возвраты', 'Шығулар мен қайтарулар', 'Departures and returns'],
+    move_start: ['Выезд в {time}', 'Шығу {time}', 'Departs at {time}'],
+    move_return: ['Возврат в {time}', 'Қайтару {time}', 'Returns at {time}'],
+    already_running: ['уже в работе', 'жұмыста', 'already running'],
+    maint_never: ['ТО ещё не проводилось', 'ТҚ әлі жүргізілмеген', 'No maintenance yet'],
+    maint_days: ['Последнее ТО {n} дн. назад', 'Соңғы ТҚ {n} күн бұрын', 'Last serviced {n} days ago'],
+    open: ['Открыть', 'Ашу', 'Open'],
+    reports_sub: ['Выручка, партнёры, обслуживание и путевые листы', 'Түсім, серіктестер, қызмет көрсету және жол парақтары', 'Revenue, partners, maintenance and waybills'],
   },
   notif: {
     n_new: ['{n} новых', '{n} жаңа', '{n} new'],
@@ -327,6 +339,8 @@ export const pages: Record<string, Record<string, Entry>> = {
     verified: ['Подтвержден', 'Расталған', 'Verified'],
     settings_sub: ['Тема, язык, приложение', 'Тақырып, тіл, қолданба', 'Theme, language, app'],
     support_sub: ['WhatsApp, звонок, частые вопросы', 'WhatsApp, қоңырау, жиі сұрақтар', 'WhatsApp, phone, FAQ'],
+    favs: ['Избранное', 'Таңдаулылар', 'Favorites'],
+    favs_sub: ['Сохранённая техника', 'Сақталған техника', 'Saved equipment'],
   },
   fleetadm: {
     migrate_failed: ['Не удалось перенести фото «{name}». Попробуйте ещё раз.', '«{name}» фотосын көшіру мүмкін болмады. Қайталап көріңіз.', 'Could not move the photos of «{name}». Please try again.'],

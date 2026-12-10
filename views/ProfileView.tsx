@@ -12,6 +12,8 @@ interface ProfileViewProps {
   requests?: RentRequest[];
   equipmentList?: Equipment[];
   onNavigate?: (view: string) => void;
+  /** Partner: catalog with the «Избранное» filter on */
+  onOpenFavorites?: () => void;
   onStatusChange?: (reqId: string, status: RequestStatus) => void;
   onUpdateEquipment?: (item: Equipment) => Promise<void>;
 }
@@ -23,6 +25,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     requests = [], 
     equipmentList = [], 
     onNavigate,
+    onOpenFavorites,
     onStatusChange,
     onUpdateEquipment
 }) => {
@@ -270,7 +273,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         <section className="card mt-4 overflow-hidden divide-y divide-gray-100">
           {[
             ...(!isAdmin
-              ? [{ id: 'stats', label: t('analytics.my_stats'), sub: t('analytics.partner_desc'), icon: <Icons.BarChart size={19} />, tint: 'bg-brand-100 text-brand-700', run: () => setViewMode('ANALYTICS') }]
+              ? [{ id: 'favs', label: t('prof.favs'), sub: t('prof.favs_sub'), icon: <Icons.Heart size={19} />, tint: 'bg-rose-50 text-rose-600', run: () => onOpenFavorites?.() },
+                 { id: 'stats', label: t('analytics.my_stats'), sub: t('analytics.partner_desc'), icon: <Icons.BarChart size={19} />, tint: 'bg-brand-100 text-brand-700', run: () => setViewMode('ANALYTICS') }]
               : []),
             { id: 'settings', label: t('page.settings'), sub: t('prof.settings_sub'), icon: <Icons.Settings size={19} />, tint: 'bg-gray-100 text-gray-600', run: () => onNavigate?.('settings') },
             { id: 'support', label: t('page.support'), sub: t('prof.support_sub'), icon: <Icons.Help size={19} />, tint: 'bg-emerald-50 text-emerald-600', run: () => onNavigate?.('support') },

@@ -41,7 +41,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({ user, currentView, o
         {/* Inner screens show a large title in the page itself, so the bar stays clean */}
         <span aria-hidden="true" />
         <div className="justify-self-end flex items-center">
-          {!inner && currentView !== 'home' && (
+          {!inner && currentView !== 'catalog' && (
             <button onClick={onOpenSearch} className={iconBtn} aria-label={t('ui.search')}>
               <Icons.Search size={20} />
             </button>

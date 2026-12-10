@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { NavBar } from './components/NavBar';
 import { TopBar } from './components/TopBar';
 import { CommandPalette } from './components/CommandPalette';
-import { pageTitle, PARENT_TAB } from './components/navItems';
+import { pageTitle, PARENT_TAB, startViewFor } from './components/navItems';
 import { useTheme } from './lib/theme';
 import { useNotices } from './lib/notifications';
 import { RentModal } from './components/RentModal';
@@ -39,7 +39,7 @@ import { AdminEquipmentView } from './views/AdminEquipmentView';
 import { EquipmentFormView } from './views/EquipmentFormView';
 import { ProfileView } from './views/ProfileView';
 import { CalendarView } from './views/CalendarView';
-import { HomeView } from './views/HomeView';
+import { HomeView, ActiveRentalBanner } from './views/HomeView';
 import { NotificationsView } from './views/NotificationsView';
 import { SettingsView } from './views/SettingsView';
 import { SupportView } from './views/SupportView';
@@ -67,8 +67,15 @@ const AppContent: React.FC = () => {
     window.scrollTo({ top: 0 });
   }, [view]);
 
+  // Partners start on the equipment list (they have no «Сегодня» screen)
+  useEffect(() => {
+    if (user && user.role !== UserRole.ADMIN && view === 'home') setView('catalog');
+  }, [user, view]);
+
   // Tapping the tab you're already on scrolls back to the top (iOS/Android convention)
-  const navigate = (id: string) => {
+  const navigate = (raw: string) => {
+    // Partners have no «Сегодня» screen: the equipment list is their start screen
+    const id = raw === 'home' && user?.role !== UserRole.ADMIN ? 'catalog' : raw;
     if (id === view) { scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' }); return; }
     if (id !== 'catalog') setCatalogFav(false);
     setView(id);
@@ -110,7 +117,7 @@ const AppContent: React.FC = () => {
   
   // Theme: white or neutral (dark theme removed)
   const { theme, setTheme } = useTheme();
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [catalogFav, setCatalogFav] = useState(false);
   
@@ -674,7 +681,7 @@ const AppContent: React.FC = () => {
 
   const isAdmin = user.role === UserRole.ADMIN;
   const primaryAction = () => (isAdmin ? handleAdminAddClick() : navigate('catalog'));
-  const goBack = () => navigate(PARENT_TAB[view] || 'home');
+  const goBack = () => navigate(PARENT_TAB[view] || startViewFor(isAdmin));
 
   return (
     <div className="app-shell bg-surface-canvas text-gray-900 flex">
@@ -710,34 +717,33 @@ const AppContent: React.FC = () => {
           </span>
         </div>
         <main key={view} className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-6 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-12 pt-5 lg:pt-6 animate-fade-in">
-          {view === 'home' && (
-            <HomeView
-              user={user}
-              isAdmin={isAdmin}
-              requests={requests}
-              equipmentList={computedEquipmentList}
-              notices={notices.items}
-              isUnread={notices.isUnread}
-              onNavigate={navigate}
-              onOpenEquipment={setDetailEquipment}
-              onOpenSearch={() => setPaletteOpen(true)}
-              onPrimaryAction={primaryAction}
-              onOpenFavorites={() => { setCatalogFav(true); navigate('catalog'); }}
-              adminDashboard={isAdmin ? (
-                <AdminDashboardView
-                  requests={requests}
-                  equipmentList={equipmentList}
-                  onStatusChange={handleStatusChange}
-                  onUpdateEquipment={handleUpdateEquipment}
-                />
-              ) : undefined}
-            />
+          {view === 'home' && isAdmin && (
+            <HomeView user={user} requests={requests} equipmentList={computedEquipmentList} onNavigate={navigate} />
+          )}
+          {view === 'reports' && isAdmin && (
+            <>
+              <header className="page-header">
+                <div>
+                  <h1 className="page-title">{t('page.reports')}</h1>
+                  <p className="page-subtitle">{t('home.reports_sub')}</p>
+                </div>
+              </header>
+              <AdminDashboardView
+                requests={requests}
+                equipmentList={equipmentList}
+                onStatusChange={handleStatusChange}
+                onUpdateEquipment={handleUpdateEquipment}
+              />
+            </>
           )}
           {view === 'notifications' && (
             <NotificationsView items={notices.items} isUnread={notices.isUnread} unread={notices.unread} markAllRead={notices.markAllRead} onNavigate={navigate} />
           )}
           {view === 'settings' && <SettingsView theme={theme} onThemeChange={setTheme} onLogout={handleLogout} />}
           {view === 'support' && <SupportView />}
+          {view === 'catalog' && !isAdmin && (
+            <ActiveRentalBanner requests={requests} userId={user.id} onOpen={() => navigate('my_requests')} />
+          )}
           {view === 'catalog' && (
             <CatalogView 
               equipmentList={computedEquipmentList} 
@@ -799,6 +805,7 @@ const AppContent: React.FC = () => {
               requests={requests} 
               equipmentList={equipmentList}
               onNavigate={navigate}
+              onOpenFavorites={() => { setCatalogFav(true); setView('catalog'); }}
               onStatusChange={handleStatusChange}
               onUpdateEquipment={handleUpdateEquipment}
             />

@@ -255,7 +255,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            <StatCard value={pendingCount} label={t('dash.pending')} tone="warning" icon={Icons.Clock} />
+            <StatCard value={activeRentalsCount} label={t('home.ph_active')} tone="warning" icon={Icons.Clock} />
             <StatCard value={`${utilizationRate}%`} label={t('dash.fleet_load')} tone="success" icon={Icons.Truck} />
             <StatCard value={requests.length} label={t('dash.total_requests')} icon={Icons.Requests} />
             <StatCard value={rejectedCount} label={t('dash.rejected')} tone="error" icon={Icons.XCircle} />

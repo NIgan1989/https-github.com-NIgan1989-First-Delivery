@@ -53,7 +53,7 @@ async function login(page, email, mobile) {
 async function nav(page, label, mobile) {
   // Desktop: «Профиль» is in the avatar menu, not a tab
   if (label === 'Профиль' && !mobile) {
-    if (!(await page.locator('[role=menu]').count())) { await page.getByRole('button', { name: 'Аккаунт', exact: true }).click(); await page.waitForTimeout(200); }
+    if (!(await page.locator('[role=menu]').count())) { await page.getByRole('button', { name: /^(Аккаунт|Account)$/ }).click(); await page.waitForTimeout(200); }
     await page.locator('[role=menu] [role=menuitem]', { hasText: 'Профиль' }).first().click();
     await page.waitForTimeout(500); return;
   }
@@ -67,7 +67,7 @@ async function nav(page, label, mobile) {
     await page.waitForTimeout(500); return;
   }
   // desktop: top pill bar; mobile: floating tab bar (icon-only tabs carry aria-label)
-  const alias = { 'Мои аренды': 'Аренды', 'Парк техники': 'Парк' };
+  const alias = { 'Мои аренды': 'Аренды', 'Парк техники': 'Парк', 'Каталог': 'Техника' };
   const scope = page.locator('nav[aria-label=Main]:visible').first();
   await scope.getByRole('button', { name: alias[label] || label, exact: true }).first().click();
   await page.waitForTimeout(500);
@@ -129,9 +129,10 @@ async function partnerFlow(browser, mobile) {
     u.password = 'test1234';
     await page.evaluate(() => localStorage.clear());
   });
-  await step(page, tag + 'Вход партнёра → главная', async () => {
+  await step(page, tag + 'Вход партнёра → сразу список техники', async () => {
     await login(page, 'partner.pvl@test.kz', mobile);
-    const t0 = await text(page); expect(/Доброе|Добрый|Доброй/.test(t0), 'главная не открылась');
+    const t0 = await text(page); expect(/Каталог техники/.test(t0), 'партнёр не попал в список техники');
+    expect(!/Популярное/.test(t0), 'остался старый главный экран');
     await shot(page, P + '03-home');
   });
   await step(page, tag + 'Главная → каталог', async () => {
@@ -324,9 +325,9 @@ async function partnerFlow(browser, mobile) {
         note(l + ': ' + (await page.locator('main h2').first().innerText().catch(() => '?')));
       }
     });
-    await step(page, tag + 'Клик по логотипу → главная', async () => {
+    await step(page, tag + 'Клик по логотипу → список техники', async () => {
       await page.locator('header:visible [aria-label="First Delivery"]').first().click(); await page.waitForTimeout(400);
-      expect(/Доброе|Добрый|Доброй/.test(await text(page)), 'главная не открылась');
+      expect(/Каталог техники/.test(await text(page)), 'список техники не открылся');
     });
     await step(page, tag + 'Поиск ⌘K: найти технику и открыть', async () => {
       await page.keyboard.press('Control+k'); await page.waitForTimeout(300);
@@ -351,7 +352,6 @@ async function partnerFlow(browser, mobile) {
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     expect(dark, 'тёмная тема не включилась'); note('dark=' + dark + ' фон=' + bg);
     await shot(page, P + '18-settings-dark');
-    await nav(page, 'Главная', mobile); await shot(page, P + '18-home-dark');
     await nav(page, 'Каталог', mobile); await shot(page, P + '18-catalog-dark');
     await nav(page, 'Мои аренды', mobile); await shot(page, P + '18-rentals-dark');
     await nav(page, 'Профиль', mobile);
@@ -493,8 +493,14 @@ async function adminFlow(browser, mobile) {
   await step(page, tag + 'Календарь админа', async () => {
     await nav(page, 'Календарь', mobile); await shot(page, P + '07-calendar');
   });
-  await step(page, tag + 'Панель управления: обзор', async () => {
-    await nav(page, 'Обзор', mobile); await page.waitForTimeout(400);
+  await step(page, tag + 'Сегодня: только дела на сегодня', async () => {
+    await nav(page, 'Сегодня', mobile); await page.waitForTimeout(400);
+    await shot(page, P + '08-today');
+    const t = await text(page); expect(/Ждут решения/.test(t), 'нет блока «Ждут решения»');
+    expect(!/Общая выручка/.test(t), 'отчёты дублируются на «Сегодня»');
+  });
+  await step(page, tag + 'Отчёты: выручка', async () => {
+    await nav(page, 'Отчёты', mobile); await page.waitForTimeout(400);
     await shot(page, P + '08-dashboard');
     note(((await text(page)).match(/Общая выручка\s*\n?\s*([\d\s ]+)/) || [])[1] || '');
   });
