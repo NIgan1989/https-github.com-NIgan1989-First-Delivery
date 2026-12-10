@@ -11,10 +11,7 @@ interface NavBarProps {
   badges?: Record<string, number>;
 }
 
-/**
- * Phone tab bar: a floating capsule. The active tab grows into a dark pill with its label,
- * the others stay icon-only (pattern used by Qantas, Thumbtack, Slack on Mobbin).
- */
+/** Phone tab bar docked to the bottom edge: icon + label on every tab, active tab tinted (iOS / Material 3). */
 export const NavBar: React.FC<NavBarProps> = ({ currentView, onNavigate, isAdmin, badges = {} }) => {
   const { language } = useLanguage();
   const items = getLocalizedNavItems(isAdmin, language);
@@ -22,29 +19,31 @@ export const NavBar: React.FC<NavBarProps> = ({ currentView, onNavigate, isAdmin
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-50 lg:hidden px-4 pointer-events-none"
-      style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
+      className="fixed inset-x-0 bottom-0 z-50 lg:hidden glass border-t border-gray-200/80 dark:border-white/[0.08]"
+      style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       aria-label="Main"
     >
-      <ul className="pointer-events-auto mx-auto max-w-md flex items-center h-[60px] p-1.5 gap-1 rounded-full glass border border-gray-200/80 shadow-[0_10px_30px_-10px_rgba(16,24,40,0.30)]">
+      <ul className="mx-auto max-w-md flex items-stretch h-[58px] px-2">
         {items.map((item) => {
           const Icon = Icons[item.icon];
           const active = activeTab === item.id;
           const badge = badges[item.id] || 0;
           return (
-            <li key={item.id} className={`min-w-0 transition-[flex-grow] duration-300 ease-out ${active ? 'flex-[2.2]' : 'flex-1'}`}>
+            <li key={item.id} className="flex-1 min-w-0">
               <button
                 onClick={() => { haptic(6); onNavigate(item.id); }}
                 aria-current={active ? 'page' : undefined}
                 aria-label={item.label}
-                className={`relative w-full h-12 flex items-center justify-center gap-1.5 rounded-full transition-colors duration-200 ${
-                  active ? 'bg-brand-500 text-white shadow-glow' : 'text-gray-500 active:bg-gray-900/[0.06]'
+                className={`relative w-full h-full flex flex-col items-center justify-center gap-1 transition-colors ${
+                  active ? 'text-brand-600 dark:text-brand-300' : 'text-gray-500 dark:text-gray-400 active:text-gray-900'
                 }`}
               >
-                <Icon size={21} strokeWidth={active ? 2.1 : 1.8}  />
-                {active && <span className="text-[13px] font-semibold truncate animate-fade-in">{item.label}</span>}
-                {badge > 0 && !active && (
-                  <span className="absolute top-1.5 left-1/2 ml-1.5 min-w-[16px] h-4 px-1 rounded-full bg-error text-white text-[9.5px] font-bold flex items-center justify-center ring-2 ring-white">
+                <span className={`flex items-center justify-center w-14 h-7 rounded-full transition-colors ${active ? 'bg-brand-500/[0.12] dark:bg-brand-400/[0.16]' : ''}`}>
+                  <Icon size={21} strokeWidth={active ? 2.2 : 1.8} />
+                </span>
+                <span className={`text-[11px] leading-none truncate max-w-full px-1 ${active ? 'font-semibold' : 'font-medium'}`}>{item.label}</span>
+                {badge > 0 && (
+                  <span className="absolute top-1 left-1/2 ml-2 min-w-[16px] h-4 px-1 rounded-full bg-error text-white text-[9.5px] font-bold flex items-center justify-center ring-2 ring-white dark:ring-[#1C2232]">
                     {badge > 9 ? '9+' : badge}
                   </span>
                 )}
