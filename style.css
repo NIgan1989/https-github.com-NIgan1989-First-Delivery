@@ -218,3 +218,7 @@
 .dark :where(.ring-white) { --tw-ring-color: rgb(var(--fd-canvas)); }
 .dark :where(.bg-rose-50, .bg-emerald-50, .bg-sky-50, .bg-violet-50, .bg-amber-50, .bg-brand-50, .bg-brand-100) { background-color: rgb(255 255 255 / 0.07); }
 .dark :where(.text-brand-700, .text-brand-800) { color: #8EA9FF; }
+/* The waybill is a printed document: it stays black-on-white in every theme (preview and PDF) */
+.dark [data-waybill-doc], .dark [data-waybill-doc] :where(.bg-white) { background-color: #fff; }
+.dark [data-waybill-doc] :where(.bg-gray-50, .bg-gray-100) { background-color: #F6F7FA; }
+.dark [data-waybill-doc] :where(.border-gray-100, .border-gray-200, .border-gray-200\/80, .border-gray-200\/70) { border-color: #E2E5EC; }
