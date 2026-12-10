@@ -24,7 +24,8 @@ interface TopBarProps {
 /** Desktop navigation: one floating bar instead of a sidebar (pill tabs, search, inbox, account menu). */
 export const TopBar: React.FC<TopBarProps> = ({ user, isAdmin, currentView, onNavigate, onOpenSearch, unread, onPrimaryAction, onLogout, theme, onThemeChange }) => {
   const { language } = useLanguage();
-  const items = getLocalizedNavItems(isAdmin, language);
+  // Profile lives behind the avatar on desktop, so it is not repeated as a tab
+  const items = getLocalizedNavItems(isAdmin, language).filter(i => i.id !== 'profile');
   const activeTab = activeTabOf(currentView);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -92,7 +93,7 @@ export const TopBar: React.FC<TopBarProps> = ({ user, isAdmin, currentView, onNa
             {isAdmin ? 'Добавить технику' : 'Арендовать'}
           </button>
           <div className="relative ml-1" ref={menuRef}>
-            <button onClick={() => setMenuOpen(v => !v)} className="flex items-center gap-1 p-1 rounded-full hover:bg-gray-900/[0.05]" aria-haspopup="menu" aria-expanded={menuOpen} aria-label="Аккаунт">
+            <button onClick={() => setMenuOpen(v => !v)} className={`flex items-center gap-1 p-1 rounded-full hover:bg-gray-900/[0.05] ${currentView === 'profile' || currentView === 'settings' || currentView === 'support' ? 'ring-2 ring-brand-500' : ''}`} aria-haspopup="menu" aria-expanded={menuOpen} aria-label="Аккаунт" title="Профиль и настройки">
               <Avatar user={user} size={34} />
               <Icons.ChevronDown size={14} className={`text-gray-400 transition-transform ${menuOpen ? 'rotate-180' : ''}`} />
             </button>

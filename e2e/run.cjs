@@ -51,6 +51,12 @@ async function login(page, email, mobile) {
   await page.waitForTimeout(800);
 }
 async function nav(page, label, mobile) {
+  // Desktop: «Профиль» is in the avatar menu, not a tab
+  if (label === 'Профиль' && !mobile) {
+    if (!(await page.locator('[role=menu]').count())) { await page.getByRole('button', { name: 'Аккаунт', exact: true }).click(); await page.waitForTimeout(200); }
+    await page.locator('[role=menu] [role=menuitem]', { hasText: 'Профиль' }).first().click();
+    await page.waitForTimeout(500); return;
+  }
   // Calendar is now a segment of «Аренды» / «Заявки»
   if (label === 'Календарь') {
     await page.locator('[role=tablist][aria-label="Вид"] [role=tab]', { hasText: 'Календарь' }).first().click().catch(async () => {
@@ -309,7 +315,7 @@ async function partnerFlow(browser, mobile) {
   if (!mobile) {
     await step(page, tag + 'Смена языка (KZ / EN / RU)', async () => {
       for (const l of ['KZ', 'EN', 'RU']) {
-        await page.getByRole('button', { name: 'Аккаунт' }).click(); await page.waitForTimeout(200);
+        await page.getByRole('button', { name: 'Аккаунт', exact: true }).click(); await page.waitForTimeout(200);
         const b = page.locator('[role=menu] [aria-label=Language] button', { hasText: new RegExp('^' + l + '$', 'i') }).first();
         await b.click(); await page.waitForTimeout(300);
         await page.keyboard.press('Escape');
