@@ -233,7 +233,7 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
                  </button>
                  {onSave && (
                    <button onClick={handleSave} disabled={isSaving} title="Сохранить"
-                     className="h-10 px-3.5 rounded-xl flex items-center gap-2 text-sm font-semibold bg-brand-yellow-500 text-gray-900 hover:bg-brand-yellow-400 disabled:opacity-60">
+                     className="h-10 px-3.5 rounded-xl flex items-center gap-2 text-sm font-semibold bg-brand-500 text-white hover:bg-brand-600 disabled:opacity-60">
                      <Icons.Check size={18} /><span className="hidden sm:inline">{isSaving ? 'Сохраняю…' : 'Сохранить'}</span>
                    </button>
                  )}
@@ -249,7 +249,7 @@ export const WaybillModal: React.FC<WaybillModalProps> = ({ request, equipment, 
         ${activeTab === 'edit' ? 'block' : 'hidden'}
       `}>
         {canPrefill && (
-          <button onClick={prefill} className="w-full flex items-center gap-3 p-3.5 text-left bg-brand-yellow-500/10 border-b border-brand-yellow-500/20">
+          <button onClick={prefill} className="w-full flex items-center gap-3 p-3.5 text-left bg-brand-500/10 border-b border-brand-500/20">
             <Icons.Repeat size={18} className="text-accent shrink-0" />
             <span className="text-sm"><span className="font-semibold text-gray-900 dark:text-gray-100">Заполнить из прошлого ПЛ</span><span className="block text-xs text-gray-500">водитель, механик, спидометр и топливо на выезде</span></span>
           </button>

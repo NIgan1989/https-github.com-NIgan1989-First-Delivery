@@ -41,7 +41,6 @@ import { ProfileView } from './views/ProfileView';
 import { CalendarView } from './views/CalendarView';
 import { HomeView } from './views/HomeView';
 import { NotificationsView } from './views/NotificationsView';
-import { FavoritesView } from './views/FavoritesView';
 import { SettingsView } from './views/SettingsView';
 import { SupportView } from './views/SupportView';
 import { LanguageProvider } from './context/LanguageContext';
@@ -68,6 +67,7 @@ const AppContent: React.FC = () => {
   // Tapping the tab you're already on scrolls back to the top (iOS/Android convention)
   const navigate = (id: string) => {
     if (id === view) { scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    if (id !== 'catalog') setCatalogFav(false);
     setView(id);
   };
 
@@ -108,6 +108,7 @@ const AppContent: React.FC = () => {
   // Theme: white or neutral (dark theme removed)
   const { theme, setTheme } = useTheme();
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [catalogFav, setCatalogFav] = useState(false);
   
   const [equipmentList, setEquipmentList] = useState<Equipment[]>([]);
   const [requests, setRequests] = useState<RentRequest[]>([]);
@@ -645,9 +646,9 @@ const AppContent: React.FC = () => {
   if (loading) {
     return (
       <div className="min-h-screen bg-surface-canvas flex flex-col items-center justify-center gap-6">
-        <LogoMark size={56} className="animate-pulse" />
+        <LogoMark size={64} animated className="fd-logo-loop" />
         <div className="w-32 h-1 rounded-full bg-gray-200 dark:bg-surface overflow-hidden">
-          <div className="h-full w-1/2 rounded-full bg-brand-yellow-500 animate-[fdLoad_1.1s_ease-in-out_infinite]" />
+          <div className="h-full w-1/2 rounded-full bg-brand-500 animate-[fdLoad_1.1s_ease-in-out_infinite]" />
         </div>
         {loadingText && <p className="text-gray-500 dark:text-gray-400 text-sm">{loadingText}</p>}
       </div>
@@ -718,6 +719,7 @@ const AppContent: React.FC = () => {
               onOpenEquipment={setDetailEquipment}
               onOpenSearch={() => setPaletteOpen(true)}
               onPrimaryAction={primaryAction}
+              onOpenFavorites={() => { setCatalogFav(true); navigate('catalog'); }}
               adminDashboard={isAdmin ? (
                 <AdminDashboardView
                   requests={requests}
@@ -731,9 +733,6 @@ const AppContent: React.FC = () => {
           {view === 'notifications' && (
             <NotificationsView items={notices.items} isUnread={notices.isUnread} unread={notices.unread} markAllRead={notices.markAllRead} onNavigate={navigate} />
           )}
-          {view === 'favorites' && (
-            <FavoritesView equipmentList={computedEquipmentList} userRole={user.role} onOpen={setDetailEquipment} onRent={(eq) => setSelectedEquipment(eq)} onNavigate={navigate} />
-          )}
           {view === 'settings' && <SettingsView theme={theme} onThemeChange={setTheme} onLogout={handleLogout} />}
           {view === 'support' && <SupportView />}
           {view === 'catalog' && (
@@ -745,7 +744,17 @@ const AppContent: React.FC = () => {
               onDelete={user.role === UserRole.ADMIN ? handleDeleteEquipment : undefined}
               onOpen={setDetailEquipment}
               isLoading={equipmentLoading}
+              initialOnlyFav={catalogFav}
             />
+          )}
+          {(view === 'my_requests' || view === 'calendar') && (
+            <div className="segmented mb-5" role="tablist" aria-label="Вид">
+              {[['my_requests', 'Список', Icons.List], ['calendar', 'Календарь', Icons.Calendar]].map(([id, label, Icon]: any) => (
+                <button key={id} role="tab" aria-selected={view === id} onClick={() => navigate(id)} className={`segmented-item ${view === id ? 'segmented-item-active' : ''}`}>
+                  <Icon size={16} />{label}
+                </button>
+              ))}
+            </div>
           )}
           {view === 'my_requests' && (
             <RequestsView 

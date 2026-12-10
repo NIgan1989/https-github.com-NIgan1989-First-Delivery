@@ -103,7 +103,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ requests, equipmentL
         </div>
         <FleetTimeline equipmentList={equipmentList} requests={requests} year={year} month={month} />
         <div className="flex items-center gap-4 mt-3 text-xs text-gray-500">
-          <span className="inline-flex items-center gap-1.5"><span className="w-4 h-2.5 rounded bg-brand-yellow-500" />Одобрено</span>
+          <span className="inline-flex items-center gap-1.5"><span className="w-4 h-2.5 rounded bg-brand-500" />Одобрено</span>
           <span className="inline-flex items-center gap-1.5"><span className="w-4 h-2.5 rounded border border-dashed border-warning bg-warning/10" />Ждёт решения</span>
           <span className="hidden sm:inline">Полоса под названием: загрузка за месяц</span>
         </div>
@@ -159,9 +159,9 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ requests, equipmentL
                       className={`
                         aspect-square sm:aspect-auto sm:h-16 rounded-xl flex flex-col items-center justify-center relative cursor-pointer transition-colors border
                         ${isSelected 
-                          ? 'bg-gray-900 text-white border-gray-900 dark:bg-brand-yellow-500 dark:text-gray-900 dark:border-brand-yellow-500' 
+                          ? 'bg-gray-900 text-white border-gray-900 dark:bg-brand-500 dark:text-white dark:border-brand-500' 
                           : isToday
-                            ? 'bg-brand-yellow-50 dark:bg-brand-yellow-500/10 text-gray-900 dark:text-gray-100 border-brand-yellow-500/60'
+                            ? 'bg-brand-50 dark:bg-brand-500/10 text-gray-900 dark:text-gray-100 border-brand-500/60'
                             : 'bg-transparent text-gray-700 dark:text-gray-300 border-transparent hover:bg-gray-100 dark:hover:bg-white/[0.05]'}
                       `}
                     >
@@ -196,7 +196,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ requests, equipmentL
                      onClick={() => setSelectedDate(d)}
                      className={`flex items-center p-3 rounded-2xl cursor-pointer transition-colors border ${
                        selectedDate?.toDateString() === d.toDateString()
-                        ? 'bg-brand-yellow-50 dark:bg-brand-yellow-500/10 border-brand-yellow-500/60'
+                        ? 'bg-brand-50 dark:bg-brand-500/10 border-brand-500/60'
                         : 'bg-transparent border-transparent hover:bg-gray-100 dark:hover:bg-white/[0.05]'
                      }`}
                    >

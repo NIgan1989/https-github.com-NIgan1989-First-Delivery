@@ -170,7 +170,7 @@ export const AdminEquipmentView: React.FC<AdminEquipmentViewProps> = ({
       <button
         onClick={onAddClick}
         aria-label={t('admin_equipment.add_title')}
-        className="sm:hidden fixed right-4 bottom-[calc(6rem+env(safe-area-inset-bottom))] w-14 h-14 bg-brand-yellow-500 dark:bg-brand-yellow-400 text-gray-900 rounded-2xl shadow-raised flex items-center justify-center active:scale-95 transition-transform z-40"
+        className="sm:hidden fixed right-4 bottom-[calc(6rem+env(safe-area-inset-bottom))] w-14 h-14 bg-brand-500 text-white rounded-2xl shadow-raised flex items-center justify-center active:scale-95 transition-transform z-40"
       >
         <Icons.Plus size={26} strokeWidth={2.2} />
       </button>

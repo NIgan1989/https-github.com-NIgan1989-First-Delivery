@@ -1,21 +1,21 @@
 /** @type {import('tailwindcss').Config} */
 
 // First Delivery design tokens.
-// Neutral scale is a soft graphite (zinc-like), shared by `gray` and `brand.dark`, so every
+// Neutral scale is a cool slate (slightly blue, matches the cobalt brand), shared by `gray` and `brand.dark`, so every
 // screen uses one consistent set of greys in light and dark mode.
 const neutral = {
-  50: '#F7F7F8',
-  100: '#EFEFF1',
-  200: '#E3E3E7',
-  300: '#CDCDD3',
-  400: '#A0A0A9',
-  500: '#74747E',
-  600: '#55555E',
-  700: '#45464D',
-  800: '#2E2F34',
-  900: '#232428',
-  950: '#1B1C1F',
-};
+  50: '#F6F7FA',
+  100: '#EEF0F4',
+  200: '#E2E5EC',
+  300: '#CBD0DB',
+  400: '#9AA2B3',
+  500: '#6B7488',
+  600: '#4F586B',
+  700: '#3D4557',
+  800: '#2A3142',
+  900: '#1C2232',
+  950: '#141927',
+}
 
 export default {
   content: [
@@ -28,8 +28,7 @@ export default {
   ],
   // Hover styles only on devices with a real pointer: no "stuck" hover after a tap on phones
   future: { hoverOnlyWhenSupported: true },
-  // Dark theme removed (Dec 2026): dark: utilities stay in markup but never match.
-  darkMode: ['class', '.fd-dark-disabled'],
+  darkMode: 'class',
   theme: {
     extend: {
       fontFamily: {
@@ -61,8 +60,7 @@ export default {
       },
       colors: {
         gray: neutral,
-        // Accent text: dark amber on light backgrounds (AA contrast),
-        // brand yellow on dark backgrounds. Driven by CSS variables in style.css.
+        // Accent text: brand blue, deeper on light backgrounds and lighter on dark ones. Driven by CSS variables in style.css.
         accent: {
           DEFAULT: 'rgb(var(--fd-accent-text) / <alpha-value>)',
         },
@@ -72,20 +70,19 @@ export default {
           canvas: 'rgb(var(--fd-canvas) / <alpha-value>)',
         },
         brand: {
-          yellow: {
-            DEFAULT: '#FFCC00',
-            50: '#FFFBEA',
-            100: '#FFF3C4',
-            200: '#FFE88A',
-            300: '#FFDB4D',
-            400: '#FFD21F',
-            500: '#FFCC00', // Primary brand yellow
-            600: '#E0B000',
-            700: '#B38900',
-            800: '#8A6900',
-            900: '#5C4600',
-            'text': '#946F00',
-          },
+          // Cobalt blue (Dec 2026 rebrand, replaces yellow)
+          DEFAULT: '#2E5BFF',
+          50: '#EEF3FF',
+          100: '#DCE6FF',
+          200: '#BACCFF',
+          300: '#8EA9FF',
+          400: '#5F82FF',
+          500: '#2E5BFF',
+          600: '#1F45E6',
+          700: '#1A37B8',
+          800: '#1A3191',
+          900: '#1A2C70',
+          mint: '#5EEAD4',
           dark: { DEFAULT: neutral[900], ...neutral },
           light: neutral[50],
         },
@@ -109,10 +106,10 @@ export default {
         'soft': '0 1px 2px 0 rgb(16 24 40 / 0.04), 0 1px 3px 0 rgb(16 24 40 / 0.06)',
         'card': '0 1px 2px 0 rgb(16 24 40 / 0.05)',
         'raised': '0 12px 32px -12px rgb(16 24 40 / 0.18)',
-        'glow': '0 6px 20px -6px rgba(255, 204, 0, 0.55)',
+        'glow': '0 6px 20px -6px rgba(46, 91, 255, 0.55)',
         'glass': '0 8px 32px 0 rgba(0, 0, 0, 0.25)',
         'inner-light': 'inset 0 1px 0 0 rgba(255, 255, 255, 0.06)',
-        'focus': '0 0 0 4px rgba(255, 204, 0, 0.35)',
+        'focus': '0 0 0 4px rgba(46, 91, 255, 0.30)',
       },
       animation: {
         'fade-in': 'fadeIn 0.4s ease-out forwards',

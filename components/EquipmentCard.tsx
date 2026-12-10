@@ -227,7 +227,7 @@ export const EquipmentCard: React.FC<EquipmentCardProps> = ({
             {onRent && (
               <button onClick={(e) => { e.stopPropagation(); onRent(equipment); }} className={`inline-flex items-center gap-1 h-10 px-4 rounded-xl text-sm font-semibold transition-colors ${
                 equipment.isAvailable
-                  ? 'bg-brand-yellow-500 dark:bg-brand-yellow-400 text-gray-900 group-hover:bg-brand-yellow-400 dark:group-hover:bg-brand-yellow-300'
+                  ? 'bg-brand-500 text-white group-hover:bg-brand-600 dark:group-hover:bg-brand-400'
                   : 'bg-gray-100 text-gray-600 dark:bg-white/[0.08] dark:text-gray-200'
               }`}>
                 {equipment.isAvailable ? t('catalog.rent_btn') : t('catalog.book_btn')}

@@ -176,7 +176,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   <span className="font-semibold tabular whitespace-nowrap">{value.toLocaleString('ru-RU')} ₸</span>
                 </div>
                 <div className="h-1.5 rounded-full bg-gray-100 dark:bg-white/[0.06] overflow-hidden">
-                  <div className="h-full rounded-full bg-brand-yellow-500" style={{ width: `${Math.max(4, (value / max) * 100)}%` }} />
+                  <div className="h-full rounded-full bg-brand-500" style={{ width: `${Math.max(4, (value / max) * 100)}%` }} />
                 </div>
               </li>
             ))}
@@ -192,8 +192,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     <div className="-mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto no-scrollbar mb-6">
       <div className="segmented" role="tablist">
        {[
-         { id: 'OVERVIEW', label: 'Обзор', icon: Icons.Catalog },
-         { id: 'USERS', label: 'Пользователи', icon: Icons.User },
+         { id: 'OVERVIEW', label: 'Выручка', icon: Icons.BarChart },
+         { id: 'USERS', label: 'Партнёры', icon: Icons.User },
          { id: 'MAINTENANCE', label: 'Обслуживание', icon: Icons.Wrench },
          { id: 'WAYBILLS', label: 'Путевые листы', icon: Icons.Requests },
        ].map(tab => {
@@ -234,15 +234,15 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   const renderOverview = () => (
     <div className="space-y-4">
         <div className="rounded-3xl p-6 sm:p-8 relative overflow-hidden bg-gray-950 text-white border border-gray-800 dark:bg-surface dark:border-white/[0.07]">
-          <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-brand-yellow-500/20 blur-3xl" />
+          <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-brand-500/20 blur-3xl" />
           <div
             className="absolute bottom-0 inset-x-0 h-1.5 opacity-80"
-            style={{ backgroundImage: 'repeating-linear-gradient(-45deg, #FFCC00 0 10px, transparent 10px 20px)' }}
+            style={{ backgroundImage: 'repeating-linear-gradient(-45deg, #2E5BFF 0 10px, transparent 10px 20px)' }}
           />
           <div className="relative z-10">
             <p className="text-sm text-white/60 mb-1">Общая выручка</p>
             <div className="text-4xl sm:text-5xl font-bold tracking-tight mb-4 tabular">
-              {totalMoney.toLocaleString('ru-RU')} <span className="text-3xl text-brand-yellow-500">₸</span>
+              {totalMoney.toLocaleString('ru-RU')} <span className="text-3xl text-brand-500">₸</span>
             </div>
             <span className="inline-flex items-center gap-2 text-xs font-medium bg-white/10 px-2.5 py-1 rounded-full">
               Поступления <span className="text-white/50">· за всё время</span>
@@ -304,7 +304,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 const whatsappLink = u.phone ? `https://wa.me/${u.phone.replace(/[^\d]/g, '')}` : '#';
                 return (
                     <div key={u.id} className="card p-4 sm:p-5 flex items-start gap-4">
-                        <div className="w-11 h-11 rounded-full bg-brand-yellow-100 text-brand-yellow-800 dark:bg-brand-yellow-500/15 dark:text-brand-yellow-400 flex items-center justify-center text-base font-semibold overflow-hidden flex-shrink-0">
+                        <div className="w-11 h-11 rounded-full bg-brand-100 text-brand-800 dark:bg-brand-500/15 dark:text-brand-400 flex items-center justify-center text-base font-semibold overflow-hidden flex-shrink-0">
                             {u.avatarUrl ? <img src={u.avatarUrl} className="w-full h-full object-cover" alt=""/> : u.name[0]}
                         </div>
                         <div className="flex-1 min-w-0">
@@ -415,8 +415,6 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
   return (
     <div>
-      <h1 className="page-title mb-5">Панель администратора</h1>
-      
       {renderTabs()}
 
       <div className="animate-fade-in">

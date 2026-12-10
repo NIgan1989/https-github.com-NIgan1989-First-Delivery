@@ -21,7 +21,7 @@ const TAB_LABELS: Record<string, Record<Lang, string>> = {
 /** Main tabs in the active language. */
 export const getLocalizedNavItems = (isAdmin: boolean, lang: string): NavEntry[] => {
   const l = (['ru', 'kz', 'en'].includes(lang) ? lang : 'ru') as Lang;
-  const keys = isAdmin ? ['overview', 'requests', 'park', 'calendar', 'profile'] : ['home', 'catalog', 'rentals', 'calendar', 'profile'];
+  const keys = isAdmin ? ['overview', 'requests', 'park', 'profile'] : ['home', 'catalog', 'rentals', 'profile'];
   return getNavItems(isAdmin).map((item, i) => ({ ...item, label: TAB_LABELS[keys[i]][l] }));
 };
 
@@ -32,14 +32,12 @@ export const getNavItems = (isAdmin: boolean): NavEntry[] =>
         { id: 'home', label: 'Обзор', icon: 'Home' },
         { id: 'my_requests', label: 'Заявки', icon: 'Requests' },
         { id: 'admin_equipment', label: 'Парк', icon: 'Truck' },
-        { id: 'calendar', label: 'Календарь', icon: 'Calendar' },
         { id: 'profile', label: 'Профиль', icon: 'User' },
       ]
     : [
         { id: 'home', label: 'Главная', icon: 'Home' },
         { id: 'catalog', label: 'Каталог', icon: 'Catalog' },
         { id: 'my_requests', label: 'Аренды', icon: 'Requests' },
-        { id: 'calendar', label: 'Календарь', icon: 'Calendar' },
         { id: 'profile', label: 'Профиль', icon: 'User' },
       ];
 
@@ -53,7 +51,6 @@ export const PAGE_TITLES: Record<string, string> = {
   calendar: 'Календарь',
   profile: 'Профиль',
   notifications: 'Уведомления',
-  favorites: 'Избранное',
   settings: 'Настройки',
   support: 'Помощь',
 };
@@ -61,11 +58,14 @@ export const PAGE_TITLES: Record<string, string> = {
 /** Screens that sit "under" a tab: the tab stays highlighted and the header shows a back button. */
 export const PARENT_TAB: Record<string, string> = {
   notifications: 'home',
-  favorites: 'profile',
   settings: 'profile',
   support: 'profile',
   equipment_form: 'admin_equipment',
 };
+
+/** Views shown as a segment of a tab (Список | Календарь): the tab stays highlighted, no back button. */
+export const TAB_ALIAS: Record<string, string> = { calendar: 'my_requests' };
+export const activeTabOf = (view: string) => PARENT_TAB[view] || TAB_ALIAS[view] || view;
 
 export const SUPPORT_PHONE_DISPLAY = '+7 700 171 1701';
 export const SUPPORT_PHONE_TEL = 'tel:+77001711701';

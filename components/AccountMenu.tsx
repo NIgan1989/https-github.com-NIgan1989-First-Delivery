@@ -31,7 +31,6 @@ export const AccountMenu: React.FC<Props> = ({ user, isAdmin, onNavigate, onLogo
       </button>
       <div className="h-px bg-gray-100 my-1.5" />
       <button role="menuitem" className={row} onClick={() => onNavigate('profile')}><Icons.User size={18} className="text-gray-400" />Профиль</button>
-      {!isAdmin && <button role="menuitem" className={row} onClick={() => onNavigate('favorites')}><Icons.Heart size={18} className="text-gray-400" />Избранное</button>}
       <button role="menuitem" className={row} onClick={() => onNavigate('settings')}><Icons.Settings size={18} className="text-gray-400" />Настройки</button>
       <button role="menuitem" className={row} onClick={() => onNavigate('support')}><Icons.Help size={18} className="text-gray-400" />Помощь</button>
       <a role="menuitem" className={row} href={SUPPORT_WHATSAPP_URL} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={18} />Написать в WhatsApp</a>

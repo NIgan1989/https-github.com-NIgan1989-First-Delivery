@@ -1,6 +1,6 @@
 import React from 'react';
 import { Icons } from './Icons';
-import { getLocalizedNavItems, PARENT_TAB } from './navItems';
+import { getLocalizedNavItems, activeTabOf } from './navItems';
 import { useLanguage } from '../context/LanguageContext';
 import { haptic } from '../lib/mobile';
 
@@ -18,7 +18,7 @@ interface NavBarProps {
 export const NavBar: React.FC<NavBarProps> = ({ currentView, onNavigate, isAdmin, badges = {} }) => {
   const { language } = useLanguage();
   const items = getLocalizedNavItems(isAdmin, language);
-  const activeTab = PARENT_TAB[currentView] || currentView;
+  const activeTab = activeTabOf(currentView);
 
   return (
     <nav
@@ -38,10 +38,10 @@ export const NavBar: React.FC<NavBarProps> = ({ currentView, onNavigate, isAdmin
                 aria-current={active ? 'page' : undefined}
                 aria-label={item.label}
                 className={`relative w-full h-12 flex items-center justify-center gap-1.5 rounded-full transition-colors duration-200 ${
-                  active ? 'bg-gray-900 text-white' : 'text-gray-500 active:bg-gray-900/[0.06]'
+                  active ? 'bg-brand-500 text-white shadow-glow' : 'text-gray-500 active:bg-gray-900/[0.06]'
                 }`}
               >
-                <Icon size={21} strokeWidth={active ? 2.1 : 1.8} className={active ? 'text-brand-yellow-400' : ''} />
+                <Icon size={21} strokeWidth={active ? 2.1 : 1.8}  />
                 {active && <span className="text-[13px] font-semibold truncate animate-fade-in">{item.label}</span>}
                 {badge > 0 && !active && (
                   <span className="absolute top-1.5 left-1/2 ml-1.5 min-w-[16px] h-4 px-1 rounded-full bg-error text-white text-[9.5px] font-bold flex items-center justify-center ring-2 ring-white">

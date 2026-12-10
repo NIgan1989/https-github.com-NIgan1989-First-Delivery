@@ -116,7 +116,7 @@ export const EquipmentFormView: React.FC<EquipmentFormViewProps> = ({ initialDat
             {photos.map((src, i) => (
               <div key={src.slice(-40) + i} className="relative aspect-[4/3] rounded-xl overflow-hidden bg-gray-100 dark:bg-surface-muted group">
                 <img src={src} alt={`Фото ${i + 1}`} className="w-full h-full object-cover text-transparent" />
-                {i === 0 && <span className="absolute left-1.5 bottom-1.5 badge bg-brand-yellow-500 text-gray-900 border-transparent">Обложка</span>}
+                {i === 0 && <span className="absolute left-1.5 bottom-1.5 badge bg-brand-500 text-white border-transparent">Обложка</span>}
                 <div className="absolute top-1.5 right-1.5 flex gap-1">
                   {i > 0 && (
                     <button type="button" onClick={() => makeCover(i)} title="Сделать обложкой" aria-label={`Сделать фото ${i + 1} обложкой`}
@@ -128,7 +128,7 @@ export const EquipmentFormView: React.FC<EquipmentFormViewProps> = ({ initialDat
               </div>
             ))}
             {photos.length < MAX_PHOTOS && (
-              <label className="aspect-[4/3] rounded-xl border-2 border-dashed border-gray-300 dark:border-white/[0.12] flex flex-col items-center justify-center gap-1 text-gray-500 cursor-pointer hover:border-brand-yellow-500 hover:text-accent transition-colors">
+              <label className="aspect-[4/3] rounded-xl border-2 border-dashed border-gray-300 dark:border-white/[0.12] flex flex-col items-center justify-center gap-1 text-gray-500 cursor-pointer hover:border-brand-500 hover:text-accent transition-colors">
                 <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" onChange={handleImageUpload} />
                 <Icons.Plus size={22} />
                 <span className="text-xs font-medium">{photos.length ? 'Ещё фото' : t('admin_equipment.image_upload')}</span>

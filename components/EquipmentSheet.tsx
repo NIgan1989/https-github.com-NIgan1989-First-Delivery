@@ -49,7 +49,7 @@ export const EquipmentSheet: React.FC<Props> = ({ equipment, requests, isAdmin, 
   return (
     <div className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center sm:px-4" role="dialog" aria-modal="true" aria-labelledby="eq-title">
       <div className="absolute inset-0 bg-gray-950/60 backdrop-blur-sm animate-fade-in" onClick={onClose} />
-      <div ref={sheetRef} className="relative w-full max-w-xl bg-white dark:bg-[#3A3B41] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-gray-200/80 dark:border-white/[0.07] max-h-[92vh] flex flex-col overflow-hidden animate-slide-up">
+      <div ref={sheetRef} className="relative w-full max-w-xl bg-white dark:bg-[#2C3449] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-gray-200/80 dark:border-white/[0.07] max-h-[92vh] flex flex-col overflow-hidden animate-slide-up">
         {/* Grab handle: drag down to close (phones) */}
         <div {...handlers} className="sm:hidden absolute top-0 inset-x-0 h-7 z-20 flex justify-center pt-2 touch-none" aria-hidden="true">
           <span className="w-10 h-1 rounded-full bg-white/70 shadow" />
