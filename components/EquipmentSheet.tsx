@@ -122,7 +122,7 @@ export const EquipmentSheet: React.FC<Props> = ({ equipment, requests, isAdmin, 
                 <div className={`flex items-center justify-between gap-3 rounded-2xl p-3.5 ${maint.overdue ? 'bg-error/10 text-error-dark dark:text-red-300' : 'bg-gray-50 dark:bg-white/[0.04]'}`}>
                   <span className="flex items-center gap-2 text-sm"><Icons.Wrench size={16} />{maint.overdue ? t('x.maint_overdue') : t('x.maint_last')}</span>
                   <span className="text-sm font-semibold tabular">
-                    {equipment.lastMaintenanceDate ? `${new Date(equipment.lastMaintenanceDate).toLocaleDateString(locale)} · ${t('sheet.days', { n: maint.days })}` : '—'}
+                    {equipment.lastMaintenanceDate ? `${new Date(equipment.lastMaintenanceDate).toLocaleDateString(locale)} · ${t('sheet.days', { n: maint.days ?? 0 })}` : '—'}
                   </span>
                 </div>
 
