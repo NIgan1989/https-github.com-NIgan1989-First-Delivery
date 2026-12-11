@@ -837,6 +837,7 @@ const AppContent: React.FC = () => {
           equipment={selectedEquipment} 
           existingRequests={requests} // Pass all requests to check for overlaps
           initialData={editingRequest || undefined}
+          userId={user?.id}
           onClose={() => { setSelectedEquipment(null); setEditingRequest(null); }} 
           onSubmit={handleRentSubmit} 
         />
