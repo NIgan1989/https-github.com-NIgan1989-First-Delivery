@@ -11,7 +11,8 @@ import { CompanyPicker } from '../components/CompanyPicker';
 
 const ADMIN_EMAILS = [
   'aidar.karabalayev@firstdelivery.kz',
-  'maxat.iskaliyev@gmail.com'
+  'maxat.iskaliyev@gmail.com',
+  'dulat280489@gmail.com'
 ];
 
 export const LoginView: React.FC = () => {
