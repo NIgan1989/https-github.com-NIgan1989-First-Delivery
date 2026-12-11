@@ -50,7 +50,8 @@ const tr = (key: string, vars?: Record<string, string | number>) => translate(ge
 
 const ADMIN_EMAILS = [
   'aidar.karabalayev@firstdelivery.kz',
-  'maxat.iskaliyev@gmail.com'
+  'maxat.iskaliyev@gmail.com',
+  'dulat280489@gmail.com'
 ];
 
 const AppContent: React.FC = () => {
