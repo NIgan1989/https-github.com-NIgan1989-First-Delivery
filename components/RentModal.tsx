@@ -12,6 +12,8 @@ interface RentModalProps {
   existingRequests?: RentRequest[];
   onClose: () => void;
   initialData?: RentRequest;
+  /** Current user: recent work sites are suggested from their own requests only */
+  userId?: string;
   onSubmit: (startDate: Date, endDate: Date, totalPrice: number, details: string, workSite: string) => void;
 }
 
@@ -31,7 +33,7 @@ const defaults = () => {
   return { day: tmr, start: '09:00', end: '18:00' };
 };
 
-export const RentModal: React.FC<RentModalProps> = ({ equipment, existingRequests = [], onClose, onSubmit, initialData }) => {
+export const RentModal: React.FC<RentModalProps> = ({ equipment, existingRequests = [], onClose, onSubmit, initialData, userId }) => {
   const { t, locale } = useLanguage();
 
   const init = useMemo(() => {
@@ -65,7 +67,7 @@ export const RentModal: React.FC<RentModalProps> = ({ equipment, existingRequest
   const bookings = useMemo(() => approvedFor(equipment.id, existingRequests, initialData?.id), [equipment.id, existingRequests, initialData?.id]);
 
   // Addresses this user already rented to: offered as suggestions in the field
-  const pastSites = useMemo(() => Array.from(new Set(existingRequests.map(r => r.workSite).filter(Boolean) as string[])).slice(0, 8), [existingRequests]);
+  const pastSites = useMemo(() => Array.from(new Set(existingRequests.filter(r => !!userId && r.userId === userId).map(r => r.workSite).filter(Boolean) as string[])).slice(0, 8), [existingRequests, userId]);
 
   const overlap = bookings.find(r => startDate < new Date(r.endDate) && endDate > new Date(r.startDate));
   const diffMs = endDate.getTime() - startDate.getTime();
@@ -150,7 +152,8 @@ export const RentModal: React.FC<RentModalProps> = ({ equipment, existingRequest
   const SlotGrid = ({ kind }: { kind: 'start' | 'end' }) => {
     const day = kind === 'start' ? dayStart : dayEnd;
     const value = kind === 'start' ? startTime : endTime;
-    const list = kind === 'end' ? SLOTS.slice(1) : SLOTS;
+    // Same-day end can't be 00:00; on a later day 00:00 (midnight) is a valid end
+    const list = kind === 'end' && sameDay(dayStart, dayEnd) ? SLOTS.slice(1) : SLOTS;
     const busyParts = busyOnDay(day, bookings);
     return (
       <div className="mt-2 rounded-2xl bg-gray-50 dark:bg-white/[0.03] p-3 animate-fade-in">
