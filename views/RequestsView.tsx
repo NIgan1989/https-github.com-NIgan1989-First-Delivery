@@ -176,6 +176,7 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
                     </div>
                     <div className="font-semibold text-gray-900 dark:text-gray-100 truncate">{req.equipmentName}</div>
                     <div className="text-sm text-gray-500 dark:text-gray-400">{fmtPeriod(req)} · <span className="font-medium text-gray-900 dark:text-gray-100 tabular">{money(req.totalPrice)}</span></div>
+                    {req.workSite && <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 flex items-start gap-1"><Icons.Pin size={12} className="mt-0.5 shrink-0" /><span>{req.workSite}</span></div>}
                     {conflicts.length > 0 && (
                       <div className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-medium text-error-dark dark:text-red-300 bg-error/10 rounded-lg px-2 py-1">
                         <Icons.Alert size={13} /> {t('reqs.conflict', { period: fmtPeriod(conflicts[0]) })}
@@ -226,6 +227,7 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
                     <td className="px-5 py-3.5 whitespace-nowrap">
                       <div className="text-gray-700 dark:text-gray-300">{fmtPeriod(req)}</div>
                       <div className="text-xs text-gray-500 mt-0.5">{req.rentDetails}</div>
+                      {req.workSite && <div className="text-xs text-gray-500 mt-0.5 max-w-[240px] whitespace-normal flex items-start gap-1"><Icons.Pin size={12} className="mt-0.5 shrink-0" /><span>{req.workSite}</span></div>}
                     </td>
                     <td className="px-5 py-3.5 text-right font-semibold text-gray-900 dark:text-gray-100 tabular whitespace-nowrap">{money(req.totalPrice)}</td>
                     <td className="px-5 py-3.5"><span className={`badge ${getStatusStyles(req.status)}`}>{getStatusLabel(req.status)}</span></td>
@@ -299,6 +301,12 @@ export const RequestsView: React.FC<RequestsViewProps> = ({
                   <dd className="font-medium text-gray-900 dark:text-gray-100">{fmtPeriod(req)}</dd>
                   <dd className="text-xs text-gray-500">{req.rentDetails}</dd>
                 </div>
+                {req.workSite && (
+                  <div className="col-span-2">
+                    <dt className="text-xs text-gray-500 dark:text-gray-400 mb-0.5">{t('rent.site')}</dt>
+                    <dd className="text-sm text-gray-900 dark:text-gray-100 flex items-start gap-1.5"><Icons.Pin size={14} className="mt-0.5 shrink-0 text-gray-400" />{req.workSite}</dd>
+                  </div>
+                )}
                 <div className="text-right">
                   <dt className="text-xs text-gray-500 dark:text-gray-400 mb-0.5">{t('requests.total')}</dt>
                   <dd className="text-lg font-bold text-gray-900 dark:text-gray-100 tabular leading-tight">{money(req.totalPrice)}</dd>

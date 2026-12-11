@@ -95,6 +95,7 @@ export interface RentRequest {
   equipmentName: string;
   equipmentType: EquipmentType;
   rentDetails: string; // e.g., "5 часов"
+  workSite?: string; // Where the machine will work (city, site, address)
   waybillData?: WaybillData; // Saved waybill information
 }
 

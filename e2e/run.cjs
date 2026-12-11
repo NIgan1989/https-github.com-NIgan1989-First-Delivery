@@ -213,7 +213,7 @@ async function partnerFlow(browser, mobile) {
     await page.locator('main h3', { hasText: 'JCB' }).first().click(); await page.waitForTimeout(400);
     const sheet = page.locator('[role=dialog][aria-labelledby=eq-title]');
     expect(await sheet.count(), 'не открылась карточка техники');
-    expect(/Занятость на 2 недели/.test(await sheet.innerText()), 'нет полосы занятости');
+    expect(/Частично занято/.test(await sheet.innerText()), 'нет календаря занятости');
     await shot(page, P + '06b-equipment-sheet');
     await sheet.getByRole('button', { name: 'В избранное' }).click(); await page.waitForTimeout(200);
     await sheet.getByRole('button', { name: 'Закрыть' }).click(); await page.waitForTimeout(300);
@@ -223,30 +223,51 @@ async function partnerFlow(browser, mobile) {
     const n = await page.locator('main h3').count(); expect(n === 1, 'в избранном ожидалась 1 единица, а их ' + n);
     await favChip.first().click(); await page.waitForTimeout(200);
   });
-  await step(page, tag + 'Бронирование: пересечение с занятым временем (JCB)', async () => {
+  // Booking form helpers: pick a day in the calendar and a time slot
+  const dlg = () => page.locator('[role=dialog][aria-labelledby=rent-title]');
+  const dayLabel = (d) => page.evaluate((ts) => new Date(ts).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }), d.getTime());
+  const pickDay = async (d) => {
+    const lab = await dayLabel(d);
+    let cell = dlg().locator(`button[aria-label^="${lab}:"]`);
+    if (!(await cell.count())) { await dlg().getByRole('button', { name: 'Следующий месяц' }).click(); await page.waitForTimeout(150); }
+    await dlg().locator(`button[aria-label^="${lab}:"]`).first().click(); await page.waitForTimeout(150);
+  };
+  const openTime = async (which) => { await dlg().locator('button[aria-expanded]', { hasText: which }).click(); await page.waitForTimeout(150); };
+  const slot = (hhmm) => dlg().getByRole('button', { name: hhmm, exact: true });
+  const pad = n => String(n).padStart(2, '0');
+
+  await step(page, tag + 'Бронирование: занятое время закрыто (JCB)', async () => {
     await openRent('JCB');
+    expect(/Ближайшие брони/.test(await dlg().innerText()), 'нет списка ближайших броней');
     await shot(page, P + '07-rent-modal-busy');
-    const t = await text(page); note(/уже есть бронь/.test(t) ? 'предупреждение о брони показано' : 'предупреждения нет');
-    const btn = page.locator('[role=dialog]').getByRole('button', { name: 'Забронировать' });
-    expect(await btn.isDisabled(), 'кнопка брони активна при пересечении');
-    await page.getByRole('button', { name: 'Закрыть', exact: true }).first().click();
+    const now = new Date(); const h = now.getHours() + 1;
+    if (h <= 22) {
+      await pickDay(now); await openTime('Начало');
+      expect(await slot(pad(h) + ':00').isDisabled(), 'занятый слот ' + pad(h) + ':00 доступен');
+      note('слот ' + pad(h) + ':00 закрыт, на день показано: ' + ((await dlg().innerText()).match(/занято: [^\n]+/)?.[0] || '—'));
+    } else note('поздний вечер: проверка слотов пропущена');
+    await dlg().getByRole('button', { name: 'Закрыть', exact: true }).last().click(); await page.waitForTimeout(300);
   });
-  await step(page, tag + 'Бронирование: конец раньше начала', async () => {
+  await step(page, tag + 'Бронирование: конец раньше начала недоступен', async () => {
     await openRent('ZOOMLION');
-    await page.fill('#end-date', '2020-01-01T10:00');
-    const btn = page.locator('[role=dialog]').getByRole('button', { name: 'Забронировать' });
-    expect(await btn.isDisabled(), 'кнопка активна при неверных датах');
+    const d = new Date(Date.now() + 3 * 86400e3); await pickDay(d);
+    await openTime('Начало'); await slot('09:00').click();
+    await openTime('Окончание');
+    await shot(page, P + '07b-rent-time-slots');
+    expect(await slot('08:00').isDisabled(), 'окончание раньше начала можно выбрать');
+    await slot('14:00').click();
   });
-  await step(page, tag + 'Бронирование: создание заявки (Zoomlion, 3 дня вперёд, 5 ч.)', async () => {
-    const d = new Date(Date.now() + 3 * 86400e3); const pad = n => String(n).padStart(2, '0');
-    const day = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-    await page.fill('#start-date', day + 'T09:00'); await page.fill('#end-date', day + 'T14:00');
+  await step(page, tag + 'Бронирование: создание заявки (Zoomlion, 3 дня вперёд, 5 ч., место работ)', async () => {
     const t = await text(page); note('итого в окне: ' + (t.match(/Итого\s*\n?\s*([\d\s ]+₸)/)?.[1] || '?'));
     expect(/150[\s ]?000/.test(t), 'сумма не 150 000 ₸');
+    await dlg().getByRole('button', { name: 'Забронировать' }).click(); await page.waitForTimeout(300);
+    expect(/Укажите, где будет работать техника/.test(await dlg().innerText()), 'нет ошибки о месте работ');
+    await page.fill('#work-site', 'Павлодар, ПНХЗ, цех 3');
     await shot(page, P + '08-rent-modal-filled');
-    await page.locator('[role=dialog]').getByRole('button', { name: 'Забронировать' }).click(); await page.waitForTimeout(1500);
+    await dlg().getByRole('button', { name: 'Забронировать' }).click(); await page.waitForTimeout(1500);
     const req = fake.db.tables.requests.find(r => r.equipment_id === 'h-zoomlion-700' && r.total_price === 150000);
-    expect(req, 'заявка не сохранилась в базе'); note('в базе: статус ' + req.status + ', детали «' + req.rent_details + '»');
+    expect(req, 'заявка не сохранилась в базе'); note('в базе: статус ' + req.status + ', детали «' + req.rent_details + '», место «' + req.work_site + '»');
+    expect(req.work_site === 'Павлодар, ПНХЗ, цех 3', 'место работ не сохранилось');
     const t2 = await text(page); expect(/Заявка успешно создана/.test(t2), 'нет уведомления об успехе');
     await shot(page, P + '09-my-requests-after-create');
   });
@@ -269,8 +290,10 @@ async function partnerFlow(browser, mobile) {
     for (let i = await closed.count(); i > 0; i--) { await closed.first().click(); await page.waitForTimeout(80); }
     await page.locator('main button', { hasText: /Изменить|Редакт/i }).first().click(); await page.waitForTimeout(400);
     expect(await page.getByRole('button', { name: 'Сохранить' }).count(), 'окно редактирования не открылось');
-    const s = await page.inputValue('#start-date'); const e = s.slice(0, 11) + String(Math.min(23, Number(s.slice(11, 13)) + 2)).padStart(2, '0') + ':00';
-    await page.fill('#end-date', e);
+    if (!(await page.inputValue('#work-site'))) await page.fill('#work-site', 'Атырау, месторождение');
+    await openTime('Окончание');
+    const free = dlg().locator('.grid button:not([disabled])', { hasText: /^\d\d:\d\d$/ });
+    await free.last().click(); await page.waitForTimeout(150);
     await page.getByRole('button', { name: 'Сохранить' }).click(); await page.waitForTimeout(1200);
     expect(/обновлена/.test(await text(page)), 'нет уведомления об обновлении');
   });

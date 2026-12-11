@@ -512,7 +512,7 @@ const AppContent: React.FC = () => {
     }
   };
 
-  const handleRentSubmit = async (startDate: Date, endDate: Date, totalPrice: number, details: string) => {
+  const handleRentSubmit = async (startDate: Date, endDate: Date, totalPrice: number, details: string, workSite: string) => {
     if (!user || !selectedEquipment) return;
     try {
       if (editingRequest) {
@@ -520,7 +520,8 @@ const AppContent: React.FC = () => {
           startDate: startDate.toISOString(),
           endDate: endDate.toISOString(),
           totalPrice,
-          rentDetails: details
+          rentDetails: details,
+          workSite
         });
       } else {
         await createRequestInDb({
@@ -533,7 +534,8 @@ const AppContent: React.FC = () => {
           startDate: startDate.toISOString(),
           endDate: endDate.toISOString(),
           totalPrice,
-          rentDetails: details
+          rentDetails: details,
+          workSite
         });
         setView('my_requests');
       }

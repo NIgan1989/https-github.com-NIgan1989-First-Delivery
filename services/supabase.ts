@@ -263,6 +263,7 @@ export const fetchRequests = async (): Promise<RentRequest[]> => {
         endDate: r.end_date,
         totalPrice: r.total_price,
         rentDetails: r.rent_details,
+        workSite: r.work_site || undefined,
         equipmentName: equip?.name || 'Техника',
         equipmentType: equip?.type as EquipmentType || EquipmentType.HEAVY,
         userName: prof?.name || 'Заказчик',
@@ -279,15 +280,17 @@ export const fetchRequests = async (): Promise<RentRequest[]> => {
 };
 
 export const createRequestInDb = async (req: any) => {
-  const { data, error } = await supabase.from('requests').insert({
+  const row: any = {
     user_id: req.userId,
     equipment_id: req.equipmentId,
     status: 'PENDING',
     start_date: req.startDate,
     end_date: req.endDate,
     total_price: req.totalPrice,
-    rent_details: req.rentDetails
-  }).select().single();
+    rent_details: req.rentDetails,
+    work_site: req.workSite || null
+  };
+  const { data, error } = await supabase.from('requests').insert(row).select().single();
   if (error) throw error;
   return data;
 };
@@ -298,6 +301,7 @@ export const updateRequestInDb = async (id: string, updates: any) => {
   if (updates.endDate) dbUpdates.end_date = updates.endDate;
   if (updates.totalPrice) dbUpdates.total_price = updates.totalPrice;
   if (updates.rentDetails) dbUpdates.rent_details = updates.rentDetails;
+  if (updates.workSite !== undefined) dbUpdates.work_site = updates.workSite || null;
   await supabase.from('requests').update(dbUpdates).eq('id', id);
 };
 
