@@ -82,3 +82,37 @@ export const downloadCsv = (filename: string, rows: (string | number)[][]) => {
 };
 
 export const hoursOf = (r: RentRequest) => Math.max(0, (new Date(r.endDate).getTime() - new Date(r.startDate).getTime()) / 3600000);
+
+// ---------- Availability (booking calendar) ----------
+export type DayState = 'free' | 'partial' | 'full';
+const DAY_MS = 86400000;
+
+/** Approved bookings of one machine, optionally skipping the request being edited */
+export const approvedFor = (equipmentId: string, requests: RentRequest[], excludeId?: string) =>
+  requests.filter(r => r.equipmentId === equipmentId && r.status === RequestStatus.APPROVED && r.id !== excludeId);
+
+/** Busy intervals clipped to one calendar day, merged and sorted */
+export const busyOnDay = (day: Date, bookings: RentRequest[]) => {
+  const d0 = dayStart(day).getTime();
+  const d1 = d0 + DAY_MS;
+  const parts = bookings
+    .map(r => [Math.max(d0, new Date(r.startDate).getTime()), Math.min(d1, new Date(r.endDate).getTime())] as [number, number])
+    .filter(([a, b]) => b > a)
+    .sort((a, b) => a[0] - b[0]);
+  const merged: [number, number][] = [];
+  for (const p of parts) {
+    const last = merged[merged.length - 1];
+    if (last && p[0] <= last[1]) last[1] = Math.max(last[1], p[1]); else merged.push([...p] as [number, number]);
+  }
+  return merged.map(([a, b]) => ({ from: new Date(a), to: new Date(b) }));
+};
+
+export const dayState = (day: Date, bookings: RentRequest[]): DayState => {
+  const parts = busyOnDay(day, bookings);
+  if (!parts.length) return 'free';
+  const covered = parts.reduce((s, p) => s + (p.to.getTime() - p.from.getTime()), 0);
+  return covered >= DAY_MS - 60000 ? 'full' : 'partial';
+};
+
+export const sameDay = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+export const startOfDay = dayStart;

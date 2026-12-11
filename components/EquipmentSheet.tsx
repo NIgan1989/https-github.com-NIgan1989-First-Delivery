@@ -3,7 +3,7 @@ import { Equipment, EquipmentType, RentRequest, RequestStatus } from '../types';
 import { useLanguage } from '../context/LanguageContext';
 import { Icons, WhatsAppIcon } from './Icons';
 import { Button } from './Button';
-import { BusyStrip } from './BusyStrip';
+import { AvailabilityCalendar } from './AvailabilityCalendar';
 import { PhotoGallery } from './PhotoGallery';
 import { useBackToClose, useDragToClose, haptic } from '../lib/mobile';
 import { useFavorites, maintenanceDue, hoursOf } from '../lib/rental';
@@ -105,7 +105,7 @@ export const EquipmentSheet: React.FC<Props> = ({ equipment, requests, isAdmin, 
               );
             })()}
 
-            <BusyStrip equipmentId={equipment.id} requests={requests} />
+            <AvailabilityCalendar equipmentId={equipment.id} requests={requests} />
 
             {desc && (
               <div>
