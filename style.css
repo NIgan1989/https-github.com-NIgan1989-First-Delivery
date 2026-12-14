@@ -50,6 +50,18 @@
     img { -webkit-user-drag: none; -webkit-touch-callout: none; }
   }
 
+  /* iPhone Home Screen app (iOS 26+, WebKit bug 301108): with viewport-fit=cover and the
+     black-translucent status bar, iOS gives a page shorter than the screen a viewport that
+     is one status bar too short. Everything fixed then stops above a blank strip under the
+     tab bar. A document at least as tall as the screen gets the full viewport, so here the
+     page keeps its height and only #root is pinned to the screen. The min() cap keeps the
+     page from scrolling once the viewport is full. */
+  @media (max-width: 1023px) and (display-mode: standalone) {
+    html, body { position: static; inset: auto; height: auto; overflow: visible; }
+    html { min-height: min(100lvh, calc(100% + env(safe-area-inset-top))); }
+    #root { position: fixed; inset: 0; height: auto; }
+  }
+
   :focus-visible {
     @apply outline-none ring-2 ring-brand-500/80 ring-offset-2 ring-offset-white dark:ring-offset-[#1C2232] rounded-lg;
   }
