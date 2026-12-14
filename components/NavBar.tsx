@@ -20,7 +20,7 @@ export const NavBar: React.FC<NavBarProps> = ({ currentView, onNavigate, isAdmin
   return (
     <nav
       className="fixed inset-x-0 bottom-0 z-50 lg:hidden glass border-t border-gray-200/80 dark:border-white/[0.08]"
-      style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+      style={{ paddingBottom: 'max(0px, calc(env(safe-area-inset-bottom) - 10px))' }}
       aria-label="Main"
     >
       <ul className="mx-auto max-w-md flex items-stretch h-[58px] px-2">
