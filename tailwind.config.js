@@ -9,7 +9,7 @@ const neutral = {
   200: '#E2E5EC',
   300: '#CBD0DB',
   400: '#9AA2B3',
-  500: '#6B7488',
+  500: '#5A6378',   // a bit darker than before: secondary text sits on translucent glass
   600: '#4F586B',
   700: '#3D4557',
   800: '#2A3142',

@@ -146,7 +146,7 @@ export const LoginView: React.FC = () => {
   const inputIcon = (Icon: React.FC<any>) => <Icon size={18} />;
 
   return (
-    <div className="min-h-screen flex bg-surface-canvas">
+    <div className="min-h-screen flex fd-backdrop">
       {/* Brand panel (desktop) */}
       <aside className="hidden lg:flex lg:w-[46%] xl:w-1/2 relative overflow-hidden bg-gray-950 text-white">
         {/* Cobalt glow */}

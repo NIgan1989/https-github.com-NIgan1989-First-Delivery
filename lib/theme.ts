@@ -17,7 +17,7 @@ const apply = (t: Theme) => {
   const root = document.documentElement;
   root.classList.toggle('dark', dark);
   root.classList.remove('theme-neutral');
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#1C2232' : '#F4F5F8');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#151A27' : '#EFF1F7');
 };
 
 export const useTheme = () => {

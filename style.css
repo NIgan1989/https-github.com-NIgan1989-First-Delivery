@@ -9,7 +9,7 @@
   --fd-accent-text: 31 69 230;     /* brand-600 #1F45E6 — AA on white */
   --fd-surface: 255 255 255;
   --fd-surface-muted: 247 248 250;
-  --fd-canvas: 244 245 248;
+  --fd-canvas: 239 241 247;       /* #EFF1F7 under the light glass */
   color-scheme: light;
 }
 /* Dark theme: deep slate-navy, deliberately not black */
@@ -17,7 +17,7 @@
   --fd-accent-text: 142 169 255;   /* brand-300 #8EA9FF */
   --fd-surface: 38 46 66;          /* #262E42 cards */
   --fd-surface-muted: 33 40 58;    /* #21283A */
-  --fd-canvas: 28 34 50;           /* #1C2232 page */
+  --fd-canvas: 21 26 39;           /* #151A27 page under the dark glass */
   color-scheme: dark;
 }
 
@@ -133,11 +133,13 @@
   }
 
   /* Surfaces */
+  /* Glass cards (Dec 2026): translucent so the soft background glow shows through.
+     Light: white 62%; dark: white 7%. Text colours are tuned for these (see gray-500 and the dark fallbacks). */
   .card {
-    @apply bg-white border border-gray-200/80 rounded-3xl shadow-card dark:bg-surface dark:border-white/[0.06] dark:shadow-none;
+    @apply bg-white/[0.62] border border-white/70 rounded-3xl shadow-card backdrop-blur-[20px] backdrop-saturate-150 dark:bg-white/[0.07] dark:border-white/[0.10] dark:shadow-none;
   }
   .card-interactive {
-    @apply card transition-all duration-200 hover:shadow-raised hover:border-gray-300 dark:hover:border-white/[0.12] dark:hover:bg-[#2E3750];
+    @apply card transition-all duration-200 hover:shadow-raised hover:border-gray-300 hover:bg-white/[0.78] dark:hover:border-white/[0.16] dark:hover:bg-white/[0.10];
   }
   /* Pressed feedback on touch */
   .card-interactive:active { transform: scale(0.985); }
@@ -176,9 +178,28 @@
   .empty-state { @apply col-span-full flex flex-col items-center justify-center text-center py-20 px-6 rounded-3xl border border-dashed border-gray-300 bg-white/60 dark:border-white/[0.08] dark:bg-white/[0.02]; }
 }
 
+@layer components {
+  /* App background: canvas colour plus three soft, blurred colour glows that the glass surfaces pick up.
+     Kept faint in light mode (brand blue, sky, violet); a deeper blue/teal glow at night. */
+  .fd-backdrop { background-color: rgb(var(--fd-canvas)); isolation: isolate; }
+  .fd-backdrop::before {
+    content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(42% 32% at 8% 14%, rgb(46 91 255 / 0.13), transparent 70%),
+      radial-gradient(45% 35% at 96% 52%, rgb(56 189 248 / 0.14), transparent 70%),
+      radial-gradient(40% 30% at 30% 96%, rgb(139 92 246 / 0.10), transparent 70%);
+  }
+  .dark .fd-backdrop::before {
+    background:
+      radial-gradient(45% 34% at 6% 12%, rgb(46 91 255 / 0.30), transparent 70%),
+      radial-gradient(48% 36% at 98% 50%, rgb(20 170 160 / 0.20), transparent 70%),
+      radial-gradient(42% 30% at 28% 98%, rgb(120 90 255 / 0.18), transparent 70%);
+  }
+}
+
 @layer utilities {
   .glass {
-    @apply bg-white/80 dark:bg-[#1C2232]/80 backdrop-blur-xl backdrop-saturate-150;
+    @apply bg-white/60 dark:bg-[#151A27]/60 backdrop-blur-2xl backdrop-saturate-[1.7];
   }
   .glass-card {
     @apply bg-white/85 dark:bg-gray-800/85 backdrop-blur-md border border-gray-200/70 dark:border-gray-700/60 shadow-soft;
@@ -228,9 +249,21 @@
 .dark :where(.hover\:bg-gray-50:hover, .hover\:bg-gray-100:hover, .active\:bg-gray-100:active) { background-color: rgb(255 255 255 / 0.05); }
 .dark :where(.bg-gray-900\/\[0\.04\]) { background-color: rgb(255 255 255 / 0.05); }
 .dark :where(.ring-white) { --tw-ring-color: rgb(var(--fd-canvas)); }
-.dark :where(.bg-rose-50, .bg-emerald-50, .bg-sky-50, .bg-violet-50, .bg-amber-50, .bg-brand-50, .bg-brand-100) { background-color: rgb(255 255 255 / 0.07); }
-.dark :where(.text-brand-700, .text-brand-800) { color: #8EA9FF; }
 /* The waybill is a printed document: it stays black-on-white in every theme (preview and PDF) */
 .dark [data-waybill-doc], .dark [data-waybill-doc] :where(.bg-white) { background-color: #fff; }
 .dark [data-waybill-doc] :where(.bg-gray-50, .bg-gray-100) { background-color: #F6F7FA; }
 .dark [data-waybill-doc] :where(.border-gray-100, .border-gray-200, .border-gray-200\/80, .border-gray-200\/70) { border-color: #E2E5EC; }
+
+/* Dark glass: tinted icon tiles and lighter, softer icon colours (saturated reds/blues look muddy on dark glass) */
+.dark :where(.bg-rose-50) { background-color: rgb(255 100 130 / 0.14); }
+.dark :where(.bg-sky-50) { background-color: rgb(56 189 248 / 0.14); }
+.dark :where(.bg-violet-50) { background-color: rgb(167 139 250 / 0.16); }
+.dark :where(.bg-emerald-50) { background-color: rgb(52 211 153 / 0.14); }
+.dark :where(.bg-amber-50) { background-color: rgb(251 191 36 / 0.14); }
+.dark :where(.bg-brand-50, .bg-brand-100) { background-color: rgb(120 150 255 / 0.16); }
+.dark :where(.text-rose-600) { color: #FF9AB0; }
+.dark :where(.text-sky-600) { color: #7DD3FC; }
+.dark :where(.text-violet-600) { color: #C4B5FD; }
+.dark :where(.text-emerald-600) { color: #6EE7B7; }
+.dark :where(.text-amber-600) { color: #FCD34D; }
+.dark :where(.text-brand-700, .text-brand-800) { color: #9DB4FF; }

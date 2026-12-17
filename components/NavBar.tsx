@@ -20,7 +20,7 @@ export const NavBar: React.FC<NavBarProps> = ({ currentView, onNavigate, isAdmin
   return (
     <nav
       className="fixed inset-x-0 bottom-0 z-50 lg:hidden glass border-t border-gray-200/80 dark:border-white/[0.08]"
-      style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+      style={{ paddingBottom: 'max(0px, calc(env(safe-area-inset-bottom) - 10px))' }}
       aria-label="Main"
     >
       <ul className="mx-auto max-w-md flex items-stretch h-[58px] px-2">
@@ -43,7 +43,7 @@ export const NavBar: React.FC<NavBarProps> = ({ currentView, onNavigate, isAdmin
                 </span>
                 <span className={`text-[11px] leading-none truncate max-w-full px-1 ${active ? 'font-semibold' : 'font-medium'}`}>{item.label}</span>
                 {badge > 0 && (
-                  <span className="absolute top-1 left-1/2 ml-2 min-w-[16px] h-4 px-1 rounded-full bg-error text-white text-[9.5px] font-bold flex items-center justify-center ring-2 ring-white dark:ring-[#1C2232]">
+                  <span className="absolute top-1 left-1/2 ml-2 min-w-[16px] h-4 px-1 rounded-full bg-error text-white text-[9.5px] font-bold flex items-center justify-center ring-2 ring-white dark:ring-[#151A27]">
                     {badge > 9 ? '9+' : badge}
                   </span>
                 )}

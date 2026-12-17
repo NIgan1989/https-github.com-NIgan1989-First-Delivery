@@ -43,7 +43,7 @@ export const SetNewPasswordView: React.FC<SetNewPasswordViewProps> = ({ onDone }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-5 py-10 bg-surface-canvas">
+    <div className="min-h-screen flex items-center justify-center px-5 py-10 fd-backdrop">
       <div className="w-full max-w-[400px] animate-slide-up">
         <div className="mb-8 flex flex-col items-center text-center">
           <LogoMark size={56} />

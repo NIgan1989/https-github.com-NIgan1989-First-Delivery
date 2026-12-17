@@ -659,7 +659,7 @@ const AppContent: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-surface-canvas flex flex-col items-center justify-center gap-6">
+      <div className="min-h-screen fd-backdrop flex flex-col items-center justify-center gap-6">
         <LogoMark size={64} animated className="fd-logo-loop" />
         <div className="w-32 h-1 rounded-full bg-gray-200 dark:bg-surface overflow-hidden">
           <div className="h-full w-1/2 rounded-full bg-brand-500 animate-[fdLoad_1.1s_ease-in-out_infinite]" />
@@ -688,7 +688,7 @@ const AppContent: React.FC = () => {
   const goBack = () => navigate(PARENT_TAB[view] || startViewFor(isAdmin));
 
   return (
-    <div className="app-shell bg-surface-canvas text-gray-900 flex">
+    <div className="app-shell fd-backdrop text-gray-900 flex">
       {/* Main content area (no sidebar: floating top bar on desktop, floating tab bar on phones) */}
       <div className="flex-1 flex flex-col min-w-0 min-h-0">
         <TopBar
