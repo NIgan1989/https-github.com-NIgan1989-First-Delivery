@@ -1,0 +1,43 @@
+<!DOCTYPE html><html><head><style>
+*{box-sizing:border-box;margin:0}
+body{width:1024px;height:1024px;overflow:hidden}
+.ic{position:relative;width:1024px;height:1024px;overflow:hidden;isolation:isolate}
+.b{position:absolute;border-radius:50%;filter:blur(110px)}
+.p{position:absolute;border-radius:40px}
+/* glyph geometry from the 64-grid logo, x16 */
+.stem{left:224px;top:208px;width:176px;height:608px}
+.top{left:224px;top:208px;width:576px;height:160px}
+.ar{left:352px;top:512px;width:256px;height:144px;border-radius:16px}
+.tri{position:absolute;left:592px;top:408px;width:232px;height:352px;clip-path:polygon(0 0,100% 50%,0 100%)}
+/* A cobalt */
+.A{background:linear-gradient(145deg,#3E66FF 0%,#1B34B8 55%,#0F1C66 100%)}
+.A .g{background:rgba(255,255,255,.26);backdrop-filter:blur(30px) saturate(180%);box-shadow:inset 0 3px 0 rgba(255,255,255,.75),inset 0 -2px 0 rgba(255,255,255,.15),0 30px 60px rgba(5,10,60,.35);border:2px solid rgba(255,255,255,.45)}
+.A .m{background:linear-gradient(180deg,#8FF5E4,#2DD4BF)}
+/* B light */
+.B{background:#EEF1F8}
+.B .g{background:rgba(255,255,255,.55);backdrop-filter:blur(30px) saturate(170%);border:2px solid rgba(255,255,255,.95);box-shadow:inset 0 3px 0 #fff,0 30px 60px rgba(30,60,160,.18)}
+.B .gl{background:linear-gradient(160deg,#4D74FF,#1F45E6)}
+.B .m{background:linear-gradient(180deg,#2DD4BF,#0EA5A0)}
+/* C dark */
+.C{background:#151A27}
+.C .g{background:rgba(255,255,255,.14);backdrop-filter:blur(30px) saturate(180%);border:2px solid rgba(255,255,255,.28);box-shadow:inset 0 3px 0 rgba(255,255,255,.45),0 30px 60px rgba(0,0,0,.4)}
+.C .m{background:linear-gradient(180deg,#A7F3E6,#5EEAD4);box-shadow:0 0 80px rgba(94,234,212,.55)}
+.sheen{position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,0) 40%)}
+</style></head><body><div class="ic" id="ic"></div>
+<script>
+const v=location.hash.slice(1)||'A';
+const blobs={A:[['#7FA2FF',.9,-120,-100,620],['#38BDF8',.55,560,520,620],['#A78BFA',.45,-80,640,520]],
+B:[['#2E5BFF',.35,-160,-120,640],['#38BDF8',.35,560,480,620],['#A78BFA',.25,-100,660,520]],
+C:[['#2E5BFF',.65,-140,-120,640],['#14AAA0',.45,560,520,600],['#785AFF',.35,-100,660,520]]}[v];
+let h=blobs.map(b=>`<i class="b" style="background:${b[0]};opacity:${b[1]};left:${b[2]}px;top:${b[3]}px;width:${b[4]}px;height:${b[4]}px"></i>`).join('');
+if(v==='B'){h+=`<div class="p g" style="left:112px;top:112px;width:800px;height:800px;border-radius:200px"></div>`+
+ `<div class="p gl stem" style="transform:scale(.78);transform-origin:512px 512px"></div>`}
+const s=v==='B'?'transform:scale(.72);transform-origin:-64px -64px;':'';
+const k=location.search.includes('mask')?'transform:scale(.82);transform-origin:512px 512px;':'';
+const glyph0=v==='B'
+ ?`<div style="position:absolute;inset:0;transform:scale(.74);transform-origin:512px 512px"><div class="p gl stem"></div><div class="p gl top"></div><div class="p m ar"></div><div class="tri m"></div></div>`
+ :`<div class="p g stem"></div><div class="p g top"></div><div class="p m ar"></div><div class="tri m"></div>`;
+if(v==='B') h=blobs.map(b=>`<i class="b" style="background:${b[0]};opacity:${b[1]};left:${b[2]}px;top:${b[3]}px;width:${b[4]}px;height:${b[4]}px"></i>`).join('')+`<div class="p g" style="left:120px;top:120px;width:784px;height:784px;border-radius:190px"></div>`;
+document.getElementById('ic').className='ic '+v;
+const glyph=`<div style="position:absolute;inset:0;${k}">${glyph0}</div>`;document.getElementById('ic').innerHTML=h+glyph+'<div class="sheen"></div>';
+</script></body></html>
