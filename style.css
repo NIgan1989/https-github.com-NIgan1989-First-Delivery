@@ -208,19 +208,19 @@
     background:
       radial-gradient(42% 32% at 8% 14%, rgb(46 91 255 / 0.16), transparent 70%),
       radial-gradient(45% 35% at 96% 52%, rgb(56 189 248 / 0.16), transparent 70%),
-      radial-gradient(40% 30% at 30% 96%, rgb(139 92 246 / 0.10), transparent 70%);
+      radial-gradient(40% 26% at 20% 70%, rgb(139 92 246 / 0.05), transparent 70%);
   }
   .dark .fd-backdrop::before {
     background:
       radial-gradient(45% 34% at 6% 12%, rgb(46 91 255 / 0.30), transparent 70%),
       radial-gradient(48% 36% at 98% 50%, rgb(20 170 160 / 0.20), transparent 70%),
-      radial-gradient(42% 30% at 28% 98%, rgb(120 90 255 / 0.18), transparent 70%);
+      radial-gradient(40% 26% at 20% 70%, rgb(120 90 255 / 0.08), transparent 70%);
   }
 }
 
 @layer utilities {
   .glass {
-    @apply bg-white/60 dark:bg-[#151A27]/60 backdrop-blur-2xl backdrop-saturate-[1.7];
+    @apply bg-white/75 dark:bg-[#151A27]/80 backdrop-blur-2xl backdrop-saturate-[1.7];
   }
   .glass-card {
     @apply bg-white/85 dark:bg-gray-800/85 backdrop-blur-md border border-gray-200/70 dark:border-gray-700/60 shadow-soft;
